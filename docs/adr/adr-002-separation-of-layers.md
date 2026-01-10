@@ -1,0 +1,94 @@
+# ADR-002: Separate Data and Presentation Layers with DTO Pattern
+
+Status: Approved 10-Jan-2026
+
+Context:
+
+This prototype is designed to evolve into a client-server architecture. Mixing domain logic with rendering code creates tight coupling and makes future refactoring painful.
+
+We need clear boundaries between:
+
+Domain logic (hex grid operations, tile properties)
+Data transfer (serialization for future network/storage)
+Presentation (Ursina rendering)
+
+Decision:
+
+Implement strict layer separation with explicit DTO translation:
+Domain Model → DTO → JSON → [Future: Network/Storage]
+              ↑
+              Translator Functions
+Layer Responsibilities:
+
+Domain Layer (domain/models/)
+
+Pure Python classes (Tile, HexGrid)
+Business logic and hex math
+No knowledge of DTOs or JSON
+
+Data Layer (data/dtos/)
+
+Data Transfer Objects (plain dicts or dataclasses)
+JSON Schema definitions
+Translator functions: to_dto(model) and from_dto(dto)
+
+Presentation Layer (presentation/)
+
+Ursina entities and controllers
+Consumes domain models (not DTOs)
+No serialization knowledge
+
+Translation Pattern:
+
+```python
+
+# domain/models/tile.py
+class Tile:
+    def __init__(self, x: int, y: int, z: int):
+        assert x + y + z == 0
+        self.x, self.y, self.z = x, y, z
+        self.properties = {}
+
+# data/dtos/tile_dto.py
+TILE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "x": {"type": "integer"},
+        "y": {"type": "integer"},
+        "z": {"type": "integer"},
+        "properties": {"type": "object"}
+    },
+    "required": ["x", "y", "z"]
+}
+
+def to_dto(tile: Tile) -> dict:
+    return {
+        "x": tile.x,
+        "y": tile.y,
+        "z": tile.z,
+        "properties": tile.properties.copy()
+    }
+
+def from_dto(data: dict) -> Tile:
+    jsonschema.validate(data, TILE_SCHEMA)
+    tile = Tile(data["x"], data["y"], data["z"])
+    tile.properties = data.get("properties", {})
+    return tile
+```
+
+**Rationale:**
+
+1. **Explicit over implicit**: Clear translator functions make data flow visible
+2. **Testability**: Each layer can be tested independently
+3. **Future client-server**: DTOs become the API contract
+4. **No magic**: Avoids hidden serialization behavior (unlike ORM decorators)
+5. **Schema validation**: jsonschema catches contract violations early
+
+**Consequences:**
+
+- **Positive**: Clean separation enables future architectural changes
+- **Positive**: Domain models remain pure Python, easy to reason about
+- **Positive**: JSON schemas serve as documentation and validation
+- **Negative**: Manual translator functions (more code to write)
+- **Negative**: Must keep schemas and models in sync
+- **Mitigation**: Comprehensive unit tests for translators

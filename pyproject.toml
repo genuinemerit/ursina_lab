@@ -1,0 +1,30 @@
+[tool.poetry]
+name = "ursina-lab"
+version = "0.1.0"
+description = "Experimental lab for Ursina engine projects and prototypes"
+authors = ["pq <pq at pq_rfw.me>"]
+packages = [
+    { include = "hex_inspector", from = "apps/hex_inspector/src" },
+    { include = "shared" }
+]
+
+[tool.poetry.dependencies]
+python = "^3.10"
+ursina = "^7.0.0"
+jsonschema = "^4.20.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^7.4.0"
+pytest-cov = "^4.1.0"
+
+[tool.poetry.scripts]
+hex-inspector = "hex_inspector.main:main"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.pytest.ini_options]
+testpaths = ["apps/hex_inspector/tests"]
+python_files = "test_*.py"
+python_functions = "test_*"

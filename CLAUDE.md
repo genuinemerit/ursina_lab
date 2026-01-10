@@ -25,11 +25,13 @@ poetry run pytest --cov=apps --cov=shared
 ## Architecture
 
 ### Monorepo Structure
+
 - `apps/` - Individual applications (currently: hex_inspector)
 - `shared/` - Shared utilities across all apps
 - `docs/` - Lab-wide documentation and ADRs
 
 ### Layered Architecture (per app)
+
 Each app follows strict layer separation (see ADR-002):
 
 1. **Domain Layer** (`domain/`) - Pure Python business logic, hex math, models
@@ -40,7 +42,9 @@ Each app follows strict layer separation (see ADR-002):
 Translation pattern: `Domain Model → DTO → JSON` with explicit translator functions (`to_dto()`, `from_dto()`)
 
 ### Hex Coordinate System
+
 Uses **cube coordinates** (x, y, z) where x + y + z = 0 (see ADR-001). This enables:
+
 - Simple distance calculation: `(|x1-x2| + |y1-y2| + |z1-z2|) / 2`
 - Trivial neighbor finding via axis movements
 - Clean rotation/reflection transforms
@@ -48,11 +52,13 @@ Uses **cube coordinates** (x, y, z) where x + y + z = 0 (see ADR-001). This enab
 Reference: https://www.redblobgames.com/grids/hexagons/
 
 ## Key Dependencies
+
 - `ursina` - 3D rendering engine
 - `jsonschema` - DTO validation
 - `pytest` - Testing
 
 ## Conventions
+
 - No Makefile - use Poetry scripts only
 - Domain models have no knowledge of DTOs or JSON
 - DTOs are validated against JSON schemas
