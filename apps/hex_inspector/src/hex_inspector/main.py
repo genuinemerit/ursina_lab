@@ -9,7 +9,7 @@ def main():
 
     # Configure window
     window.title = "Hex Inspector"
-    window.icon = None  # Suppress default icon loading
+    # Note: Default icon warning is harmless; setting icon=None crashes Ursina
     window.borderless = False
     window.fullscreen = False
     window.exit_button.visible = False
