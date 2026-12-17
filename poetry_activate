@@ -1,27 +1,29 @@
-#!/usr/bin/env bash
-# poetry_activate
+# poetry_activate -- activate this project's Poetry virtualenv in the current shell.
 #
-# Convenience script for activating the current Poetry-managed virtualenv.
-# Instead of running the long command:
-#   poetry $(poetry env info --path)/bin/activate
-# you can just run:
+# Usage (must be sourced, not executed):
 #   source poetry_activate
 #
-# Notes:
-# - Must be sourced, not executed, so it changes your current shell’s environment.
-# - Equivalent to `poetry shell`, but uses Poetry’s official env activation path.
+# Wraps `poetry env activate` (Poetry >= 2.0), which replaced the removed
+# `poetry shell` command. Leave the environment with `deactivate`.
+#
+# You usually don't need this at all: `poetry run <cmd>` works without
+# activation, e.g. `poetry run pytest` or `poetry run hex-inspector`.
+
+# Refuse to run as a script: activation would vanish with the subshell.
+if [ -n "${BASH_VERSION:-}" ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then
+  echo "Error: source this file instead: source poetry_activate" >&2
+  exit 1
+fi
 
 if ! command -v poetry >/dev/null 2>&1; then
   echo "Error: poetry not found in PATH" >&2
   return 1
 fi
 
-VENV_PATH="$(poetry env info --path 2>/dev/null)"
-if [ -z "$VENV_PATH" ]; then
+if [ -z "$(poetry env info --path 2>/dev/null)" ]; then
   echo "Error: no Poetry environment found. Run 'poetry install' first." >&2
   return 1
 fi
 
-# Activate the environment in the current shell
-source "$VENV_PATH/bin/activate"
-echo "Activated: $VENV_PATH"
+eval "$(poetry env activate)" || return 1
+echo "Activated: $VIRTUAL_ENV ($(python --version))"

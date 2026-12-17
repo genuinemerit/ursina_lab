@@ -1,8 +1,10 @@
 # Core Tooling Dependencies
 
-- ursina - 3D engine
+- ursina (8.x) - 3D engine, on Panda3D
 - jsonschema - Schema validation for DTOs
   - Translator functions for DTOs.
-- pytest - Testing framework
+- pytest, pytest-cov, hypothesis - Testing
+- black, mypy (strict), pylint - Formatting, type checking, linting
 - sqlalchemy - When persistence is needed (future)
 - Rely on poetry scripts. No make file.
+- Tool configuration lives in `pyproject.toml`.

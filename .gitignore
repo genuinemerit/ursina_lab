@@ -26,3 +26,16 @@ htmlcov/
 # OS
 .DS_Store
 Thumbs.db
+
+# Type checking / linting caches
+.mypy_cache/
+.ruff_cache/
+
+# Build artifacts
+dist/
+build/
+*.egg-info/
+coverage.xml
+
+# Local Claude Code settings
+.claude/settings.local.json

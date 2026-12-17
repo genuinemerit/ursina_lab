@@ -5,6 +5,7 @@ An experimental laboratory for Ursina engine projects, prototypes, and explorati
 ## Philosophy
 
 This lab emphasizes:
+
 - **Clean Architecture**: Proper separation of concerns across all apps
 - **Shared Learning**: Common patterns and utilities benefit all projects
 - **Rapid Prototyping**: Quick iteration on game mechanics and visualizations
@@ -12,25 +13,30 @@ This lab emphasizes:
 
 ## Applications
 
-### Hex Inspector (v0.1.0 - Active)
+### Hex Inspector (v0.1.0 - In development)
+
 A 3D hexagonal tile grid inspector for exploring hex-based game mechanics.
 
-**Status**: Initial prototype
-**Features**: 12x12 flat-top hex grid, 3D visualization, tile inspection, camera controls
+**Status**: Hex math domain layer complete and tested (PR-002). The app opens an Ursina window with a placeholder; grid rendering arrives in PR-004.
+**Planned features**: 12x12 flat-top hex grid, 3D visualization, tile selection and inspection, camera controls
+**Roadmap**: [apps/hex_inspector/docs/dev/overview.md](apps/hex_inspector/docs/dev/overview.md)
 **Docs**: [apps/hex_inspector/docs/](apps/hex_inspector/docs/)
 
 ### Future Apps
+
 - TBD - More Ursina experiments coming soon!
 
 ## Architecture
 
 All apps follow a layered architecture pattern:
+
 - **Domain Layer**: Pure business logic
 - **Data Layer**: DTOs, schemas, persistence
 - **Presentation Layer**: Ursina rendering and interaction
 - **Infrastructure**: Cross-cutting concerns
 
 **Shared Resources:**
+
 - Common utilities in `shared/`
 - Lab-wide ADRs in `docs/adr/`
 - Consistent dependency management via Poetry
@@ -40,8 +46,10 @@ See [Architecture Decision Records](docs/adr/) for detailed design decisions.
 ## Getting Started
 
 ### Prerequisites
-- Python 3.10 or higher
-- Poetry for dependency management
+
+- Python 3.12 – 3.14 (developed on 3.14)
+- [Poetry](https://python-poetry.org/) 2.0 or newer
+- An OpenGL-capable display (Ursina/Panda3D)
 - Git with SSH configured for GitHub
 
 ### Installation
@@ -51,7 +59,7 @@ See [Architecture Decision Records](docs/adr/) for detailed design decisions.
 git clone git@github.com:genuinemerit/ursina_lab.git
 cd ursina_lab
 
-# Install all dependencies
+# Install all dependencies (including dev tools)
 poetry install
 
 # Run an application
@@ -64,21 +72,35 @@ poetry run hex-inspector
 # Run tests for all apps
 poetry run pytest
 
-# Run tests with coverage
-poetry run pytest --cov=apps --cov=shared
+# Run tests with coverage (sources configured in pyproject.toml)
+poetry run pytest --cov --cov-report=term-missing
 
-# Activate virtual environment
+# Format, type-check, lint
+poetry run black .
+poetry run mypy
+poetry run pylint hex_inspector shared
+
+# Optionally activate the virtualenv in your shell (wraps `poetry env activate`)
 source poetry_activate
+# ...and leave it with
+deactivate
 ```
+
+`poetry run` works without activation, so activating is only a convenience.
 
 ## Project Structure
 
-```
+```text
 ursina_lab/
-├── apps/           # Individual applications
-├── shared/         # Shared utilities and code
-├── docs/           # Lab-wide documentation
-└── pyproject.toml  # Monorepo configuration
+├── apps/
+│   └── hex_inspector/
+│       ├── src/hex_inspector/   # App package (domain/, data/, presentation/, infrastructure/)
+│       ├── tests/               # Tests mirroring the layer layout
+│       └── docs/                # App docs; dev/ holds per-PR write-ups
+├── shared/                      # Shared utilities and code
+├── docs/                        # Lab-wide ADRs and design notes
+├── pyproject.toml               # Monorepo configuration (PEP 621 + Poetry)
+└── poetry_activate              # Optional venv activation helper
 ```
 
 ## Documentation
@@ -89,11 +111,12 @@ ursina_lab/
 
 ## Tech Stack
 
-- **Language**: Python 3.10+
-- **Engine**: Ursina (3D rendering)
+- **Language**: Python 3.12+ (3.14 primary)
+- **Engine**: Ursina 8 (on Panda3D)
 - **Core Libraries**: jsonschema
-- **Testing**: pytest
-- **Package Management**: Poetry (monorepo)
+- **Testing**: pytest, hypothesis, pytest-cov
+- **Code Quality**: black, mypy (strict), pylint
+- **Package Management**: Poetry 2 (monorepo)
 
 ## Contributing
 

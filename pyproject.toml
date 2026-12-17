@@ -1,34 +1,64 @@
-[tool.poetry]
+[project]
 name = "ursina-lab"
 version = "0.1.0"
 description = "Experimental lab for Ursina engine projects and prototypes"
-authors = ["pq <pq at pq_rfw.me>"]
-packages = [
-    { include = "hex_inspector", from = "apps/hex_inspector/src" },
-    { include = "shared" }
+authors = [{ name = "pq" }]
+license = "MIT"
+license-files = ["LICENSE"]
+readme = "README.md"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    "ursina (>=8.3.0,<9.0.0)",
+    "jsonschema (>=4.26.0,<5.0.0)",
 ]
 
-[tool.poetry.dependencies]
-python = "^3.12"
-ursina = "^7.0.0"
-jsonschema = "^4.20.0"
-
-[tool.poetry.group.dev.dependencies]
-pytest = "^7.4.0"
-pytest-cov = "^4.1.0"
-black = "^24.0.0"
-pylint = "^3.0.0"
-mypy = "^1.8.0"
-hypothesis = "^6.92.0"
-
-[tool.poetry.scripts]
+[project.scripts]
 hex-inspector = "hex_inspector.main:main"
 
+[tool.poetry]
+packages = [
+    { include = "hex_inspector", from = "apps/hex_inspector/src" },
+    { include = "shared" },
+]
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^9.0"
+pytest-cov = "^7.0"
+hypothesis = "^6.150"
+black = "^25.1"
+pylint = "^4.0"
+mypy = "^1.19"
+
 [build-system]
-requires = ["poetry-core"]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
 build-backend = "poetry.core.masonry.api"
 
+# --- Tool configuration -----------------------------------------------------
+
 [tool.pytest.ini_options]
+minversion = "9.0"
 testpaths = ["apps/hex_inspector/tests"]
-python_files = "test_*.py"
-python_functions = "test_*"
+addopts = ["--import-mode=importlib", "-ra", "--strict-markers"]
+xfail_strict = true
+
+[tool.coverage.run]
+source = ["hex_inspector", "shared"]
+branch = true
+
+[tool.black]
+line-length = 88
+target-version = ["py312", "py313", "py314"]
+
+[tool.mypy]
+python_version = "3.12"
+mypy_path = ["apps/hex_inspector/src"]
+packages = ["hex_inspector", "shared"]
+strict = true
+ignore_missing_imports = true
+
+[tool.pylint.main]
+py-version = "3.12"
+source-roots = ["apps/hex_inspector/src", "."]
+
+[tool.pylint.format]
+max-line-length = 88

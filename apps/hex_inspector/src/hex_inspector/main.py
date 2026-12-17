@@ -1,9 +1,9 @@
 """Hex Inspector - Application entry point."""
 
-from ursina import Ursina, window, color
+from ursina import Text, Ursina, color, window
 
 
-def main():
+def main() -> None:
     """Initialize and run the Hex Inspector application."""
     app = Ursina()
 
@@ -17,8 +17,6 @@ def main():
     window.color = color.dark_gray
 
     # Placeholder message - grid rendering will be added in PR-004
-    from ursina import Text
-
     Text(
         text="Hex Inspector v0.1.0\nGrid rendering coming in PR-004",
         origin=(0, 0),

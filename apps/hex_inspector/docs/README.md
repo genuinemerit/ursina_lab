@@ -4,14 +4,20 @@ A 3D hexagonal tile grid inspector built with Ursina engine.
 
 ## Overview
 
-Hex Inspector is a visualization tool for exploring hex-based game mechanics. It renders a 12x12 flat-top hexagonal grid and allows inspection of individual tiles.
+Hex Inspector is a visualization tool for exploring hex-based game mechanics. It will render a 12x12 flat-top hexagonal grid and allow inspection of individual tiles.
 
-## Features
+## Status
+
+- Done: cube-coordinate hex math (`HexCoord`, distance, neighbors, range) with tests (PR-002)
+- Currently the app opens a window with a placeholder message
+- See the [roadmap](dev/overview.md) for upcoming PRs
+
+## Planned Features
 
 - Flat-top hexagonal grid using cube coordinates
-- 3D visualization with Ursina engine
-- Tile selection and highlighting
-- Camera controls (rotate, zoom, pan)
+- 3D visualization with Ursina engine (PR-004)
+- Tile selection and highlighting (PR-005)
+- Camera controls: rotate, zoom, pan (PR-006)
 
 ## Quick Start
 

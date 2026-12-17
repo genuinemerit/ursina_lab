@@ -6,29 +6,54 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Ursina Lab is a Python monorepo for Ursina 3D engine experiments. The primary app is **Hex Inspector** - a hexagonal tile grid inspector for exploring hex-based game mechanics.
 
+### Current Status
+
+Development follows a numbered PR sequence (see `apps/hex_inspector/docs/dev/overview.md`):
+
+- **Done**: PR-001 (scaffolding), PR-002 (domain hex math: `HexCoord`, `hex_math` services, 56 tests)
+- **Next**: PR-003 (Tile/HexGrid models, JSON schemas, DTOs, repositories)
+- The app currently opens an Ursina window with a placeholder message; no grid is rendered yet.
+- `data/`, `presentation/`, `infrastructure/`, and `shared/` packages are empty placeholders.
+
+## Environment
+
+- Python 3.14 (system default); `requires-python = ">=3.12,<3.15"`
+- Poetry 2.x with PEP 621 `[project]` metadata in `pyproject.toml`
+- Virtualenv is in-project at `.venv/` (user's global Poetry config)
+
 ## Commands
 
 ```bash
-# Install dependencies
+# Install dependencies (creates .venv/)
 poetry install
 
 # Run the hex inspector app
 poetry run hex-inspector
 
-# Run all tests
+# Run all tests (coverage settings live in pyproject.toml)
 poetry run pytest
+poetry run pytest --cov --cov-report=term-missing
 
-# Run tests with coverage
-poetry run pytest --cov=apps --cov=shared
+# Format / type-check / lint
+poetry run black .
+poetry run mypy                         # packages configured in pyproject.toml
+poetry run pylint hex_inspector shared
+
+# Optional: activate the venv in the current shell
+source poetry_activate                  # wraps `poetry env activate`
 ```
 
 ## Architecture
 
 ### Monorepo Structure
 
-- `apps/` - Individual applications (currently: hex_inspector)
-- `shared/` - Shared utilities across all apps
-- `docs/` - Lab-wide documentation and ADRs
+- `apps/<app>/src/<package>/` - Each app's code, in src layout (currently: `hex_inspector`)
+- `apps/<app>/tests/` - Each app's tests, mirroring the layer layout
+- `apps/<app>/docs/` - App docs; `docs/dev/pr-NNN-*.md` record each PR
+- `shared/` - Shared utilities across all apps (installed as package `shared`)
+- `docs/` - Lab-wide documentation and ADRs (`docs/adr/`)
+
+New apps must be added to `[tool.poetry] packages`, `[project.scripts]`, and pytest `testpaths` in `pyproject.toml`.
 
 ### Layered Architecture (per app)
 
@@ -37,25 +62,25 @@ Each app follows strict layer separation (see ADR-002):
 1. **Domain Layer** (`domain/`) - Pure Python business logic, hex math, models
 2. **Data Layer** (`data/`) - DTOs, JSON schemas, translator functions, repositories
 3. **Presentation Layer** (`presentation/`) - Ursina entities, controllers, camera
-4. **Infrastructure** (`infra/`) - Config, persistence
+4. **Infrastructure** (`infrastructure/`) - Config, persistence
 
 Translation pattern: `Domain Model → DTO → JSON` with explicit translator functions (`to_dto()`, `from_dto()`)
 
 ### Hex Coordinate System
 
-Uses **cube coordinates** (x, y, z) where x + y + z = 0 (see ADR-001). This enables:
+Uses **cube coordinates** (x, y, z) where x + y + z = 0 (see ADR-001), with **flat-top** hexes (ADR-003). This enables:
 
 - Simple distance calculation: `(|x1-x2| + |y1-y2| + |z1-z2|) / 2`
 - Trivial neighbor finding via axis movements
 - Clean rotation/reflection transforms
 
-Reference: https://www.redblobgames.com/grids/hexagons/
+Reference: <https://www.redblobgames.com/grids/hexagons/>
 
 ## Key Dependencies
 
-- `ursina` - 3D rendering engine
+- `ursina` 8.x - 3D rendering engine (on Panda3D 1.10.16)
 - `jsonschema` - DTO validation
-- `pytest` - Testing
+- Dev: `pytest` 9, `pytest-cov`, `hypothesis`, `black`, `mypy` (strict), `pylint` 4
 
 ## Conventions
 
@@ -63,3 +88,8 @@ Reference: https://www.redblobgames.com/grids/hexagons/
 - Domain models have no knowledge of DTOs or JSON
 - DTOs are validated against JSON schemas
 - Presentation layer consumes domain models, not DTOs
+- Code must pass black, mypy (strict), and pylint (10.00) cleanly
+
+## Known Harmless Startup Noise
+
+Running the app prints a `SyntaxWarning` from Ursina's own `mesh_importer.py` (upstream bug; it appears only when that file is first compiled) and X11/Panda3D notices (`XFree86-DGA missing`, `iCCP: known incorrect sRGB profile`). These are not project faults.
