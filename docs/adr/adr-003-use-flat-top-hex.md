@@ -31,7 +31,7 @@ Use flat-top hexagon orientation for this project.
 - **Positive**: Natural fit for landscape displays
 - **Positive**: Intuitive for users familiar with hex board games
 - **Negative**: If we later need portrait layouts, may need reconsideration
-- **Note**: Orientation is isolated to presentation layer; domain models are orientation-agnostic
+- **Note**: ~~Orientation is isolated to presentation layer; domain models are orientation-agnostic~~ Superseded by the amendment below.
 
 **Implementation Note:**
 
@@ -41,3 +41,15 @@ Flat-top hex dimensions:
 width = size * 2
 height = size * sqrt(3)
 ```
+
+## Amendment (17-Dec-2026): Orientation belongs to the domain
+
+**Context:** Multi-scale grids (ADR-006) need hex ↔ km conversion and point-in-hex lookup in the domain, which requires a fixed orientation in the world frame. The `Direction` enum from PR-002 also uses pointy-top names (E, W), but a flat-top hex has no east or west neighbour.
+
+**Decision:**
+
+- Flat-top orientation is fixed in the world km frame (x east, y north). The domain owns hex ↔ km layout through a `GridSpec` (ADR-006).
+- The presentation layer owns only km ↔ screen/Ursina mapping: world (x, y) → Ursina (x, z), elevation → Ursina y.
+- `Direction` uses flat-top names, clockwise from north: **N, NE, SE, S, SW, NW**. The hex math is unchanged; only names and order are corrected.
+- Corners are named by compass point too; a flat-top hex has corners at **E** and **W** (used for corner ownership in ADR-005).
+

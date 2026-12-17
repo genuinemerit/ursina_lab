@@ -108,3 +108,15 @@ Tools:
 IDE: VS Code (with Python and JSON Schema extensions)
 Database: DBeaver (for future SQLite inspection)
 Testing: pytest with schema validation tests
+
+## Amendment (17-Dec-2026): Registry first, DTOs when needed
+
+**Context:** The shape of tile data is still being designed (ADR-005), and nothing is saved or sent over a network yet. Defining full DTOs now would mean changing dataclasses, schemas and translators together on every design change.
+
+**Decision:**
+
+- **Now**: properties are declared in a hand-written **TOML registry**, read with `tomllib` (standard library) and checked with **JSON Schema** via `jsonschema`. A `#:schema` comment gives editor validation and autocomplete in VS Code (Even Better TOML). The schema lives in `data/schemas/`.
+- **Map data files** (layer values, catalogs) for the test bed are also TOML, checked the same way.
+- **Deferred**: dataclass DTOs and translator functions, as described above, are introduced when persistence or a network boundary needs them. The pattern in this ADR still applies at that point.
+- TOML is not expected to scale to full-size data. When it stops being practical, storage moves to SQLite or compact JSON behind the repository interface. That change needs its own ADR.
+

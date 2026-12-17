@@ -1,47 +1,71 @@
 # Development Roadmap (PR Sequence)
 
-## PR-001: Project Scaffolding
+"PR-NNN" labels stages of work, documented in `pr-NNN-*.md`. They are not GitHub pull requests.
+
+Design references: ADR-005 (map data model), ADR-006 (multi-scale grids), ADR-007 (import tooling), and the amendments to ADR-003 and ADR-004.
+
+## PR-001: Project Scaffolding — done
 
 Poetry setup with Ursina dependency
 Directory structure
 Initial README with project vision
 First ADRs (001-004)
 
-## PR-002: Domain Layer - Hex Math
+## PR-002: Domain Layer - Hex Math — done
 
 Cube coordinate system implementation
-Hex math utilities (distance, neighbors, conversion functions)
+Hex math utilities (distance, neighbors, range)
 Unit tests for hex calculations
 Reference implementation from Red Blob Games
 
-## PR-003: Domain Models & Schemas
+## PR-003: Grid Geometry — Directions, Edges, Corners, World Layout
 
-Tile model (coordinates, properties)
-HexGrid model (collection of tiles)
-JSONSchema definitions for DTOs
-Repository pattern setup
+Rename `Direction` to flat-top names N, NE, SE, S, SW, NW (ADR-003 amendment)
+Edge and corner addressing with single ownership (ADR-005 §3)
+`GridSpec` and hex ↔ km conversion; point-in-hex lookup (ADR-006 §1, §7)
+L0 extent: current map plus about 120 km margin
+Tests for ownership rules and layout round trips
 
-## PR-004: Basic Ursina Window & Grid Rendering
+## PR-004: Property Registry, Layers & Catalogs
 
-Simple Ursina app initialization
-Render 12x12 flat-top hex grid
+TOML property registry with JSON Schema checking (ADR-004 amendment)
+Domain models: layer, catalog entry, network segment, i18n tags
+Time validity (`valid_from` / `valid_to`, integer days) and "map on day N"
+12x12 test-bed data in TOML
+Repository for loading registry and map data
+
+## PR-005: Basic Ursina Window & Grid Rendering
+
+Render the L0 grid from domain layout (km → Ursina x/z)
+Colour tiles by a chosen layer; elevation as height (optional)
 Camera setup (top-down view)
-No interaction yet - just visualization
 
-## PR-005: Tile Selection & Highlight
+## PR-006: Tile Selection & Inspection
 
-Mouse picking/raycasting
+Mouse picking
 Highlight selected tile (glowing border + raise)
-Display coordinates in UI overlay
+Overlay showing the tile's layer values for the current day
 
-## PR-006: Camera Controls
+## PR-007: Camera Controls
 
 Rotate around grid center
 Zoom in/out
-Pan camera (optional)
+Pan camera
 
-## PR-007: Polish & Documentation
+## PR-008: Reference Underlay & Land/Water Import
+
+Inkarnate map as an aligned underlay with adjustable transparency (ADR-007)
+Land/water importer producing `surface` and `water_fraction` at L0
+Import report and source provenance
+
+## PR-009: Polish & Documentation
 
 User documentation
 Code cleanup
 Performance review
+
+## Later
+
+Elevation control points with inverse-distance fill (ADR-007)
+River and road networks, drawn as smoothed seeded curves (ADR-005 §4)
+Multi-scale levels L1–L3 (ADR-006)

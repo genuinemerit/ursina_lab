@@ -11,7 +11,7 @@ Ursina Lab is a Python monorepo for Ursina 3D engine experiments. The primary ap
 Development follows a numbered PR sequence (see `apps/hex_inspector/docs/dev/overview.md`):
 
 - **Done**: PR-001 (scaffolding), PR-002 (domain hex math: `HexCoord`, `hex_math` services, 56 tests)
-- **Next**: PR-003 (Tile/HexGrid models, JSON schemas, DTOs, repositories)
+- **Next**: PR-003 (flat-top `Direction` names, edge/corner addressing, `GridSpec` and hex ↔ km layout)
 - The app currently opens an Ursina window with a placeholder message; no grid is rendered yet.
 - `data/`, `presentation/`, `infrastructure/`, and `shared/` packages are empty placeholders.
 
@@ -76,6 +76,16 @@ Uses **cube coordinates** (x, y, z) where x + y + z = 0 (see ADR-001), with **fl
 
 Reference: <https://www.redblobgames.com/grids/hexagons/>
 
+### Map Data Rules (ADR-005, ADR-006, ADR-007)
+
+- Data is organized as **layers** (one property over one grid level) plus **catalogs** of named entities; layers reference catalog ids.
+- **Real units only** (m, km, km², people, km/day, fractions). Never store per-hex quantities. Each property declares its aggregation rule.
+- **Text is always an i18n tag** (e.g. `settlement.byenung.name`), never display text.
+- **Time is an integer day count**; records carry `valid_from` (inclusive) / `valid_to` (exclusive).
+- Places are tiles, edges (each hex owns N, NE, SE) and corners (each hex owns E, W). Rivers run on edges; roads run through tiles; coastlines and drawn shapes are derived, not stored.
+- World frame: km, x east, y north, fixed origin at the centre of `docs/resources/Saskan_map.jpg`. Levels L0–L3 are 40 km / 2 km / 100 m / 5 m hexes (k = 20); only L0 is built now.
+- Each external source type gets its own importer in `infrastructure/importers/`; project data is the master copy after import.
+
 ## Key Dependencies
 
 - `ursina` 8.x - 3D rendering engine (on Panda3D 1.10.16)
@@ -89,6 +99,7 @@ Reference: <https://www.redblobgames.com/grids/hexagons/>
 - DTOs are validated against JSON schemas
 - Presentation layer consumes domain models, not DTOs
 - Code must pass black, mypy (strict), and pylint (10.00) cleanly
+- Prefer the simplest design that meets the goal; keep ADRs and design docs well under ~5 pages
 
 ## Known Harmless Startup Noise
 

@@ -1,0 +1,69 @@
+# ADR-007: Import Tooling for External Map Sources
+
+**Status:** Proposed 17-Dec-2026
+
+## Context
+
+Map data comes from hand entry and from varied existing sources: bitmap art (the Inkarnate map), vector drawings, spreadsheets and other tools. Each source type has its own format, quirks and reliability. Ad-hoc conversions would scatter that knowledge and make re-imports risky.
+
+## Decision
+
+### 1. One dedicated importer per source type
+
+- Each source type gets its own importer, which outputs **project-native data**: layer values, catalog entries and network segments as defined in ADR-005.
+- Importers belong to the infrastructure layer (`infrastructure/importers/`) and run as Poetry scripts (no Makefile).
+- Each run produces an **import report**: what was created, skipped or flagged for review.
+
+### 2. Project data is the master copy
+
+- After import, the project's own data is the source of truth, and the original goes back to being reference material.
+- Re-importing is an explicit act. An importer never silently overwrites a value that came from a different source (e.g. a hand edit); such conflicts are listed in the report instead.
+
+### 3. Provenance on every value
+
+- Sources are catalog entries (e.g. `source.inkarnate_map_v1`) with a name tag, a date and notes.
+- Every imported value records its `source` id, and optionally a `confidence` (e.g. surveyed / estimated / guessed). Hand-entered values use a source id too.
+
+### 4. Alignment before extraction
+
+Any spatial source is first **aligned to the world km frame** (ADR-006 §1) using a scale and two or three control points. The alignment is stored with the source, so it is done only once.
+
+## Initial importers
+
+### Inkarnate map (`docs/resources/Saskan_map.jpg`, 3072 × 2304 px)
+
+The image is painted art, not data, so it supports different uses with different reliability:
+
+| Use | Method | Reliability |
+|---|---|---|
+| **Reference underlay** | Image shown under the grid in the inspector, with adjustable transparency, for hand authoring | High; highest value |
+| **Land/water** | Mask by colour; `water_fraction` per L0 hex = share of water pixels. Thin rivers removed by a size filter | Good |
+| **Elevation hint** | Lighter colours mean higher ground (per the author); used to guide control-point placement | Indicative only |
+| Terrain types | Colour sampling, suggestions only | Low; review by hand |
+| Settlements, borders, rivers | Traced by hand on the underlay, or as vector lines through a vector importer | By hand |
+
+**Alignment:** the scale bar gives 250 km ≈ 389 px (≈ 0.643 km/px), so the image covers about 1,975 × 1,480 km. The image centre is the world origin (ADR-006 §1):
+
+```text
+x_km = (px - 1536) * 0.643
+y_km = (1152 - py) * 0.643
+```
+
+Each L0 hex (40 km) spans about 62 px, enough for sampling at L0 only. Finer levels are authored or generated.
+
+### Elevation control points
+
+No elevation data exists yet; the author has a mental map. The simplest workable approach:
+
+1. Hand-enter a few dozen **control points**: peaks, passes, valley floors, lake surfaces. Each has a position, `elevation_m` and a source.
+2. Fill in between them by **inverse-distance weighting**. Sea tiles from the land/water mask are fixed at sea level, with optional `depth_m`.
+3. Adjust by adding points, not by editing tiles one at a time.
+
+A more elaborate method (e.g. using image lightness as a shaping term) is added only if this proves insufficient.
+
+## Consequences
+
+- **Positive**: The knowledge for each source lives in one place; imports can be repeated safely; every value is traceable.
+- **Positive**: The underlay and control-point tools are useful for hand authoring as well as importing.
+- **Negative**: Each new source type needs its own importer and tests.
+- **Negative**: Bitmap extraction remains approximate; review by hand is part of the workflow.

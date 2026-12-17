@@ -16,9 +16,9 @@ def main() -> None:
     window.fps_counter.enabled = True
     window.color = color.dark_gray
 
-    # Placeholder message - grid rendering will be added in PR-004
+    # Placeholder message - grid rendering will be added in PR-005
     Text(
-        text="Hex Inspector v0.1.0\nGrid rendering coming in PR-004",
+        text="Hex Inspector v0.1.0\nGrid rendering coming in PR-005",
         origin=(0, 0),
         scale=2,
     )

@@ -4,7 +4,7 @@ A 3D hexagonal tile grid inspector built with Ursina engine.
 
 ## Overview
 
-Hex Inspector is a visualization tool for exploring hex-based game mechanics. It will render a 12x12 flat-top hexagonal grid and allow inspection of individual tiles.
+Hex Inspector is a visualization tool for exploring hex-based game mechanics and layering mapped game data (geographic, political, demographic, cultural) over a hex grid. It is developed on a 12x12 test bed; the prototype target is the Saskan Lands map at 40 km hexes (about 64x43 including a margin).
 
 ## Status
 
@@ -15,9 +15,12 @@ Hex Inspector is a visualization tool for exploring hex-based game mechanics. It
 ## Planned Features
 
 - Flat-top hexagonal grid using cube coordinates
-- 3D visualization with Ursina engine (PR-004)
-- Tile selection and highlighting (PR-005)
-- Camera controls: rotate, zoom, pan (PR-006)
+- Map data as layers and catalogs, with history over time (PR-004)
+- 3D visualization with Ursina engine (PR-005)
+- Tile selection and inspection (PR-006)
+- Camera controls: rotate, zoom, pan (PR-007)
+- Reference underlay of the existing map and land/water import (PR-008)
+- Later: elevation, rivers and roads, multi-scale zoom
 
 ## Quick Start
 
@@ -45,4 +48,7 @@ This app follows the layered architecture defined in the lab-wide ADRs:
 - [ADR-001](../../../docs/adr/adr-001-use-cube-coords.md) - Cube coordinates for hex grid
 - [ADR-002](../../../docs/adr/adr-002-separation-of-layers.md) - Layer separation with DTOs
 - [ADR-003](../../../docs/adr/adr-003-use-flat-top-hex.md) - Flat-top hex orientation
-- [ADR-004](../../../docs/adr/adr-004-jsonschema_dtos.md) - jsonschema with dataclasses
+- [ADR-004](../../../docs/adr/adr-004-jsonschema_dtos.md) - jsonschema with dataclasses (amended: TOML registry first)
+- [ADR-005](../../../docs/adr/adr-005-map-data-model.md) - Map data model: layers, catalogs, places, time
+- [ADR-006](../../../docs/adr/adr-006-multi-scale-grids.md) - Multi-scale grids (design only)
+- [ADR-007](../../../docs/adr/adr-007-import-tooling.md) - Import tooling for external map sources

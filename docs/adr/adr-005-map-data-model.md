@@ -1,0 +1,120 @@
+# ADR-005: Map Data Model — Layers, Catalogs, Places, Time
+
+**Status:** Proposed 17-Dec-2026
+
+## Context
+
+The hex grid carries mapped game information: geographic (including elevation), political, demographic and cultural. Data is typed in by hand or imported from existing sources (ADR-007). It changes over time, must support localization, and will eventually exist at several zoom levels (ADR-006). ADR-002 and ADR-004 assumed a per-tile `properties` dict; that does not scale to these needs.
+
+## Decision
+
+### 1. Layers and catalogs
+
+- A **layer** is one property over one grid level, e.g. `elevation_m` or `polity`. A tile's "properties" are whatever each layer holds at its coordinate. Layers can be dense (a value on every tile) or sparse (values on some tiles), and the presentation layer can show or hide them.
+- A **catalog** holds named entities: polities, settlements, water bodies, rivers, roads, cultures, languages, religions. Entries have a stable id (`polity.kethra`), a name tag (§5), attributes, and an optional `parent` id for hierarchies such as province → nation.
+- Layers refer to catalog entries by id; they never copy entity data.
+
+Each layer value has one of four kinds:
+
+| Kind | Meaning | Example |
+|---|---|---|
+| `num` | Number with a unit | `elevation_m = 1240` |
+| `enum` | One of a declared set of values | `landform = "hills"` |
+| `ref` | Id of a catalog entry | `polity = "polity.kethra"` |
+| `dist` | Shares of catalog entries, summing to 1 | `culture = {"culture.a" = 0.7, "culture.b" = 0.3}` |
+
+### 2. Real units only
+
+Every quantity is stored in real units: m, km, km², people, km/day, or a unitless fraction (0–1). **No per-hex quantities** such as "movement points per hex", "population level 3" or "hexes from the capital". Test for any property: *would the value mean the same thing if the hex size changed?* Grid-based figures may be displayed, but they are calculated, never stored.
+
+Each property also declares how it combines across zoom levels (ADR-006), even while only one level exists:
+
+| Property type | Examples | Child → parent |
+|---|---|---|
+| Extensive (grows with area) | `population`, `cultivated_km2` | sum |
+| Intensive (independent of area) | `elevation_m`, `forest_fraction` | area-weighted mean |
+| Categorical | `landform`, `polity` | most common value |
+| Distribution | `culture`, `religion` | area-weighted combination |
+
+### 3. Places: tiles, edges, corners
+
+Data can attach to three kinds of place:
+
+- **Tiles**: hexes, addressed by `HexCoord`.
+- **Edges**: the side shared by two hexes. **Each hex owns its N, NE and SE edges**; an edge is addressed `(hex, direction)`. A hex's S, SW and NW edges are owned by its S, SW and NW neighbours.
+- **Corners**: the point where three hexes meet. **Each hex owns its E and W corners**; a corner is addressed `(hex, "E" | "W")`. In a flat-top grid every corner is the E or W corner of exactly one hex.
+
+Every edge and corner therefore has exactly one address.
+
+### 4. Area, line and point features
+
+How a feature is represented depends on its size **relative to the hex size at that level**:
+
+| Feature size | Representation | Examples at L0 (40 km hexes) |
+|---|---|---|
+| Covers several hexes | **Area**: tile layers | sea, inland sea, large lake |
+| Long and narrow | **Line**: a network of segments | river, road, canal |
+| Smaller than a hex | **Point**: feature inside a tile, or on an edge or corner | small lake, settlement, bridge, ford |
+
+- **Rivers run along edges.** A river segment is one edge. Its attributes are `class` (stream / river / major / navigable), flow direction (from corner to corner), and optional `width_m` and `flow`. Rivers join at corners. Tiles on both sides of a river edge have river access.
+- **Roads run through tiles.** Each tile stores which of its six sides a road crosses, as six flags. Segment attributes are `class` (track / cart road / highway) and `condition`. Where a road crosses a river edge, a bridge or ford is a point feature on that edge.
+- **Water bodies** are catalog entries (type: ocean / sea / lake / lagoon; salt or fresh; surface elevation). The tile layers are `surface` (land / water / mixed), `water_body` (a ref) and `water_fraction` (0–1). Lakes smaller than a hex are point features.
+- **Coastlines are derived, never stored**: a shore edge is any edge between a land tile and a water tile.
+- **Width is an attribute**, never geometry. The renderer draws each class at an exaggerated width.
+- **Drawn shape is derived, never stored.** Curves are built from the connections and smoothed, with meander from a seed based on the coordinates, so the result is identical on every run. An importer may optionally keep shape hints (ADR-007).
+
+Named rivers, roads and water bodies are catalog entries made up of segments or tiles, so they remain the same entity at every zoom level.
+
+### 5. Text is always an i18n tag
+
+Data never stores display text. Text fields hold **tags**: dotted, lowercase ASCII keys such as `settlement.byenung.name` or `landform.hills`. Translation tables, which map a locale and tag to a Unicode string, live outside the map data and are out of scope here. Enum values double as tag suffixes.
+
+### 6. Time
+
+- Time is an **integer day count** from the game world's zero date, as defined by the separate time-management application. There are no units smaller than a day.
+- Every layer value, segment and catalog entry may carry `valid_from` (inclusive) and `valid_to` (exclusive). A missing value means unbounded in that direction.
+- "The map on day *N*" means keeping the records where `valid_from ≤ N < valid_to`. A changed value is stored as a new record, not by editing the old one.
+
+### 7. Property registry
+
+Layers, their kind, unit, range, allowed values, combining rule and catalog are declared in a hand-written **TOML registry**, which is checked by a JSON Schema (see the ADR-004 amendment). Example:
+
+```toml
+#:schema ./registry.schema.json
+[layers.elevation_m]
+category = "geographic"
+kind = "num"
+unit = "m"
+range = [-500, 9000]
+aggregate = "mean"
+
+[layers.polity]
+category = "political"
+kind = "ref"
+catalog = "polities"
+aggregate = "mode"
+```
+
+## Initial properties
+
+| Category | Layers and catalogs |
+|---|---|
+| Geographic | `elevation_m`, `relief_m`, `landform`, `biome`, `surface`, `water_body`, `water_fraction`, `depth_m`; river network; water-body catalog |
+| Political | `polity` (catalog entries have a `parent` for hierarchy), `claims` (list of refs); settlement catalog (point features with a class) |
+| Demographic | `population` (people), `composition` (dist) |
+| Cultural | `culture`, `language`, `religion` (dist each) |
+| Transport | road network |
+
+Further properties (climate, soil, resources) are added to the registry as needed. No code change is required for that.
+
+## Consequences
+
+- **Positive**: Adding a property is a registry edit. The same data model works at every zoom level. Localization and history are built in rather than retrofitted.
+- **Positive**: Game logic uses only stored connections, so rendering can improve without touching data.
+- **Negative**: More concepts up front (layers, catalogs, places, validity intervals) than a per-tile dict.
+- **Negative**: Edge and corner addressing needs careful tests for the ownership rules.
+
+## Open questions
+
+- Political hierarchy depth: do the map's solid and dashed borders mean nation and province?
+- Whether settlement population is a catalog attribute, a layer value, or both.
