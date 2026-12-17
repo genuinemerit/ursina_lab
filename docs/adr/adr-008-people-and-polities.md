@@ -109,11 +109,20 @@ All polities, membership links, claims, rules, settlement populations and migrat
 
 Extending ADR-005 §2: `rural_density` combines by land-area-weighted mean; `composition` and `settlement_pattern` combine **weighted by population**, not by area, so a sparse mountain hex does not count as much as a crowded valley.
 
+### 9. Perspectives (deferred)
+
+The base map is **canon**: the de facto situation as the author knows it. A **perspective** is a sparse overlay of political records tagged with a `viewpoint` id, holding only where that view differs from canon. Examples: viewpoint `region.fatunik_dominion` names `province.kahilaqor` as `name.south_juukol`; viewpoint `region.settan_lands` links `province.arq` to `region.settan_lands`.
+
+- A map view is a day plus, optionally, one viewpoint. Each record resolves to the viewpoint's version if present, otherwise canon.
+- Limits: political records and names only; one viewpoint at a time; viewpoint ids are thin polity or culture ids; no beliefs, confidence or reasons in map data.
+- Overlays are produced by the lore-graph prototype and brought in through an importer (ADR-007). The map displays perspectives; it never reasons about them.
+- Now: `viewpoint` is an optional field on membership links, claims and name records; absent means canon. Resolution logic and the importer come later.
+
 ## Out of scope (lore-graph prototype)
 
 - Relations between polities (alliance, hostility, war) and their history
 - Why a land is dangerous; a map-level `hazard` layer may be added later if the map needs to show it
-- Names that depend on the speaker (what the Saskans call others; the Fatunik name for the Kahila Corridor)
+- Modelling perception itself: who believes what and why. The map only displays the resulting overlays (§9)
 - Detailed attributes of species, cultures, languages, religions and groups
 - Demographic growth and contraction models (they plug in through §5)
 

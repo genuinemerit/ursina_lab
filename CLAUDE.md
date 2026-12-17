@@ -89,6 +89,7 @@ Reference: <https://www.redblobgames.com/grids/hexagons/>
 - Each external source type gets its own importer in `infrastructure/importers/`; project data is the master copy after import.
 - Polities: one catalog with levels sphere (Saskantinon) → region → province, joined by time-limited membership links; tiles reference only `province`; borders are derived.
 - People: named settlements carry population; tiles hold `rural_density`, `settlement_pattern` and `composition` (a mix over population groups), each with a `marine_` counterpart for undersea peoples. Populations are mostly computed from rules (polity defaults × terrain modifiers, tile overrides); unnamed villages are generated, not hand-entered.
+- Perspectives (deferred): the base map is canon; optional `viewpoint`-tagged overlays of political records and names come from the lore-graph prototype. The map displays them and never reasons about perception.
 
 ## Key Dependencies
 
