@@ -52,3 +52,4 @@ This app follows the layered architecture defined in the lab-wide ADRs:
 - [ADR-005](../../../docs/adr/adr-005-map-data-model.md) - Map data model: layers, catalogs, places, time
 - [ADR-006](../../../docs/adr/adr-006-multi-scale-grids.md) - Multi-scale grids (design only)
 - [ADR-007](../../../docs/adr/adr-007-import-tooling.md) - Import tooling for external map sources
+- [ADR-008](../../../docs/adr/adr-008-people-and-polities.md) - People and polities on the map

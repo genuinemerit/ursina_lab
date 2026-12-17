@@ -1,0 +1,120 @@
+# ADR-008: People and Polities on the Map
+
+**Status:** Proposed 17-Dec-2026
+
+## Context
+
+The map must show who holds which land and how many people live where, across a large rural population, many unnamed settlements, several sentient species (including undersea communities), nomadic groups, and borders that change over time. ADR-005 defines the general data model; this ADR applies it to political and demographic data.
+
+### Scope boundary
+
+This prototype is about **representing the Saskan Lands on a map**. Rich lore — relations between peoples, history, affiliations, causes of events, what each people calls the others — belongs to the separate lore-graph prototype. Here, catalogs stay **thin**: an id, a name tag, and only the attributes the map needs to draw or calculate. Ids are stable so that they can later be joined to lore-graph entities.
+
+## Decision
+
+### 1. Polities: one catalog, three levels
+
+| Level | Example | On the Saskan map |
+|---|---|---|
+| `sphere` | `sphere.saskantinon` (the Saskan Lands) | Frontier: heavy red/green/yellow/blue lines |
+| `region` | `region.united_rider_provinces` | Thin solid lines |
+| `province` | `province.oknott` | Dashed lines; often nation-like |
+
+- A polity entry holds: `id`, `name` tag, `level`, `title` tag (e.g. `polity_title.dominion`, `polity_title.covenant`) and `boundary` (`firm` | `loose`). Specific terms like Dominion or Covenant are titles, not levels.
+- **Membership** is a link record: child, parent, `valid_from`, `valid_to`. A province currently has one region, but several simultaneous links are allowed, so a change in the lore needs no structural change.
+- **Tiles reference only the province** (layer `province`). Region and sphere are found by following membership links upward.
+- **Non-Saskan lands** (Krunkinotto, Ilyushan, Aranzen, Komikol, …) are polities with no link to `sphere.saskantinon`. A little-known land can be a single entry with `boundary = "loose"`.
+- **Unclaimed vs unknown**: `province = "none"` (reserved value) means known to be unclaimed (frontier, wilderness). No value means not yet authored.
+- **Disputes**: the layer `claims` lists polities asserting a claim, separate from the firm holder in `province`.
+- **Borders are derived, never stored.** Province, region and frontier lines are drawn wherever the resolved polity changes between neighbouring tiles. `loose` polities are drawn with soft edges.
+
+### 2. Two habitats: land and marine
+
+Undersea communities share coastal tiles with land peoples, so every people-related layer exists for both habitats:
+
+| Land | Marine |
+|---|---|
+| `province` | `marine_province` |
+| `rural_density` (people / km² of land) | `marine_density` (people / km² of water) |
+| `settlement_pattern` | `marine_settlement_pattern` |
+| `composition` | `marine_composition` |
+
+Land area = hex area × (1 − `water_fraction`); water area = hex area × `water_fraction`. Settlements carry `habitat = "land" | "marine"`.
+
+### 3. Where people live
+
+- **Named settlements** are catalog entries: `id`, `name` tag, `class` (settlement-type ref), `habitat`, location (tile, or km position), and population records over time (§7).
+- **Everyone else** is covered by `rural_density`, in people per km² of land (or water for marine).
+- **Totals are derived, never stored**: rural people in a hex = density × area; total = rural + named settlements located in the hex.
+- **Unnamed settlements are not modelled individually.** A settlement-type catalog (farmstead, hamlet, village, market town, collective, co-op, commune, nomadic camp, …) gives each type a typical size range. The layer `settlement_pattern` is a mix over those types, describing how the rural population lives.
+- At finer zoom levels, seeded generation (ADR-006 §5) turns density and pattern into actual places.
+- **Promotion**: naming a generated place turns it into a settlement entry, and its people move from the rural share into the settlement.
+
+### 4. Who people are: population groups
+
+- A **population group** is a thin catalog entry: `id`, `name` tag, and optional refs to species, culture, language and religion entries (themselves thin).
+- Tiles and settlements store one mix over groups: `composition = {"group.a" = 0.6, "group.b" = 0.4}`.
+- Totals by species, culture, language or religion are derived by summing over groups.
+- Defining groups, and how they relate in the lore, is the author's call; the map only needs the ids and the mix.
+
+### 5. Rules instead of per-tile entry
+
+Population data is mostly written as **rules** and calculated, not entered tile by tile:
+
+1. **Defaults by polity**: a value set on a region or province applies to its tiles. Precedence: tile override > province > region > sphere > global default.
+2. **Terrain modifiers**: unitless multipliers by tile feature, e.g. river access × 2.5, coast × 1.5, mountains × 0.2, desert × 0.1.
+3. **Overrides**: an explicit tile value wins over all rules.
+4. **Seeded variation** (optional), so neighbouring tiles are not identical.
+
+```toml
+[[rules]]
+scope = "region.settan_lands"
+valid_from = 0
+rural_density = 14            # people / km² of land
+composition = { "group.a" = 0.5, "group.b" = 0.3, "group.c" = 0.2 }
+
+[[modifiers]]
+when = "river_access"
+rural_density = 2.5           # multiplier
+```
+
+Rules carry validity intervals. Growth or contraction models are external tools that write new rules or snapshots for later days; they are not part of the data model.
+
+### 6. Migrations
+
+Nomadic and migratory groups (e.g. in Ny Lands and Arq) are **migration** catalog entries:
+
+- `group` (population group), `people` (count)
+- `route`: an ordered list of stops (tile or settlement), each with a stay in days
+- `cycle_days`: the length of one full circuit; `start_day`: when the cycle is anchored
+
+Position on day *N* is derived from `(N − start_day) mod cycle_days`, so no calendar rules are needed. Migrants are counted separately from `rural_density`, so nobody is counted twice.
+
+### 7. Time
+
+All polities, membership links, claims, rules, settlement populations and migrations carry `valid_from` / `valid_to` (ADR-005 §6). Population uses **snapshots**: a value holds until the next record. Smooth interpolation between snapshots can be added later without changing the data.
+
+### 8. Combining across zoom levels
+
+Extending ADR-005 §2: `rural_density` combines by land-area-weighted mean; `composition` and `settlement_pattern` combine **weighted by population**, not by area, so a sparse mountain hex does not count as much as a crowded valley.
+
+## Out of scope (lore-graph prototype)
+
+- Relations between polities (alliance, hostility, war) and their history
+- Why a land is dangerous; a map-level `hazard` layer may be added later if the map needs to show it
+- Names that depend on the speaker (what the Saskans call others, and vice versa)
+- Detailed attributes of species, cultures, languages, religions and groups
+- Demographic growth and contraction models (they plug in through §5)
+
+## Consequences
+
+- **Positive**: A few rules populate thousands of tiles; detail appears only where needed; no double counting.
+- **Positive**: The same thin ids can later link the map to the lore graph.
+- **Negative**: Calculated values must be traceable (which rule produced this number?) for authoring to be practical; the inspector must show this.
+- **Negative**: Marine layers double the number of people-related layers.
+
+## Open questions
+
+- Can part of a region lie outside Saskantinon? (Membership links allow it; needs a lore answer.)
+- The thin pink/red line around Kahilabeq, Kahilaqor and Kahilakol: region or something else?
+- Which region do Ny Lands and Arq belong to?

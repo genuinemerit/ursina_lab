@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Ursina Lab is a Python monorepo for Ursina 3D engine experiments. The primary app is **Hex Inspector** - a hexagonal tile grid inspector for exploring hex-based game mechanics.
 
+**Scope boundary:** this prototype is about representing the Saskan Lands **on a map**. Relationship-heavy lore (relations between peoples, history, affiliations, speaker-dependent names) belongs to a separate lore-graph prototype. Keep catalogs thin and flag drift into lore modelling.
+
 ### Current Status
 
 Development follows a numbered PR sequence (see `apps/hex_inspector/docs/dev/overview.md`):
@@ -76,7 +78,7 @@ Uses **cube coordinates** (x, y, z) where x + y + z = 0 (see ADR-001), with **fl
 
 Reference: <https://www.redblobgames.com/grids/hexagons/>
 
-### Map Data Rules (ADR-005, ADR-006, ADR-007)
+### Map Data Rules (ADR-005 to ADR-008)
 
 - Data is organized as **layers** (one property over one grid level) plus **catalogs** of named entities; layers reference catalog ids.
 - **Real units only** (m, km, km², people, km/day, fractions). Never store per-hex quantities. Each property declares its aggregation rule.
@@ -85,6 +87,8 @@ Reference: <https://www.redblobgames.com/grids/hexagons/>
 - Places are tiles, edges (each hex owns N, NE, SE) and corners (each hex owns E, W). Rivers run on edges; roads run through tiles; coastlines and drawn shapes are derived, not stored.
 - World frame: km, x east, y north, fixed origin at the centre of `docs/resources/Saskan_map.jpg`. Levels L0–L3 are 40 km / 2 km / 100 m / 5 m hexes (k = 20); only L0 is built now.
 - Each external source type gets its own importer in `infrastructure/importers/`; project data is the master copy after import.
+- Polities: one catalog with levels sphere (Saskantinon) → region → province, joined by time-limited membership links; tiles reference only `province`; borders are derived.
+- People: named settlements carry population; tiles hold `rural_density`, `settlement_pattern` and `composition` (a mix over population groups), each with a `marine_` counterpart for undersea peoples. Populations are mostly computed from rules (polity defaults × terrain modifiers, tile overrides); unnamed villages are generated, not hand-entered.
 
 ## Key Dependencies
 

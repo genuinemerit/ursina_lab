@@ -6,12 +6,14 @@
 
 The hex grid carries mapped game information: geographic (including elevation), political, demographic and cultural. Data is typed in by hand or imported from existing sources (ADR-007). It changes over time, must support localization, and will eventually exist at several zoom levels (ADR-006). ADR-002 and ADR-004 assumed a per-tile `properties` dict; that does not scale to these needs.
 
+Scope: this prototype represents the Saskan Lands **on a map**. Relationship-heavy lore belongs to a separate lore-graph prototype, so catalogs here stay thin (see ADR-008).
+
 ## Decision
 
 ### 1. Layers and catalogs
 
-- A **layer** is one property over one grid level, e.g. `elevation_m` or `polity`. A tile's "properties" are whatever each layer holds at its coordinate. Layers can be dense (a value on every tile) or sparse (values on some tiles), and the presentation layer can show or hide them.
-- A **catalog** holds named entities: polities, settlements, water bodies, rivers, roads, cultures, languages, religions. Entries have a stable id (`polity.kethra`), a name tag (§5), attributes, and an optional `parent` id for hierarchies such as province → nation.
+- A **layer** is one property over one grid level, e.g. `elevation_m` or `province`. A tile's "properties" are whatever each layer holds at its coordinate. Layers can be dense (a value on every tile) or sparse (values on some tiles), and the presentation layer can show or hide them.
+- A **catalog** holds named entities: polities, settlements, settlement types, population groups, migrations, water bodies, rivers, roads. Entries have a stable id (`province.oknott`), a name tag (§5), and only the attributes the map needs. Hierarchies (province → region → sphere) use time-limited membership links (ADR-008).
 - Layers refer to catalog entries by id; they never copy entity data.
 
 Each layer value has one of four kinds:
@@ -20,8 +22,8 @@ Each layer value has one of four kinds:
 |---|---|---|
 | `num` | Number with a unit | `elevation_m = 1240` |
 | `enum` | One of a declared set of values | `landform = "hills"` |
-| `ref` | Id of a catalog entry | `polity = "polity.kethra"` |
-| `dist` | Shares of catalog entries, summing to 1 | `culture = {"culture.a" = 0.7, "culture.b" = 0.3}` |
+| `ref` | Id of a catalog entry | `province = "province.oknott"` |
+| `dist` | Shares of catalog entries, summing to 1 | `composition = {"group.a" = 0.7, "group.b" = 0.3}` |
 
 ### 2. Real units only
 
@@ -31,10 +33,10 @@ Each property also declares how it combines across zoom levels (ADR-006), even w
 
 | Property type | Examples | Child → parent |
 |---|---|---|
-| Extensive (grows with area) | `population`, `cultivated_km2` | sum |
-| Intensive (independent of area) | `elevation_m`, `forest_fraction` | area-weighted mean |
-| Categorical | `landform`, `polity` | most common value |
-| Distribution | `culture`, `religion` | area-weighted combination |
+| Extensive (grows with area) | `cultivated_km2`; derived population totals | sum |
+| Intensive (independent of area) | `elevation_m`, `forest_fraction`, `rural_density` | area-weighted mean |
+| Categorical | `landform`, `province` | most common value |
+| Distribution | `composition`, `settlement_pattern` | population-weighted combination (ADR-008 §8) |
 
 ### 3. Places: tiles, edges, corners
 
@@ -88,7 +90,7 @@ unit = "m"
 range = [-500, 9000]
 aggregate = "mean"
 
-[layers.polity]
+[layers.province]
 category = "political"
 kind = "ref"
 catalog = "polities"
@@ -100,9 +102,8 @@ aggregate = "mode"
 | Category | Layers and catalogs |
 |---|---|
 | Geographic | `elevation_m`, `relief_m`, `landform`, `biome`, `surface`, `water_body`, `water_fraction`, `depth_m`; river network; water-body catalog |
-| Political | `polity` (catalog entries have a `parent` for hierarchy), `claims` (list of refs); settlement catalog (point features with a class) |
-| Demographic | `population` (people), `composition` (dist) |
-| Cultural | `culture`, `language`, `religion` (dist each) |
+| Political | `province`, `claims`; polity catalog with sphere / region / province levels (ADR-008) |
+| People | `rural_density`, `settlement_pattern`, `composition`, with marine counterparts; settlement, population-group and migration catalogs (ADR-008) |
 | Transport | road network |
 
 Further properties (climate, soil, resources) are added to the registry as needed. No code change is required for that.
@@ -114,7 +115,7 @@ Further properties (climate, soil, resources) are added to the registry as neede
 - **Negative**: More concepts up front (layers, catalogs, places, validity intervals) than a per-tile dict.
 - **Negative**: Edge and corner addressing needs careful tests for the ownership rules.
 
-## Open questions
+## Resolved questions
 
-- Political hierarchy depth: do the map's solid and dashed borders mean nation and province?
-- Whether settlement population is a catalog attribute, a layer value, or both.
+- Political hierarchy: Saskantinon (sphere) → Region → Province, matching the map's heavy, thin solid and dashed lines (ADR-008 §1).
+- Settlement population is a settlement catalog attribute; tiles hold only rural density; totals are derived (ADR-008 §3).

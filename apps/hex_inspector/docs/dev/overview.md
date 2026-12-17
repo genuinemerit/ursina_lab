@@ -2,7 +2,7 @@
 
 "PR-NNN" labels stages of work, documented in `pr-NNN-*.md`. They are not GitHub pull requests.
 
-Design references: ADR-005 (map data model), ADR-006 (multi-scale grids), ADR-007 (import tooling), and the amendments to ADR-003 and ADR-004.
+Design references: ADR-005 (map data model), ADR-006 (multi-scale grids), ADR-007 (import tooling), ADR-008 (people and polities), and the amendments to ADR-003 and ADR-004.
 
 ## PR-001: Project Scaffolding — done
 
@@ -29,7 +29,8 @@ Tests for ownership rules and layout round trips
 ## PR-004: Property Registry, Layers & Catalogs
 
 TOML property registry with JSON Schema checking (ADR-004 amendment)
-Domain models: layer, catalog entry, network segment, i18n tags
+Domain models: layer, catalog entry, membership link, network segment, i18n tags
+Polity catalog (sphere / region / province) and `province` layer (ADR-008)
 Time validity (`valid_from` / `valid_to`, integer days) and "map on day N"
 12x12 test-bed data in TOML
 Repository for loading registry and map data
@@ -67,5 +68,7 @@ Performance review
 ## Later
 
 Elevation control points with inverse-distance fill (ADR-007)
+Population rules, settlement patterns and population groups, land and marine (ADR-008)
+Migration routes (ADR-008)
 River and road networks, drawn as smoothed seeded curves (ADR-005 §4)
 Multi-scale levels L1–L3 (ADR-006)
