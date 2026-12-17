@@ -25,8 +25,19 @@ This prototype is about **representing the Saskan Lands on a map**. Rich lore �
 - **Tiles reference only the province** (layer `province`). Region and sphere are found by following membership links upward.
 - **Non-Saskan lands** (Krunkinotto, Ilyushan, Aranzen, Komikol, …) are polities with no link to `sphere.saskantinon`. A little-known land can be a single entry with `boundary = "loose"`.
 - **Unclaimed vs unknown**: `province = "none"` (reserved value) means known to be unclaimed (frontier, wilderness). No value means not yet authored.
-- **Disputes**: the layer `claims` lists polities asserting a claim, separate from the firm holder in `province`.
-- **Borders are derived, never stored.** Province, region and frontier lines are drawn wherever the resolved polity changes between neighbouring tiles. `loose` polities are drawn with soft edges.
+- **Holding vs claiming**: membership links record who actually **holds** a province. The layer `claims` lists polities **asserting** a claim. Like any layer, `claims` can be set once for a whole province by a polity default (§5) rather than tile by tile.
+- **Regions need not be contiguous**: a region is simply the set of provinces linked to it on a given day.
+- **Borders are derived, never stored.** Province, region and frontier lines are drawn wherever the resolved polity changes between neighbouring tiles. `loose` polities are drawn with soft edges; tiles with claims can be drawn with hatching.
+
+**Example: the Kahila Lands.** `region.kahila_lands` has three provinces: Kahilabeq, Kahilaqor (the Kahila Corridor) and Kahilakol. Kahilaqor is occupied by the Fatunik Dominion and the occupation is contested. In data:
+
+| Record | Valid |
+|---|---|
+| Link `province.kahilaqor` → `region.kahila_lands` | until the occupation began |
+| Link `province.kahilaqor` → `region.fatunik_dominion` | from the occupation onward |
+| Default on `province.kahilaqor`: `claims = ["region.kahila_lands"]` | from the occupation onward |
+
+On a current map the Kahila Lands are drawn as two separate pieces, with the Corridor inside the Fatunik Dominion and hatched as contested. The Kahila's decentralized social organization is lore; on the map it shows only through settlement patterns and, if wanted, `boundary = "loose"`.
 
 ### 2. Two habitats: land and marine
 
@@ -61,7 +72,7 @@ Land area = hex area × (1 − `water_fraction`); water area = hex area × `wate
 
 Population data is mostly written as **rules** and calculated, not entered tile by tile:
 
-1. **Defaults by polity**: a value set on a region or province applies to its tiles. Precedence: tile override > province > region > sphere > global default.
+1. **Defaults by polity**: a value for any layer set on a region or province applies to its tiles. Precedence: tile override > province > region > sphere > global default.
 2. **Terrain modifiers**: unitless multipliers by tile feature, e.g. river access × 2.5, coast × 1.5, mountains × 0.2, desert × 0.1.
 3. **Overrides**: an explicit tile value wins over all rules.
 4. **Seeded variation** (optional), so neighbouring tiles are not identical.
@@ -102,7 +113,7 @@ Extending ADR-005 §2: `rural_density` combines by land-area-weighted mean; `com
 
 - Relations between polities (alliance, hostility, war) and their history
 - Why a land is dangerous; a map-level `hazard` layer may be added later if the map needs to show it
-- Names that depend on the speaker (what the Saskans call others, and vice versa)
+- Names that depend on the speaker (what the Saskans call others; the Fatunik name for the Kahila Corridor)
 - Detailed attributes of species, cultures, languages, religions and groups
 - Demographic growth and contraction models (they plug in through §5)
 
@@ -113,8 +124,8 @@ Extending ADR-005 §2: `rural_density` combines by land-area-weighted mean; `com
 - **Negative**: Calculated values must be traceable (which rule produced this number?) for authoring to be practical; the inspector must show this.
 - **Negative**: Marine layers double the number of people-related layers.
 
-## Open questions
+## Resolved questions
 
-- Can part of a region lie outside Saskantinon? (Membership links allow it; needs a lore answer.)
-- The thin pink/red line around Kahilabeq, Kahilaqor and Kahilakol: region or something else?
-- Which region do Ny Lands and Arq belong to?
+- No regions currently lie outside Saskantinon; membership links would allow it later.
+- The thin pink/red line marks the Kahila Lands region (example above).
+- Ny Lands is a province of the Outer Lands. Arq is a region with a single province, Arq. That Arq is "sometimes considered part of the Settan Lands" is a matter of perception, kept in the lore graph.

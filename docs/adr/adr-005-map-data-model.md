@@ -16,13 +16,14 @@ Scope: this prototype represents the Saskan Lands **on a map**. Relationship-hea
 - A **catalog** holds named entities: polities, settlements, settlement types, population groups, migrations, water bodies, rivers, roads. Entries have a stable id (`province.oknott`), a name tag (§5), and only the attributes the map needs. Hierarchies (province → region → sphere) use time-limited membership links (ADR-008).
 - Layers refer to catalog entries by id; they never copy entity data.
 
-Each layer value has one of four kinds:
+Each layer value has one of five kinds:
 
 | Kind | Meaning | Example |
 |---|---|---|
 | `num` | Number with a unit | `elevation_m = 1240` |
 | `enum` | One of a declared set of values | `landform = "hills"` |
 | `ref` | Id of a catalog entry | `province = "province.oknott"` |
+| `refs` | List of catalog ids | `claims = ["region.kahila_lands"]` |
 | `dist` | Shares of catalog entries, summing to 1 | `composition = {"group.a" = 0.7, "group.b" = 0.3}` |
 
 ### 2. Real units only
@@ -69,7 +70,7 @@ Named rivers, roads and water bodies are catalog entries made up of segments or 
 
 ### 5. Text is always an i18n tag
 
-Data never stores display text. Text fields hold **tags**: dotted, lowercase ASCII keys such as `settlement.byenung.name` or `landform.hills`. Translation tables, which map a locale and tag to a Unicode string, live outside the map data and are out of scope here. Enum values double as tag suffixes.
+Data never stores display text. Text fields hold **tags**: dotted, lowercase ASCII keys such as `settlement.byenung.name` or `landform.hills`. Translation tables, which map a locale and tag to a Unicode string, live outside the map data and are out of scope here. Enum values double as tag suffixes. A name can change over time: an entry's `name` is a list of tag records with validity intervals (§6), so a map of day *N* shows the name used then.
 
 ### 6. Time
 
