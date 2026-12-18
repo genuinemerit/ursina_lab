@@ -26,7 +26,7 @@ Edge and corner addressing with single ownership (ADR-005 §3)
 L0 extent: current map plus about 120 km margin; hex size and extent configured in `grid.toml`
 Tests for ownership rules and layout round trips
 
-## DD-004: Property Registry, Layers & Time
+## DD-004: Property Registry, Layers & Time — done
 
 TOML property registry with JSON Schema checking (ADR-004 amendment)
 Domain models: i18n tags, time validity, layer definitions and records, source catalog (ADR-007 §3)

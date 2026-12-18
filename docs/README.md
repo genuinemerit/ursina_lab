@@ -5,7 +5,8 @@ For what Saskan Grid is and how its grid is designed, see the [project README](.
 ## Status
 
 - Done: cube-coordinate hex math (DD-002); grid geometry: flat-top directions, edge and corner addresses, hex ↔ km layout, grid size and extent in `grid.toml` (DD-003)
-- In design: property registry, layers and time (DD-004)
+- Done: property registry, layers and time; a 12 x 12 test-bed dataset loaded from TOML and checked against JSON Schemas (DD-004)
+- Next: polities and political layers (DD-005)
 - The app opens a window with a placeholder message; grid rendering arrives in DD-006
 
 ## Contents
@@ -29,4 +30,4 @@ For what Saskan Grid is and how its grid is designed, see the [project README](.
 
 ## Working on the code
 
-Code is in `apps/saskan_grid/`, in four layers: `domain/` (hex math, layout, map models), `data/` (schemas, repositories), `presentation/` (Ursina) and `infrastructure/` (TOML config). Run the app with `poetry run saskan-grid`; commands for tests and linters are in [CLAUDE.md](../CLAUDE.md).
+Code is in `apps/saskan_grid/`, in four layers: `domain/` (hex math, layout, map models), `data/` (schemas, repositories), `presentation/` (Ursina) and `infrastructure/` (TOML config). Start the app with `tools/run/run_saskan_grid` (works from any folder and sets up the Python environment if needed), or `poetry run saskan-grid` from the project root; commands for tests and linters are in [CLAUDE.md](../CLAUDE.md).

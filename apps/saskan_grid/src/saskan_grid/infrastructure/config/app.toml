@@ -1,0 +1,9 @@
+# Saskan Grid application configuration.
+
+[map_data]
+# Folder holding registry.toml and the dataset folders.
+# A relative path is resolved from apps/saskan_grid/.
+root = "map_data"
+
+# Dataset folder to load, inside root.
+dataset = "testbed"

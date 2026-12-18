@@ -1,0 +1,35 @@
+#:schema ../src/saskan_grid/data/schemas/registry.schema.json
+# Saskan Grid property registry (ADR-005 §7): one table per layer.
+# Adding a layer is an edit here; no code change is needed.
+#
+# kind      num (a number with a unit) or enum (one of a list of values)
+# unit      num only: m, km, km2, people, people_per_km2, km_per_day, fraction
+# range     num only, optional: [min, max], inclusive
+# values    enum only: allowed values; each is also a tag suffix (landform.hills)
+# aggregate how finer levels combine: num -> sum or mean; enum -> mode
+
+[layers.elevation_m]
+category = "geographic"
+kind = "num"
+unit = "m"
+range = [-500, 9000]
+aggregate = "mean"
+
+[layers.water_fraction]
+category = "geographic"
+kind = "num"
+unit = "fraction"
+range = [0, 1]
+aggregate = "mean"
+
+[layers.surface]
+category = "geographic"
+kind = "enum"
+values = ["land", "water", "mixed"]
+aggregate = "mode"
+
+[layers.landform]
+category = "geographic"
+kind = "enum"
+values = ["plains", "hills", "mountains", "plateau", "valley", "basin", "desert"]
+aggregate = "mode"

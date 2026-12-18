@@ -1,0 +1,7 @@
+#:schema ../../src/saskan_grid/data/schemas/sources.schema.json
+
+[[sources]]
+id = "source.testbed"
+name = "source.testbed.name"
+date = "2026-12-18"
+notes = "Hand-entered test data for development (DD-004)."

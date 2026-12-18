@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dataset.schema.json",
+  "title": "Saskan Grid dataset",
+  "description": "Grid level and extent of one map dataset.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "level",
+    "extent"
+  ],
+  "properties": {
+    "level": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Grid level, e.g. L0; must exist in grid.toml"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Author notes; never displayed"
+    },
+    "extent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min_x_km",
+        "min_y_km",
+        "max_x_km",
+        "max_y_km"
+      ],
+      "properties": {
+        "min_x_km": {
+          "type": "number"
+        },
+        "min_y_km": {
+          "type": "number"
+        },
+        "max_x_km": {
+          "type": "number"
+        },
+        "max_y_km": {
+          "type": "number"
+        }
+      }
+    }
+  }
+}

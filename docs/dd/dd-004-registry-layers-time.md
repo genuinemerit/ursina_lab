@@ -1,6 +1,6 @@
 # DD-004: Property Registry, Layers & Time
 
-**Status:** Draft — 18-Dec-2026
+**Status:** Done — 18-Dec-2026
 **Type:** Feature - Domain, Data, Infrastructure (config)
 **Branch:** `develop`
 **Design:** ADR-004 amendment, ADR-005 §1–2 and §5–7, ADR-007 §3
@@ -177,24 +177,24 @@ Every error is a `ValueError` naming the file and, for records, the record numbe
 
 ### 1. Domain
 
-- [ ] Models above, frozen dataclasses with validation in `__post_init__`; mappings exposed read-only.
-- [ ] `timeline.layer_on_day`.
-- [ ] Exports in `domain/models/__init__.py` and `domain/services/__init__.py`.
+- [x] Models above, frozen dataclasses with validation in `__post_init__`; mappings exposed read-only.
+- [x] `timeline.layer_on_day`.
+- [x] Exports in `domain/models/__init__.py` and `domain/services/__init__.py`.
 
 ### 2. Schemas
 
-- [ ] `data/schemas/registry.schema.json`, `dataset.schema.json`, `sources.schema.json`, `layer.schema.json` (JSON Schema 2020-12), shipped as package data.
-- [ ] `additionalProperties: false` throughout, so misspelt keys are caught.
+- [x] `data/schemas/registry.schema.json`, `dataset.schema.json`, `sources.schema.json`, `layer.schema.json` (JSON Schema 2020-12), shipped as package data.
+- [x] `additionalProperties: false` throughout, so misspelt keys are caught.
 
 ### 3. Loader (`data/repositories/map_repository.py`)
 
-- [ ] `load_registry(path) -> Registry`.
-- [ ] `load_dataset(path, registry, grid_level) -> Dataset`. It reads `dataset.toml`, `sources.toml` and `layers/*.toml`.
-- [ ] Shared helper: read TOML, validate against a named schema, raise `ValueError` with file and JSON path.
+- [x] `load_registry(path) -> Registry`.
+- [x] `load_dataset(path, registry, grid_level) -> Dataset`. It reads `dataset.toml`, `sources.toml` and `layers/*.toml`.
+- [x] Shared helper: read TOML, validate against a named schema, raise `ValueError` with file and JSON path.
 
 ### 4. Config
 
-- [ ] `infrastructure/config/app.toml`:
+- [x] `infrastructure/config/app.toml`:
 
   ```toml
   [map_data]
@@ -202,13 +202,13 @@ Every error is a `ValueError` naming the file and, for records, the record numbe
   dataset = "testbed"
   ```
 
-- [ ] `load_app_config(path=None) -> AppConfig(map_data_root: Path, dataset: str)`, same style as `load_grid_level`.
-- [ ] `load_configured_dataset() -> Dataset` in `infrastructure/`: wires `app.toml`, `grid.toml`, the registry and the dataset together, ready for the app in DD-006.
+- [x] `load_app_config(path=None) -> AppConfig(map_data_root: Path, dataset: str)`, same style as `load_grid_level`.
+- [x] `load_configured_dataset() -> Dataset` in `infrastructure/`: wires `app.toml`, `grid.toml`, the registry and the dataset together, ready for the app in DD-006.
 
 ### 5. Test bed
 
-- [ ] `map_data/registry.toml` with the four layers above.
-- [ ] `map_data/testbed/` with 144 hexes:
+- [x] `map_data/registry.toml` with the four layers above.
+- [x] `map_data/testbed/` with 144 hexes:
   - `surface` on every tile: mostly land, a small lake, a stretch of coast with `mixed`;
   - `water_fraction` on water and mixed tiles;
   - `landform` on every land tile, with one change over time (the drained marsh);
@@ -216,18 +216,18 @@ Every error is a `ValueError` naming the file and, for records, the record numbe
 
 ### 6. Tests
 
-- [ ] Domain: tags, validity (bounds, `contains`, `overlaps`), `LayerDef.check_value` for both kinds, overlap and duplicate-tile errors, `layer_on_day` before, at and after a change.
-- [ ] Schemas: a valid and an invalid example for each file type, including misspelt keys.
-- [ ] Loader: one test per meaning check in the table, each with a small broken fixture in `tmp_path`; errors name the file and record.
-- [ ] Config: `app.toml` defaults, custom path, absolute and relative roots, errors.
-- [ ] Test bed: loads cleanly through `load_configured_dataset()`; `surface` covers all 144 tiles; the drained marsh reads `basin` on day 499 and `plains` on day 500.
-- [ ] black, mypy (strict), pylint 10.00; 100% coverage of new modules.
+- [x] Domain: tags, validity (bounds, `contains`, `overlaps`), `LayerDef.check_value` for both kinds, overlap and duplicate-tile errors, `layer_on_day` before, at and after a change.
+- [x] Schemas: a valid and an invalid example for each file type, including misspelt keys.
+- [x] Loader: one test per meaning check in the table, each with a small broken fixture in `tmp_path`; errors name the file and record.
+- [x] Config: `app.toml` defaults, custom path, absolute and relative roots, errors.
+- [x] Test bed: loads cleanly through `load_configured_dataset()`; `surface` covers all 144 tiles; the drained marsh reads `basin` on day 499 and `plains` on day 500.
+- [x] black, mypy (strict), pylint 10.00; 100% coverage of new modules.
 
 ### 7. Docs
 
-- [ ] CLAUDE.md: status (DD-004 done, DD-005 next); where map data lives.
-- [ ] READMEs and roadmap: mark DD-004 done.
-- [ ] This document: status → Done, outcome section.
+- [x] CLAUDE.md: status (DD-004 done, DD-005 next); where map data lives.
+- [x] READMEs and roadmap: mark DD-004 done.
+- [x] This document: status → Done, outcome section.
 
 ## Out of scope
 
@@ -243,3 +243,20 @@ Every error is a `ValueError` naming the file and, for records, the record numbe
 - All tasks checked; full test suite passes; linters clean.
 - The test bed loads through `app.toml` with no code changes, and editing a TOML file to break any rule in the Checks table produces a clear error naming the file.
 - `layer_on_day` gives the expected values for the test bed before and after its change.
+
+## Outcome
+
+- 220 tests pass (125 before, 95 new); 100% coverage of every module except the Ursina entry point. black, mypy (strict) and pylint (10.00) clean.
+- The test bed loads through `app.toml`: 144 hexes (117 land, 12 coast, 15 water: sea along q = 5 and a three-hex lake), with 4 layers. The drained marsh at `[-2, 1]` reads `basin` on day 499 and `plains` on day 500.
+- The test-bed layer files were generated once by a throwaway script, so every tile was placed deliberately. From now on they are hand-edited data; the script was not kept.
+
+Changes from the draft, all small:
+
+- `LayerRecord(tiles, value, source, validity)`: tiles are a tuple rather than a frozenset, so a tile listed twice can be detected; `validity` comes last because it defaults to "always".
+- `LayerDef.range` is named `value_range` in code, to avoid shadowing the built-in `range`.
+- `Dataset` holds the level's `GridSpec` (not just its name) and the dataset `notes`.
+- `load_dataset(folder, registry, spec_for_level)` takes a function that returns the `GridSpec` for a level, so the data layer does not depend on infrastructure config. `load_configured_dataset(app_config=None, grid_config=None)` lives in `infrastructure/map_data.py` and supplies it from `grid.toml`.
+- A layer file's top-level `source` is optional; a record with no source from either place is an error.
+- Add-on: `tools/run/run_saskan_grid` starts the app from any folder, running `poetry install` first if the environment is missing.
+- Shared helpers: `data/repositories/toml_files.py` (read TOML and check it against a schema) and `infrastructure/config/toml_config.py` (read packaged or custom config; `grid_config.py` now uses it too).
+

@@ -1,0 +1,53 @@
+#:schema ../../../src/saskan_grid/data/schemas/layer.schema.json
+# Sparse spot heights; a fill between control points comes later (ADR-007).
+layer = "elevation_m"
+grid = "L0"
+source = "source.testbed"
+
+[[records]]
+tiles = [[-6, 2]]
+value = 3100.0
+
+[[records]]
+tiles = [[-6, -1]]
+value = 2800.0
+
+[[records]]
+tiles = [[-5, 3]]
+value = 2400.0
+
+[[records]]
+tiles = [[-4, -1]]
+value = 800.0
+
+[[records]]
+tiles = [[-4, 4]]
+value = 650.0
+
+[[records]]
+tiles = [[-1, -2]]
+value = 200.0
+
+[[records]]
+tiles = [[1, 0]]
+value = 180.0
+
+[[records]]
+tiles = [[-2, 6]]
+value = 1350.0
+
+[[records]]
+tiles = [[0, 5]]
+value = 1200.0
+
+[[records]]
+tiles = [[0, -3]]
+value = 90.0
+
+[[records]]
+tiles = [[3, 2]]
+value = 450.0
+
+[[records]]
+tiles = [[4, -1]]
+value = 10.0

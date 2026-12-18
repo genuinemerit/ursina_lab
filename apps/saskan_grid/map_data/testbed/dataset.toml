@@ -1,0 +1,10 @@
+#:schema ../../src/saskan_grid/data/schemas/dataset.schema.json
+level = "L0"
+notes = "12 x 12 test bed near the world origin, for development. Not canon."
+
+# 12 columns x 12 hexes = 144 hexes (hex centre inside).
+[extent]
+min_x_km = -210.0
+min_y_km = -240.0
+max_x_km = 175.0
+max_y_km = 220.0

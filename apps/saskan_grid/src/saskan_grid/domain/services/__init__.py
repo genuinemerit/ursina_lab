@@ -18,6 +18,7 @@ from saskan_grid.domain.services.layout import (
     hexes_in_extent,
     world_to_hex,
 )
+from saskan_grid.domain.services.timeline import layer_on_day
 from saskan_grid.domain.services.places import (
     corner_edges,
     corner_of,
@@ -46,6 +47,7 @@ __all__ = [
     "hex_to_world",
     "hexes_in_extent",
     "in_range",
+    "layer_on_day",
     "neighbor",
     "opposite",
     "scale",

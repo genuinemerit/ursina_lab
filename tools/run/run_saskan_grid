@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# run_saskan_grid -- start Saskan Grid from anywhere.
+#
+# Usage:
+#   tools/run/run_saskan_grid
+#
+# Finds the project from this script's own location, installs the Poetry
+# environment if it is missing or out of date, then runs the app.
+# Any arguments are passed through to the app.
+
+set -euo pipefail
+
+project_root="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../.." && pwd)"
+cd "$project_root"
+
+if ! command -v poetry >/dev/null 2>&1; then
+  echo "run_saskan_grid: poetry not found in PATH; install Poetry 2.x first." >&2
+  exit 1
+fi
+
+# The saskan-grid command exists only once the project is installed.
+if ! poetry run which saskan-grid >/dev/null 2>&1; then
+  echo "run_saskan_grid: setting up the Python environment (poetry install)..."
+  poetry install
+fi
+
+exec poetry run saskan-grid "$@"
