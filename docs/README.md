@@ -11,7 +11,7 @@ For what Saskan Grid is and how its grid is designed, see the [project README](.
 
 ## Contents
 
-- [Roadmap](roadmap.md) - The sequence of detailed designs (DDs)
+- [Roadmap](dd/roadmap.md) - The sequence of detailed designs (DDs)
 - [Detailed designs](dd/) - One document per DD: plan, decisions, outcome
 - [Architecture decision records](adr/) - Design decisions, listed below
 - [References](references/) - Saskan map (image and labelled PDF), technical links, tooling notes

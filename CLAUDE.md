@@ -10,7 +10,7 @@ This repository (`ursina_lab`) holds **Saskan Grid** (`apps/saskan_grid`, packag
 
 ### Current Status
 
-Development follows a numbered sequence of detailed designs, DD-NNN (see `docs/roadmap.md`):
+Development follows a numbered sequence of detailed designs, DD-NNN (see `docs/dd/roadmap.md`):
 
 - **Done**: DD-001 (scaffolding), DD-002 (domain hex math), DD-003 (flat-top `Direction` names, `HexCoord(q, r, s)`, edge/corner addressing, `GridSpec` and hex ↔ km layout, grid config in TOML), DD-004 (TOML property registry, `num`/`enum` layers, time validity, sources, dataset loading with JSON Schema and meaning checks, 12x12 test bed)
 - **Next**: DD-005 (polities, memberships, `ref`/`refs` kinds, `province` and `claims` layers)
@@ -53,8 +53,8 @@ source poetry_activate                  # wraps `poetry env activate`
 - `apps/saskan_grid/tests/` - Tests, mirroring the layer layout
 - `apps/saskan_grid/map_data/` - Map data (project content, not code): `registry.toml` (layer definitions) and one folder per dataset (`dataset.toml`, `sources.toml`, `layers/<layer>.toml`). `app.toml` names the active dataset (currently `testbed`). Each file has a `#:schema` comment pointing at `src/saskan_grid/data/schemas/`
 - `docs/` - All documentation; none inside `apps/`:
-  - `docs/README.md` (index and status), `docs/roadmap.md`
-  - `docs/dd/dd-NNN-*.md` - detailed designs
+  - `docs/README.md` (index and status)
+  - `docs/dd/` - detailed designs: `roadmap.md` (the DD sequence) and `dd-NNN-*.md`
   - `docs/adr/` - architecture decision records
   - `docs/references/` - Saskan map (`Saskan_map.jpg`, labelled `saskan_map.pdf`), technical links, tooling notes
   - `docs/user/` - user docs (placeholder)

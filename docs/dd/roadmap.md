@@ -1,6 +1,6 @@
 # Saskan Grid Roadmap (Detailed Designs)
 
-Work proceeds as a sequence of **detailed designs**, "DD-NNN", each documented in [`dd/dd-NNN-*.md`](dd/). A DD is planned, reviewed, then implemented and committed to `develop` in one piece. Work too big for one DD is split into separate DDs. This is a carefully managed prototype; DDs are not GitHub pull requests.
+Work proceeds as a sequence of **detailed designs**, "DD-NNN", each documented in a `dd-NNN-*.md` file in this folder. A DD is planned, reviewed, then implemented and committed to `develop` in one piece. Work too big for one DD is split into separate DDs. This is a carefully managed prototype; DDs are not GitHub pull requests.
 
 Design references: ADR-005 (map data model), ADR-006 (multi-scale grids), ADR-007 (import tooling), ADR-008 (people and polities), and the amendments to ADR-003 and ADR-004.
 
