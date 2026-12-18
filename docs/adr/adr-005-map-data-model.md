@@ -1,6 +1,6 @@
 # ADR-005: Map Data Model — Layers, Catalogs, Places, Time
 
-**Status:** Proposed 17-Dec-2026
+**Status:** Approved 18-Dec-2026
 
 ## Context
 

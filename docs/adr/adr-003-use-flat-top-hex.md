@@ -52,4 +52,3 @@ height = size * sqrt(3)
 - The presentation layer owns only km ↔ screen/Ursina mapping: world (x, y) → Ursina (x, z), elevation → Ursina y.
 - `Direction` uses flat-top names, clockwise from north: **N, NE, SE, S, SW, NW**. The hex math is unchanged; only names and order are corrected.
 - Corners are named by compass point too; a flat-top hex has corners at **E** and **W** (used for corner ownership in ADR-005).
-

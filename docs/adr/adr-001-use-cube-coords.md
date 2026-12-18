@@ -27,7 +27,7 @@ Positive: Clean, readable hex math functions; easy to test
 Positive: Well-documented algorithms available
 Negative: Slight storage overhead (3 values vs 2)
 Negative: Must maintain invariant (x+y+z=0) in all operations
-Mitigation: Enforce invariant in Tile model constructor and validators
+Mitigation: Enforce invariant in the HexCoord constructor (an immutable dataclass validated in `__post_init__`); arithmetic returns new HexCoord values, so every result is checked
 
 References:
 

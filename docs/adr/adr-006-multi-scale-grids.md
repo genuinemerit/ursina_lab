@@ -1,6 +1,6 @@
 # ADR-006: Multi-Scale Grids (Design Only)
 
-**Status:** Proposed 17-Dec-2026 (implementation deferred; §7 applies now)
+**Status:** Approved 18-Dec-2026 (implementation deferred; §7 applies now)
 
 ## Context
 

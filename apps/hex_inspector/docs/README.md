@@ -33,8 +33,8 @@ poetry run hex-inspector
 
 This app follows the layered architecture defined in the lab-wide ADRs:
 
-- `src/hex_inspector/domain/` - Hex math, models (Tile, HexGrid)
-- `src/hex_inspector/data/` - DTOs, JSON schemas, repositories
+- `src/hex_inspector/domain/` - Hex math and grid layout (`HexCoord`, `GridSpec`), layers, catalogs
+- `src/hex_inspector/data/` - TOML registry and map data, JSON schemas, repositories (DTOs later)
 - `src/hex_inspector/presentation/` - Ursina entities, controllers, camera
 - `src/hex_inspector/infrastructure/` - Config, persistence
 
@@ -46,7 +46,7 @@ This app follows the layered architecture defined in the lab-wide ADRs:
 ## Key Design Decisions
 
 - [ADR-001](../../../docs/adr/adr-001-use-cube-coords.md) - Cube coordinates for hex grid
-- [ADR-002](../../../docs/adr/adr-002-separation-of-layers.md) - Layer separation with DTOs
+- [ADR-002](../../../docs/adr/adr-002-separation-of-layers.md) - Layer separation with DTOs (amended: domain models follow ADR-005)
 - [ADR-003](../../../docs/adr/adr-003-use-flat-top-hex.md) - Flat-top hex orientation
 - [ADR-004](../../../docs/adr/adr-004-jsonschema_dtos.md) - jsonschema with dataclasses (amended: TOML registry first)
 - [ADR-005](../../../docs/adr/adr-005-map-data-model.md) - Map data model: layers, catalogs, places, time

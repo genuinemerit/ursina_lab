@@ -1,6 +1,6 @@
 # ADR-008: People and Polities on the Map
 
-**Status:** Proposed 17-Dec-2026
+**Status:** Approved 18-Dec-2026
 
 ## Context
 

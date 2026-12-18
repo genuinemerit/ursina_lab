@@ -92,3 +92,14 @@ def from_dto(data: dict) -> Tile:
 - **Negative**: Manual translator functions (more code to write)
 - **Negative**: Must keep schemas and models in sync
 - **Mitigation**: Comprehensive unit tests for translators
+
+## Amendment (18-Dec-2026): Domain models follow the map data model
+
+**Context:** The `Tile` / `HexGrid` classes and the per-tile `properties` dict above predate the map data model (ADR-005), which replaces them. Grid layout has also moved into the domain (ADR-003 amendment, ADR-006), and DTOs are deferred (ADR-004 amendment).
+
+**Decision:**
+
+- The layer separation and the translation pattern above still hold. The `Tile` code is an illustration of the pattern, not a planned model.
+- Domain models are `HexCoord`, `GridSpec` (hex ↔ km layout), layers, catalog entries, membership links and network segments (ADR-005, ADR-008). There is no `Tile` class with a `properties` dict: a tile's values are whatever each layer holds at its coordinate.
+- The domain owns grid geometry in the world km frame; the presentation layer owns only km ↔ Ursina mapping.
+- Until DTOs are needed, the data layer reads TOML registry and map files, checked by JSON Schema, and builds domain models directly (ADR-004 amendment).

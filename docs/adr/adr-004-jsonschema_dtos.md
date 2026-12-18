@@ -119,4 +119,4 @@ Testing: pytest with schema validation tests
 - **Map data files** (layer values, catalogs) for the test bed are also TOML, checked the same way.
 - **Deferred**: dataclass DTOs and translator functions, as described above, are introduced when persistence or a network boundary needs them. The pattern in this ADR still applies at that point.
 - TOML is not expected to scale to full-size data. When it stops being practical, storage moves to SQLite or compact JSON behind the repository interface. That change needs its own ADR.
-
+- The `TileDTO` example above illustrates the pattern only. Tiles have no `properties` dict; data is held in layers and catalogs (ADR-005, ADR-002 amendment), and future DTOs will follow that shape.

@@ -1,6 +1,6 @@
 # ADR-007: Import Tooling for External Map Sources
 
-**Status:** Proposed 17-Dec-2026
+**Status:** Approved 18-Dec-2026
 
 ## Context
 
