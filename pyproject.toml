@@ -13,12 +13,11 @@ dependencies = [
 ]
 
 [project.scripts]
-hex-inspector = "hex_inspector.main:main"
+saskan-grid = "saskan_grid.main:main"
 
 [tool.poetry]
 packages = [
-    { include = "hex_inspector", from = "apps/hex_inspector/src" },
-    { include = "shared" },
+    { include = "saskan_grid", from = "apps/saskan_grid/src" },
 ]
 
 [tool.poetry.group.dev.dependencies]
@@ -37,12 +36,12 @@ build-backend = "poetry.core.masonry.api"
 
 [tool.pytest.ini_options]
 minversion = "9.0"
-testpaths = ["apps/hex_inspector/tests"]
+testpaths = ["apps/saskan_grid/tests"]
 addopts = ["--import-mode=importlib", "-ra", "--strict-markers"]
 xfail_strict = true
 
 [tool.coverage.run]
-source = ["hex_inspector", "shared"]
+source = ["saskan_grid"]
 branch = true
 
 [tool.black]
@@ -51,14 +50,14 @@ target-version = ["py312", "py313", "py314"]
 
 [tool.mypy]
 python_version = "3.12"
-mypy_path = ["apps/hex_inspector/src"]
-packages = ["hex_inspector", "shared"]
+mypy_path = ["apps/saskan_grid/src"]
+packages = ["saskan_grid"]
 strict = true
 ignore_missing_imports = true
 
 [tool.pylint.main]
 py-version = "3.12"
-source-roots = ["apps/hex_inspector/src", "."]
+source-roots = ["apps/saskan_grid/src"]
 
 [tool.pylint.format]
 max-line-length = 88

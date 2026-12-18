@@ -17,13 +17,13 @@ Approaches considered:
 ### 1. World frame in kilometres
 
 - All levels share one continuous frame: **x east, y north, in km**. Km are used for map math and movement rates only, never in game lore.
-- The **world origin is fixed once and never moved**. Initial choice: the centre of `docs/resources/Saskan_map.jpg`.
+- The **world origin is fixed once and never moved**. Initial choice: the centre of `docs/references/Saskan_map.jpg`.
 - Coordinates may be negative, so the world can grow in any direction without renumbering.
 - The presentation layer maps world (x, y) to Ursina (x, z), and elevation to Ursina y.
 
 ### 2. Levels
 
-A grid level is described by a `GridSpec`: level and hex size (across flats). All levels use flat-top hexes, the same origin and the same orientation, so those are fixed in code rather than stored per level; only the size differs, by a **factor k = 20** between levels. Sizes and extents are read from configuration (`grid.toml`); the table gives the design values. (Clarified 18-Dec-2026, PR-003.)
+A grid level is described by a `GridSpec`: level and hex size (across flats). All levels use flat-top hexes, the same origin and the same orientation, so those are fixed in code rather than stored per level; only the size differs, by a **factor k = 20** between levels. Sizes and extents are read from configuration (`grid.toml`); the table gives the design values. (Clarified 18-Dec-2026, DD-003.)
 
 | Level | Hex across (flat side to flat side) | Hex area | Typical content |
 |---|---|---|---|

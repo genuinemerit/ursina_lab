@@ -4,18 +4,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Ursina Lab is a Python monorepo for Ursina 3D engine experiments. The primary app is **Hex Inspector** - a hexagonal tile grid inspector for exploring hex-based game mechanics.
+This repository (`ursina_lab`) holds **Saskan Grid** (`apps/saskan_grid`, package `saskan_grid`): a prototype, built on the Ursina 3D engine, for representing the Saskan Lands on a hexagonal grid. It is intended to be incorporated into the `sask` game later.
 
 **Scope boundary:** this prototype is about representing the Saskan Lands **on a map**. Relationship-heavy lore (relations between peoples, history, affiliations, speaker-dependent names) belongs to a separate lore-graph prototype. Keep catalogs thin and flag drift into lore modelling.
 
 ### Current Status
 
-Development follows a numbered PR sequence (see `apps/hex_inspector/docs/dev/overview.md`):
+Development follows a numbered sequence of detailed designs, DD-NNN (see `docs/roadmap.md`):
 
-- **Done**: PR-001 (scaffolding), PR-002 (domain hex math), PR-003 (flat-top `Direction` names, `HexCoord(q, r, s)`, edge/corner addressing, `GridSpec` and hex ↔ km layout, grid config in TOML)
-- **Next**: PR-004 (TOML property registry, layers and catalogs, time validity)
+- **Done**: DD-001 (scaffolding), DD-002 (domain hex math), DD-003 (flat-top `Direction` names, `HexCoord(q, r, s)`, edge/corner addressing, `GridSpec` and hex ↔ km layout, grid config in TOML)
+- **Next**: DD-004 (TOML property registry, layers, time validity, dataset loading), then DD-005 (polities and political layers)
 - The app currently opens an Ursina window with a placeholder message; no grid is rendered yet.
-- `data/`, `presentation/` and `shared/` packages are empty placeholders; `infrastructure/config/` holds `grid.toml` and its loader.
+- `data/` and `presentation/` packages are empty placeholders; `infrastructure/config/` holds `grid.toml` and its loader.
 
 ## Environment
 
@@ -29,8 +29,8 @@ Development follows a numbered PR sequence (see `apps/hex_inspector/docs/dev/ove
 # Install dependencies (creates .venv/)
 poetry install
 
-# Run the hex inspector app
-poetry run hex-inspector
+# Run the app
+poetry run saskan-grid
 
 # Run all tests (coverage settings live in pyproject.toml)
 poetry run pytest
@@ -39,7 +39,7 @@ poetry run pytest --cov --cov-report=term-missing
 # Format / type-check / lint
 poetry run black .
 poetry run mypy                         # packages configured in pyproject.toml
-poetry run pylint hex_inspector shared
+poetry run pylint saskan_grid
 
 # Optional: activate the venv in the current shell
 source poetry_activate                  # wraps `poetry env activate`
@@ -47,26 +47,27 @@ source poetry_activate                  # wraps `poetry env activate`
 
 ## Architecture
 
-### Monorepo Structure
+### Repository Structure
 
-- `apps/<app>/src/<package>/` - Each app's code, in src layout (currently: `hex_inspector`)
-- `apps/<app>/tests/` - Each app's tests, mirroring the layer layout
-- `apps/<app>/docs/` - App docs; `docs/dev/pr-NNN-*.md` record each PR
-- `shared/` - Shared utilities across all apps (installed as package `shared`)
-- `docs/` - Lab-wide documentation and ADRs (`docs/adr/`)
+- `apps/saskan_grid/src/saskan_grid/` - App code, in src layout
+- `apps/saskan_grid/tests/` - Tests, mirroring the layer layout
+- `docs/` - All documentation; none inside `apps/`:
+  - `docs/README.md` (index and status), `docs/roadmap.md`
+  - `docs/dd/dd-NNN-*.md` - detailed designs
+  - `docs/adr/` - architecture decision records
+  - `docs/references/` - Saskan map (`Saskan_map.jpg`, labelled `saskan_map.pdf`), technical links, tooling notes
+  - `docs/user/` - user docs (placeholder)
+- `tools/` - Holding place for bash, Python or other scripts that automate one-off tasks and live outside the app: `tools/dev/` (development tasks), `tools/run/` (running and operating tasks). Not part of the `saskan_grid` package
+- Root `README.md` describes Saskan Grid and its grid design for readers; no install or dev commands there
 
-New apps must be added to `[tool.poetry] packages`, `[project.scripts]`, and pytest `testpaths` in `pyproject.toml`.
+### Layered Architecture
 
-### Layered Architecture (per app)
+Strict layer separation (see ADR-002):
 
-Each app follows strict layer separation (see ADR-002):
-
-1. **Domain Layer** (`domain/`) - Pure Python business logic, hex math, models
-2. **Data Layer** (`data/`) - DTOs, JSON schemas, translator functions, repositories
+1. **Domain Layer** (`domain/`) - Pure Python: hex math, layout, map models and queries
+2. **Data Layer** (`data/`) - JSON schemas, repositories that load TOML map data (DTOs and translators deferred until persistence or a network boundary needs them; ADR-004 amendment)
 3. **Presentation Layer** (`presentation/`) - Ursina entities, controllers, camera
-4. **Infrastructure** (`infrastructure/`) - Config, persistence
-
-Translation pattern: `Domain Model → DTO → JSON` with explicit translator functions (`to_dto()`, `from_dto()`)
+4. **Infrastructure** (`infrastructure/`) - TOML config, wiring
 
 ### Hex Coordinate System
 
@@ -87,7 +88,7 @@ Reference: <https://www.redblobgames.com/grids/hexagons/>
 - **Text is always an i18n tag** (e.g. `settlement.byenung.name`), never display text.
 - **Time is an integer day count**; records carry `valid_from` (inclusive) / `valid_to` (exclusive).
 - Places are tiles, edges (each hex owns N, NE, SE) and corners (each hex owns E, W). Rivers run on edges; roads run through tiles; coastlines and drawn shapes are derived, not stored.
-- World frame: km, x east, y north, fixed origin at the centre of `docs/resources/Saskan_map.jpg`. Levels L0–L3 are 40 km / 2 km / 100 m / 5 m hexes (k = 20); only L0 is built now.
+- World frame: km, x east, y north, fixed origin at the centre of `docs/references/Saskan_map.jpg`. Levels L0–L3 are 40 km / 2 km / 100 m / 5 m hexes (k = 20); only L0 is built now.
 - Each external source type gets its own importer in `infrastructure/importers/`; project data is the master copy after import.
 - Polities: one catalog with levels sphere (Saskantinon) → region → province, joined by time-limited membership links; tiles reference only `province`; borders are derived.
 - People: named settlements carry population; tiles hold `rural_density`, `settlement_pattern` and `composition` (a mix over population groups), each with a `marine_` counterpart for undersea peoples. Populations are mostly computed from rules (polity defaults × terrain modifiers, tile overrides); unnamed villages are generated, not hand-entered.
@@ -103,10 +104,11 @@ Reference: <https://www.redblobgames.com/grids/hexagons/>
 
 - No Makefile - use Poetry scripts only
 - Anything likely to be configured is configurable: TOML files under `infrastructure/config/`, read with `tomllib`. The domain receives values and never reads files; only true invariants (world origin, flat-top orientation) are constants
-- Git: work only on `develop`; commit and push directly to it. No feature branches, no merges to `main`, no GitHub pull requests ("PR-NNN" are stages of work, not GitHub PRs)
-- Domain models have no knowledge of DTOs or JSON
-- DTOs are validated against JSON schemas
-- Presentation layer consumes domain models, not DTOs
+- Work proceeds as detailed designs (DD-NNN): plan and open questions → draft `dd-NNN-*.md` → user review → implement → commit. One DD is implemented as one piece; if it is big enough to split into chunks, make separate DDs instead
+- Git: work only on `develop`; commit and push directly to it. No feature branches, no merges to `main`, no GitHub pull requests
+- Domain models have no knowledge of files, TOML, JSON or DTOs
+- Data files are validated against JSON Schemas in `data/schemas/`
+- Presentation layer consumes domain models
 - Code must pass black, mypy (strict), and pylint (10.00) cleanly
 - Prefer the simplest design that meets the goal; keep ADRs and design docs well under ~5 pages
 

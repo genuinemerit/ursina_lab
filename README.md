@@ -1,126 +1,58 @@
-# Ursina Lab
+# Saskan Grid
 
-An experimental laboratory for Ursina engine projects, prototypes, and explorations. This monorepo houses multiple applications built with shared architectural patterns and utilities.
+Saskan Grid is a prototype for putting the Saskan Lands on a map: a hexagonal grid that carries geography, politics and population, can show any day in the world's history, and will eventually zoom from the whole realm down to a single street. It is built in Python on the [Ursina](https://www.ursinaengine.org/) engine, and is intended to become part of the `sask` game.
 
-## Philosophy
+The prototype is about **where things are**. Relationship-heavy lore (how peoples relate, histories, what each people calls the others) belongs to a separate lore-graph prototype; the two share stable ids so they can be joined later.
 
-This lab emphasizes:
+**Status:** the grid geometry is done and tested; map data (layers, catalogs and time) is being designed. The app currently opens a placeholder window. See the [documentation](docs/README.md) and [roadmap](docs/roadmap.md).
 
-- **Clean Architecture**: Proper separation of concerns across all apps
-- **Shared Learning**: Common patterns and utilities benefit all projects
-- **Rapid Prototyping**: Quick iteration on game mechanics and visualizations
-- **Production Mindset**: Even prototypes follow good engineering practices
+## Grid design
 
-## Applications
+### Hexes, coordinates and directions
 
-### Hex Inspector (v0.1.0 - In development)
+- **Cube coordinates** `(q, r, s)` with `q + r + s = 0`. Distance, neighbours and rings are simple, well-known formulas ([Red Blob Games](https://www.redblobgames.com/grids/hexagons/)).
+- **Flat-top hexes**, fixed in the world. A hex has sides facing N, NE, SE, S, SW, NW, and corners at NE, E, SE, SW, W, NW.
 
-A 3D hexagonal tile grid inspector for exploring hex-based game mechanics and showing the Saskan Lands on a map.
+### A world measured in kilometres
 
-**Status**: Hex math and grid geometry (directions, edges, corners, hex ↔ km layout) complete and tested (PR-003). The app opens an Ursina window with a placeholder; grid rendering arrives in PR-005.
-**Planned features**: flat-top hex grid in a km world frame (12x12 test bed, then the Saskan Lands at 40 km hexes), map data as layers and catalogs with history over time, 3D visualization, tile selection and inspection, camera controls
-**Roadmap**: [apps/hex_inspector/docs/dev/overview.md](apps/hex_inspector/docs/dev/overview.md)
-**Docs**: [apps/hex_inspector/docs/](apps/hex_inspector/docs/)
+- Every level of the grid sits in one **world frame**: x east, y north, in km, with the origin at the centre of the [Saskan map](docs/references/Saskan_map.jpg). Kilometres are for map maths only, never for the game's own lore.
+- The hex size and the area covered are **configuration** (`grid.toml`), not constants. The realm level uses 40 km hexes over the mapped lands plus a 120 km margin: about 2,700 hexes. Enlarging the area never renumbers existing hexes.
+- Data is stored in **real units** (m, km, km², people, km/day, fractions), never per hex. "Three hexes from the capital" is computed for display, never stored, so data stays valid if the hex size changes.
 
-### Future Apps
+### Tiles, edges and corners
 
-- TBD - More Ursina experiments coming soon!
+Information can sit on a **tile** (a hex), an **edge** (the side two hexes share) or a **corner** (where three meet). Each hex owns its N, NE and SE edges and its E and W corners, so every edge and corner has exactly one address.
+
+- Rivers run along edges and join at corners; roads run through tiles.
+- Coastlines and borders are **derived** where neighbouring tiles differ, never drawn and stored.
+- Curves are drawn from the stored connections with seeded variation, so the same map always looks the same.
+
+### Zoom levels
+
+Four grid levels share the world frame, each 20 times finer than the last: **40 km** (realm), **2 km** (region), **100 m** (local) and **5 m** (site: streets, rooms). Each level is its own continuous grid, stored only where detail has been authored or generated. Each property declares how it combines from fine to coarse (sum, mean, most common), so the levels stay consistent. Only the realm level is built so far.
+
+### Map data
+
+- **Layers** hold one property over one grid level (elevation, landform, province, population density); **catalogs** hold named things (polities, settlements, rivers, sources). Layers refer to catalog entries by id.
+- Layers are declared in a TOML **property registry**, so adding a property is a data edit, not a code change.
+- **Time** is a whole number of days. Every record carries a validity interval, so the map can be shown as it was on any day.
+- **Text** is stored as i18n tags (`settlement.byenung.name`), never as display text.
+- Polities nest as sphere → region → province, with time-limited membership; population is mostly computed from rules rather than typed in per hex.
 
 ## Architecture
 
-All apps follow a layered architecture pattern:
+The code is split into four layers:
 
-- **Domain Layer**: Pure business logic
-- **Data Layer**: DTOs, schemas, persistence
-- **Presentation Layer**: Ursina rendering and interaction
-- **Infrastructure**: Cross-cutting concerns
+| Layer | Role |
+| --- | --- |
+| **Domain** | Pure Python: hex maths, layout, map models and queries. No files, no rendering. |
+| **Data** | TOML map data and its JSON Schemas; repositories that load and check it. |
+| **Presentation** | Ursina: draws the domain's world in 3D, handles input and camera. |
+| **Infrastructure** | TOML configuration and the wiring between layers. |
 
-**Shared Resources:**
+Geometry lives in the domain, so rendering, import tools and the eventual game all use the same coordinates. External sources (the painted map, spreadsheets, vector drawings) come in through dedicated importers, and once imported the project data is the master copy.
 
-- Common utilities in `shared/`
-- Lab-wide ADRs in `docs/adr/`
-- Consistent dependency management via Poetry
-
-See [Architecture Decision Records](docs/adr/) for detailed design decisions.
-
-## Getting Started
-
-### Prerequisites
-
-- Python 3.12 – 3.14 (developed on 3.14)
-- [Poetry](https://python-poetry.org/) 2.0 or newer
-- An OpenGL-capable display (Ursina/Panda3D)
-- Git with SSH configured for GitHub
-
-### Installation
-
-```bash
-# Clone the repository
-git clone git@github.com:genuinemerit/ursina_lab.git
-cd ursina_lab
-
-# Install all dependencies (including dev tools)
-poetry install
-
-# Run an application
-poetry run hex-inspector
-```
-
-## Development
-
-```bash
-# Run tests for all apps
-poetry run pytest
-
-# Run tests with coverage (sources configured in pyproject.toml)
-poetry run pytest --cov --cov-report=term-missing
-
-# Format, type-check, lint
-poetry run black .
-poetry run mypy
-poetry run pylint hex_inspector shared
-
-# Optionally activate the virtualenv in your shell (wraps `poetry env activate`)
-source poetry_activate
-# ...and leave it with
-deactivate
-```
-
-`poetry run` works without activation, so activating is only a convenience.
-
-## Project Structure
-
-```text
-ursina_lab/
-├── apps/
-│   └── hex_inspector/
-│       ├── src/hex_inspector/   # App package (domain/, data/, presentation/, infrastructure/)
-│       ├── tests/               # Tests mirroring the layer layout
-│       └── docs/                # App docs; dev/ holds per-PR write-ups
-├── shared/                      # Shared utilities and code
-├── docs/                        # Lab-wide ADRs and design notes
-├── pyproject.toml               # Monorepo configuration (PEP 621 + Poetry)
-└── poetry_activate              # Optional venv activation helper
-```
-
-## Documentation
-
-- [Architecture Decision Records](docs/adr/) - Lab-wide design decisions
-- [Design Discussions](docs/design/) - Technical design notes
-- [App Catalog](docs/apps/) - Index of all applications
-
-## Tech Stack
-
-- **Language**: Python 3.12+ (3.14 primary)
-- **Engine**: Ursina 8 (on Panda3D)
-- **Core Libraries**: jsonschema
-- **Testing**: pytest, hypothesis, pytest-cov
-- **Code Quality**: black, mypy (strict), pylint
-- **Package Management**: Poetry 2 (monorepo)
-
-## Contributing
-
-Each app follows a PR-based workflow with simulated pull requests for documentation purposes. See individual app docs for specific guidelines.
+Key decisions are recorded in [architecture decision records](docs/adr/).
 
 ## License
 

@@ -30,7 +30,7 @@ Any spatial source is first **aligned to the world km frame** (ADR-006 §1) usin
 
 ## Initial importers
 
-### Inkarnate map (`docs/resources/Saskan_map.jpg`, 3072 × 2304 px)
+### Inkarnate map (`docs/references/Saskan_map.jpg`, 3072 × 2304 px)
 
 The image is painted art, not data, so it supports different uses with different reliability:
 

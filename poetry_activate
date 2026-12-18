@@ -7,7 +7,7 @@
 # `poetry shell` command. Leave the environment with `deactivate`.
 #
 # You usually don't need this at all: `poetry run <cmd>` works without
-# activation, e.g. `poetry run pytest` or `poetry run hex-inspector`.
+# activation, e.g. `poetry run pytest` or `poetry run saskan-grid`.
 
 # Refuse to run as a script: activation would vanish with the subshell.
 if [ -n "${BASH_VERSION:-}" ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then

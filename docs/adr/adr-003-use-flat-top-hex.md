@@ -44,7 +44,7 @@ height = size * sqrt(3)
 
 ## Amendment (17-Dec-2026): Orientation belongs to the domain
 
-**Context:** Multi-scale grids (ADR-006) need hex ↔ km conversion and point-in-hex lookup in the domain, which requires a fixed orientation in the world frame. The `Direction` enum from PR-002 also uses pointy-top names (E, W), but a flat-top hex has no east or west neighbour.
+**Context:** Multi-scale grids (ADR-006) need hex ↔ km conversion and point-in-hex lookup in the domain, which requires a fixed orientation in the world frame. The `Direction` enum from DD-002 also uses pointy-top names (E, W), but a flat-top hex has no east or west neighbour.
 
 **Decision:**
 

@@ -1,0 +1,81 @@
+# Saskan Grid Roadmap (Detailed Designs)
+
+Work proceeds as a sequence of **detailed designs**, "DD-NNN", each documented in [`dd/dd-NNN-*.md`](dd/). A DD is planned, reviewed, then implemented and committed to `develop` in one piece. Work too big for one DD is split into separate DDs. This is a carefully managed prototype; DDs are not GitHub pull requests.
+
+Design references: ADR-005 (map data model), ADR-006 (multi-scale grids), ADR-007 (import tooling), ADR-008 (people and polities), and the amendments to ADR-003 and ADR-004.
+
+## DD-001: Project Scaffolding — done
+
+Poetry setup with Ursina dependency
+Directory structure
+Initial README with project vision
+First ADRs (001-004)
+
+## DD-002: Domain Layer - Hex Math — done
+
+Cube coordinate system implementation
+Hex math utilities (distance, neighbors, range)
+Unit tests for hex calculations
+Reference implementation from Red Blob Games
+
+## DD-003: Grid Geometry — Directions, Edges, Corners, World Layout — done
+
+Rename `Direction` to flat-top names N, NE, SE, S, SW, NW (ADR-003 amendment)
+Edge and corner addressing with single ownership (ADR-005 §3)
+`GridSpec` and hex ↔ km conversion; point-in-hex lookup (ADR-006 §1, §7)
+L0 extent: current map plus about 120 km margin; hex size and extent configured in `grid.toml`
+Tests for ownership rules and layout round trips
+
+## DD-004: Property Registry, Layers & Time
+
+TOML property registry with JSON Schema checking (ADR-004 amendment)
+Domain models: i18n tags, time validity, layer definitions and records, source catalog (ADR-007 §3)
+"Layer on day N" (`valid_from` / `valid_to`, integer days)
+Repository loading the registry and a dataset, with schema and meaning checks
+Test-bed dataset (about 12x12 hexes) with geographic layers; data location in `app.toml`
+
+## DD-005: Polities & Political Layers
+
+Polity catalog (sphere / region / province) with names over time and membership links (ADR-008 §1)
+`province` and `claims` layers; reserved `"none"`
+"Polity of a tile on day N" (province → region → sphere)
+Test bed extended with the Kahila example (ADR-008)
+
+## DD-006: Basic Ursina Window & Grid Rendering
+
+Render the L0 grid from domain layout (km → Ursina x/z)
+Colour tiles by a chosen layer; elevation as height (optional)
+Camera setup (top-down view)
+Set Ursina's `application.asset_folder` to a project folder (it defaults to `.venv/bin` under `poetry run`)
+
+## DD-007: Tile Selection & Inspection
+
+Mouse picking
+Highlight selected tile (glowing border + raise)
+Overlay showing the tile's layer values for the current day
+
+## DD-008: Camera Controls
+
+Rotate around grid center
+Zoom in/out
+Pan camera
+
+## DD-009: Reference Underlay & Land/Water Import
+
+Inkarnate map as an aligned underlay with adjustable transparency (ADR-007)
+Land/water importer producing `surface` and `water_fraction` at L0
+Import report and source provenance
+
+## DD-010: Polish & Documentation
+
+User documentation
+Code cleanup
+Performance review
+
+## Later
+
+Elevation control points with inverse-distance fill (ADR-007)
+Population rules, settlement patterns and population groups, land and marine (ADR-008)
+Migration routes (ADR-008)
+River and road networks, drawn as smoothed seeded curves (ADR-005 §4)
+Multi-scale levels L1–L3 (ADR-006)
