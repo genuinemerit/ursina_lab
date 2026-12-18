@@ -1,0 +1,108 @@
+"""Tests for loading grid levels from TOML configuration."""
+
+from pathlib import Path
+
+import pytest
+
+from hex_inspector.domain.models import Extent, GridSpec
+from hex_inspector.domain.services import hexes_in_extent
+from hex_inspector.infrastructure.config import GridLevel, load_grid_level
+
+VALID = """
+[levels.L0]
+across_flats_km = 2
+
+[levels.L0.extent]
+min_x_km = -10.0
+min_y_km = -5
+max_x_km = 10.0
+max_y_km = 5.0
+"""
+
+
+def write(tmp_path: Path, text: str) -> Path:
+    """Write a config file and return its path."""
+    path = tmp_path / "grid.toml"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+class TestPackagedConfig:
+    """The grid.toml shipped with the package."""
+
+    def test_l0(self) -> None:
+        """L0 is 40 km hexes over the map plus a 120 km margin."""
+        level = load_grid_level("L0")
+        assert level.spec == GridSpec("L0", 40.0)
+        assert level.extent == Extent(-1108.0, -861.0, 1108.0, 861.0)
+
+    def test_l0_hex_count(self) -> None:
+        """The L0 extent holds 2,741 hexes (about 64 x 43)."""
+        level = load_grid_level("L0")
+        assert len(hexes_in_extent(level.spec, level.extent)) == 2741
+
+    def test_unknown_level(self) -> None:
+        """Levels not in the file are reported."""
+        with pytest.raises(ValueError, match=r"packaged.*no \[levels\.L9\] table"):
+            load_grid_level("L9")
+
+
+class TestCustomFile:
+    """Loading from an explicit path."""
+
+    def test_valid_file(self, tmp_path: Path) -> None:
+        """Size and extent come from the given file; ints are accepted."""
+        level = load_grid_level("L0", write(tmp_path, VALID))
+        assert level == GridLevel(GridSpec("L0", 2.0), Extent(-10.0, -5.0, 10.0, 5.0))
+
+    def test_missing_file(self, tmp_path: Path) -> None:
+        """A missing file is a ValueError naming the file."""
+        with pytest.raises(ValueError, match="cannot read"):
+            load_grid_level("L0", tmp_path / "absent.toml")
+
+    def test_invalid_toml(self, tmp_path: Path) -> None:
+        """A syntax error is reported."""
+        with pytest.raises(ValueError, match="invalid TOML"):
+            load_grid_level("L0", write(tmp_path, "[levels.L0\n"))
+
+    def test_no_levels_table(self, tmp_path: Path) -> None:
+        """A file without [levels] has no level."""
+        with pytest.raises(ValueError, match=r"no \[levels\.L0\] table"):
+            load_grid_level("L0", write(tmp_path, "title = 'x'\n"))
+
+    def test_missing_size(self, tmp_path: Path) -> None:
+        """across_flats_km is required."""
+        text = VALID.replace("across_flats_km = 2\n", "")
+        with pytest.raises(ValueError, match=r"\[levels\.L0\] is missing across"):
+            load_grid_level("L0", write(tmp_path, text))
+
+    def test_missing_extent(self, tmp_path: Path) -> None:
+        """The extent table is required."""
+        text = "[levels.L0]\nacross_flats_km = 2\n"
+        with pytest.raises(ValueError, match=r"no \[levels\.L0\.extent\] table"):
+            load_grid_level("L0", write(tmp_path, text))
+
+    def test_missing_extent_field(self, tmp_path: Path) -> None:
+        """Each extent bound is required."""
+        text = VALID.replace("max_y_km = 5.0\n", "")
+        with pytest.raises(ValueError, match="is missing max_y_km"):
+            load_grid_level("L0", write(tmp_path, text))
+
+    @pytest.mark.parametrize("value", ['"40"', "true"])
+    def test_non_numeric(self, tmp_path: Path, value: str) -> None:
+        """Strings and booleans are not numbers."""
+        text = VALID.replace("across_flats_km = 2", f"across_flats_km = {value}")
+        with pytest.raises(ValueError, match="across_flats_km must be a number"):
+            load_grid_level("L0", write(tmp_path, text))
+
+    def test_non_positive_size(self, tmp_path: Path) -> None:
+        """Domain validation errors are reported with the file and table."""
+        text = VALID.replace("across_flats_km = 2", "across_flats_km = 0")
+        with pytest.raises(ValueError, match=r"grid\.toml: \[levels\.L0\].*positive"):
+            load_grid_level("L0", write(tmp_path, text))
+
+    def test_min_above_max(self, tmp_path: Path) -> None:
+        """An inverted extent is reported."""
+        text = VALID.replace("min_x_km = -10.0", "min_x_km = 11.0")
+        with pytest.raises(ValueError, match="min_x_km .* exceeds max_x_km"):
+            load_grid_level("L0", write(tmp_path, text))

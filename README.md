@@ -17,7 +17,7 @@ This lab emphasizes:
 
 A 3D hexagonal tile grid inspector for exploring hex-based game mechanics and showing the Saskan Lands on a map.
 
-**Status**: Hex math domain layer complete and tested (PR-002). The app opens an Ursina window with a placeholder; grid rendering arrives in PR-005.
+**Status**: Hex math and grid geometry (directions, edges, corners, hex ↔ km layout) complete and tested (PR-003). The app opens an Ursina window with a placeholder; grid rendering arrives in PR-005.
 **Planned features**: flat-top hex grid in a km world frame (12x12 test bed, then the Saskan Lands at 40 km hexes), map data as layers and catalogs with history over time, 3D visualization, tile selection and inspection, camera controls
 **Roadmap**: [apps/hex_inspector/docs/dev/overview.md](apps/hex_inspector/docs/dev/overview.md)
 **Docs**: [apps/hex_inspector/docs/](apps/hex_inspector/docs/)

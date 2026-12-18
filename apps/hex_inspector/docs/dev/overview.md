@@ -18,12 +18,12 @@ Hex math utilities (distance, neighbors, range)
 Unit tests for hex calculations
 Reference implementation from Red Blob Games
 
-## PR-003: Grid Geometry — Directions, Edges, Corners, World Layout
+## PR-003: Grid Geometry — Directions, Edges, Corners, World Layout — done
 
 Rename `Direction` to flat-top names N, NE, SE, S, SW, NW (ADR-003 amendment)
 Edge and corner addressing with single ownership (ADR-005 §3)
 `GridSpec` and hex ↔ km conversion; point-in-hex lookup (ADR-006 §1, §7)
-L0 extent: current map plus about 120 km margin
+L0 extent: current map plus about 120 km margin; hex size and extent configured in `grid.toml`
 Tests for ownership rules and layout round trips
 
 ## PR-004: Property Registry, Layers & Catalogs

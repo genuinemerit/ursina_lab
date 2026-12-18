@@ -13,6 +13,7 @@ from hex_inspector.domain.services import (
     distance,
     in_range,
     neighbor,
+    opposite,
     scale,
     subtract,
 )
@@ -55,43 +56,42 @@ class TestDistance:
     def test_distance_one_step(self) -> None:
         """Distance to immediate neighbor is 1."""
         origin = HexCoord(0, 0, 0)
-        east = HexCoord(1, -1, 0)
-        assert distance(origin, east) == 1
+        north = HexCoord(0, -1, 1)
+        assert distance(origin, north) == 1
 
     @given(
         integers(min_value=-100, max_value=100), integers(min_value=-100, max_value=100)
     )
-    def test_distance_non_negative(self, x: int, y: int) -> None:
+    def test_distance_non_negative(self, q: int, r: int) -> None:
         """Distance is always non-negative."""
-        z = -x - y
         origin = HexCoord(0, 0, 0)
-        target = HexCoord(x, y, z)
+        target = HexCoord(q, r, -q - r)
         assert distance(origin, target) >= 0
 
 
 class TestNeighbor:
     """Tests for neighbor finding."""
 
-    def test_neighbor_east(self) -> None:
-        """Neighbor to the East of origin."""
+    def test_neighbor_north(self) -> None:
+        """Neighbor to the North of origin."""
         origin = HexCoord(0, 0, 0)
-        assert neighbor(origin, Direction.E) == HexCoord(1, -1, 0)
+        assert neighbor(origin, Direction.N) == HexCoord(0, -1, 1)
 
-    def test_neighbor_west(self) -> None:
-        """Neighbor to the West of origin."""
+    def test_neighbor_south(self) -> None:
+        """Neighbor to the South of origin."""
         origin = HexCoord(0, 0, 0)
-        assert neighbor(origin, Direction.W) == HexCoord(-1, 1, 0)
+        assert neighbor(origin, Direction.S) == HexCoord(0, 1, -1)
 
     def test_all_six_neighbors_from_origin(self) -> None:
         """All 6 neighbors from origin are correct."""
         origin = HexCoord(0, 0, 0)
         expected = [
-            HexCoord(1, -1, 0),  # E
+            HexCoord(0, -1, 1),  # N
+            HexCoord(1, -1, 0),  # NE
             HexCoord(1, 0, -1),  # SE
-            HexCoord(0, 1, -1),  # SW
-            HexCoord(-1, 1, 0),  # W
+            HexCoord(0, 1, -1),  # S
+            HexCoord(-1, 1, 0),  # SW
             HexCoord(-1, 0, 1),  # NW
-            HexCoord(0, -1, 1),  # NE
         ]
         for direction in Direction:
             assert neighbor(origin, direction) == expected[direction]
@@ -99,12 +99,9 @@ class TestNeighbor:
     def test_opposite_directions_return_original(self) -> None:
         """Moving in opposite directions returns to original."""
         coord = HexCoord(5, -3, -2)
-        # E then W
-        assert neighbor(neighbor(coord, Direction.E), Direction.W) == coord
-        # SE then NW
-        assert neighbor(neighbor(coord, Direction.SE), Direction.NW) == coord
-        # SW then NE
-        assert neighbor(neighbor(coord, Direction.SW), Direction.NE) == coord
+        for direction in Direction:
+            there = neighbor(coord, direction)
+            assert neighbor(there, opposite(direction)) == coord
 
     def test_invalid_direction_type(self) -> None:
         """Non-Direction type raises ValueError."""
@@ -144,16 +141,16 @@ class TestAllNeighbors:
         assert len(set(neighbors)) == 6
 
     def test_all_neighbors_clockwise_order(self) -> None:
-        """Neighbors are returned in clockwise order from East."""
+        """Neighbors are returned in clockwise order from North."""
         origin = HexCoord(0, 0, 0)
         neighbors = all_neighbors(origin)
         expected_order = [
-            HexCoord(1, -1, 0),  # E
+            HexCoord(0, -1, 1),  # N
+            HexCoord(1, -1, 0),  # NE
             HexCoord(1, 0, -1),  # SE
-            HexCoord(0, 1, -1),  # SW
-            HexCoord(-1, 1, 0),  # W
+            HexCoord(0, 1, -1),  # S
+            HexCoord(-1, 1, 0),  # SW
             HexCoord(-1, 0, 1),  # NW
-            HexCoord(0, -1, 1),  # NE
         ]
         assert neighbors == expected_order
 
@@ -169,11 +166,11 @@ class TestArithmetic:
         assert result == HexCoord(2, -1, -1)
 
     def test_add_preserves_invariant(self) -> None:
-        """Addition preserves x + y + z = 0 invariant."""
+        """Addition preserves q + r + s = 0 invariant."""
         a = HexCoord(3, -5, 2)
         b = HexCoord(-2, 4, -2)
         result = add(a, b)
-        assert result.x + result.y + result.z == 0
+        assert result.q + result.r + result.s == 0
 
     def test_subtract_basic(self) -> None:
         """Basic subtraction of coordinates."""
@@ -183,11 +180,11 @@ class TestArithmetic:
         assert result == HexCoord(1, -1, 0)
 
     def test_subtract_preserves_invariant(self) -> None:
-        """Subtraction preserves x + y + z = 0 invariant."""
+        """Subtraction preserves q + r + s = 0 invariant."""
         a = HexCoord(3, -5, 2)
         b = HexCoord(-2, 4, -2)
         result = subtract(a, b)
-        assert result.x + result.y + result.z == 0
+        assert result.q + result.r + result.s == 0
 
     def test_scale_basic(self) -> None:
         """Basic scaling of coordinate."""
@@ -196,10 +193,10 @@ class TestArithmetic:
         assert result == HexCoord(3, -3, 0)
 
     def test_scale_preserves_invariant(self) -> None:
-        """Scaling preserves x + y + z = 0 invariant."""
+        """Scaling preserves q + r + s = 0 invariant."""
         coord = HexCoord(2, -3, 1)
         result = scale(coord, 5)
-        assert result.x + result.y + result.z == 0
+        assert result.q + result.r + result.s == 0
 
     def test_scale_by_zero(self) -> None:
         """Scaling by zero returns origin."""
@@ -227,10 +224,10 @@ class TestArithmetic:
         integers(min_value=-100, max_value=100),
         integers(min_value=-100, max_value=100),
     )
-    def test_add_subtract_inverse(self, x1: int, y1: int, x2: int, y2: int) -> None:
+    def test_add_subtract_inverse(self, q1: int, r1: int, q2: int, r2: int) -> None:
         """Subtraction is the inverse of addition."""
-        a = HexCoord(x1, y1, -x1 - y1)
-        b = HexCoord(x2, y2, -x2 - y2)
+        a = HexCoord(q1, r1, -q1 - r1)
+        b = HexCoord(q2, r2, -q2 - r2)
         assert subtract(add(a, b), b) == a
 
 
@@ -268,17 +265,17 @@ class TestInRange:
         assert result[0] == center
 
     def test_range_spiral_order_ring_one(self) -> None:
-        """Spiral order: ring 1 follows center in clockwise order from E."""
+        """Spiral order: ring 1 follows center in clockwise order from N."""
         center = HexCoord(0, 0, 0)
         result = in_range(center, 1)
-        # After center, ring 1 should be E, SE, SW, W, NW, NE
+        # After center, ring 1 should be N, NE, SE, S, SW, NW
         expected_ring1 = [
-            HexCoord(1, -1, 0),  # E
+            HexCoord(0, -1, 1),  # N
+            HexCoord(1, -1, 0),  # NE
             HexCoord(1, 0, -1),  # SE
-            HexCoord(0, 1, -1),  # SW
-            HexCoord(-1, 1, 0),  # W
+            HexCoord(0, 1, -1),  # S
+            HexCoord(-1, 1, 0),  # SW
             HexCoord(-1, 0, 1),  # NW
-            HexCoord(0, -1, 1),  # NE
         ]
         assert result[1:7] == expected_ring1
 
@@ -313,7 +310,7 @@ class TestDirectionVectors:
     def test_direction_vectors_valid(self) -> None:
         """All direction vectors satisfy cube coordinate invariant."""
         for vec in DIRECTION_VECTORS:
-            assert vec.x + vec.y + vec.z == 0
+            assert vec.q + vec.r + vec.s == 0
 
     def test_direction_vectors_unit_length(self) -> None:
         """All direction vectors have distance 1 from origin."""
@@ -323,5 +320,29 @@ class TestDirectionVectors:
 
     def test_direction_vectors_indexed_by_enum(self) -> None:
         """Direction enum values correctly index DIRECTION_VECTORS."""
-        assert DIRECTION_VECTORS[Direction.E] == HexCoord(1, -1, 0)
-        assert DIRECTION_VECTORS[Direction.W] == HexCoord(-1, 1, 0)
+        assert DIRECTION_VECTORS[Direction.N] == HexCoord(0, -1, 1)
+        assert DIRECTION_VECTORS[Direction.S] == HexCoord(0, 1, -1)
+
+
+class TestDirections:
+    """Tests for flat-top Direction names and opposite()."""
+
+    def test_names_clockwise_from_north(self) -> None:
+        """Direction order is N, NE, SE, S, SW, NW."""
+        assert [d.name for d in Direction] == ["N", "NE", "SE", "S", "SW", "NW"]
+
+    def test_opposite_pairs(self) -> None:
+        """Opposite directions pair up N/S, NE/SW, SE/NW."""
+        assert opposite(Direction.N) == Direction.S
+        assert opposite(Direction.NE) == Direction.SW
+        assert opposite(Direction.SE) == Direction.NW
+        for direction in Direction:
+            assert opposite(opposite(direction)) == direction
+
+    def test_opposite_vectors_cancel(self) -> None:
+        """A direction vector plus its opposite is zero."""
+        for direction in Direction:
+            total = add(
+                DIRECTION_VECTORS[direction], DIRECTION_VECTORS[opposite(direction)]
+            )
+            assert total == HexCoord(0, 0, 0)

@@ -3,42 +3,36 @@ Hexagonal grid mathematics using cube coordinates.
 
 This module provides functions for hex grid operations including distance
 calculation, neighbor finding, and coordinate arithmetic. All operations
-maintain the cube coordinate invariant (x + y + z = 0).
+maintain the cube coordinate invariant (q + r + s = 0).
 
 Reference: https://www.redblobgames.com/grids/hexagons/
 """
 
-from enum import IntEnum
-
+from hex_inspector.domain.models.direction import Direction
 from hex_inspector.domain.models.hex_coord import HexCoord
 
-
-class Direction(IntEnum):
-    """
-    Six directions for flat-top hexagons, clockwise from East.
-
-    The directions are ordered clockwise starting from East (right),
-    which is the conventional ordering for hex grid algorithms.
-    """
-
-    E = 0  # East
-    SE = 1  # Southeast
-    SW = 2  # Southwest
-    W = 3  # West
-    NW = 4  # Northwest
-    NE = 5  # Northeast
-
-
-# Direction vectors indexed by Direction enum.
-# Each vector represents the coordinate offset to reach a neighbor.
+# Direction vectors indexed by Direction (N, NE, SE, S, SW, NW).
+# Each vector is the coordinate offset to the neighbour on that side.
+# Layout: see hex_inspector.domain.services.layout.
 DIRECTION_VECTORS: tuple[HexCoord, ...] = (
-    HexCoord(+1, -1, 0),  # E
+    HexCoord(0, -1, +1),  # N
+    HexCoord(+1, -1, 0),  # NE
     HexCoord(+1, 0, -1),  # SE
-    HexCoord(0, +1, -1),  # SW
-    HexCoord(-1, +1, 0),  # W
+    HexCoord(0, +1, -1),  # S
+    HexCoord(-1, +1, 0),  # SW
     HexCoord(-1, 0, +1),  # NW
-    HexCoord(0, -1, +1),  # NE
 )
+
+
+def opposite(direction: Direction) -> Direction:
+    """
+    Return the direction pointing the other way.
+
+    Example:
+        >>> opposite(Direction.N)
+        <Direction.S: 3>
+    """
+    return Direction((direction + 3) % 6)
 
 
 def distance(a: HexCoord, b: HexCoord) -> int:
@@ -48,7 +42,7 @@ def distance(a: HexCoord, b: HexCoord) -> int:
     In cube coordinates, the distance is half the sum of absolute differences
     across all three axes.
 
-    Formula: distance = (|x1 - x2| + |y1 - y2| + |z1 - z2|) / 2
+    Formula: distance = (|q1 - q2| + |r1 - r2| + |s1 - s2|) / 2
 
     Args:
         a: The first hex coordinate.
@@ -63,7 +57,7 @@ def distance(a: HexCoord, b: HexCoord) -> int:
         >>> distance(origin, target)
         3
     """
-    return (abs(a.x - b.x) + abs(a.y - b.y) + abs(a.z - b.z)) // 2
+    return (abs(a.q - b.q) + abs(a.r - b.r) + abs(a.s - b.s)) // 2
 
 
 def add(a: HexCoord, b: HexCoord) -> HexCoord:
@@ -83,7 +77,7 @@ def add(a: HexCoord, b: HexCoord) -> HexCoord:
         >>> add(coord, offset)
         HexCoord(2, -1, -1)
     """
-    return HexCoord(a.x + b.x, a.y + b.y, a.z + b.z)
+    return HexCoord(a.q + b.q, a.r + b.r, a.s + b.s)
 
 
 def subtract(a: HexCoord, b: HexCoord) -> HexCoord:
@@ -103,7 +97,7 @@ def subtract(a: HexCoord, b: HexCoord) -> HexCoord:
         >>> subtract(coord, offset)
         HexCoord(1, -1, 0)
     """
-    return HexCoord(a.x - b.x, a.y - b.y, a.z - b.z)
+    return HexCoord(a.q - b.q, a.r - b.r, a.s - b.s)
 
 
 def scale(coord: HexCoord, factor: int) -> HexCoord:
@@ -122,7 +116,7 @@ def scale(coord: HexCoord, factor: int) -> HexCoord:
         >>> scale(direction, 3)
         HexCoord(3, -3, 0)
     """
-    return HexCoord(coord.x * factor, coord.y * factor, coord.z * factor)
+    return HexCoord(coord.q * factor, coord.r * factor, coord.s * factor)
 
 
 def neighbor(coord: HexCoord, direction: Direction) -> HexCoord:
@@ -141,8 +135,8 @@ def neighbor(coord: HexCoord, direction: Direction) -> HexCoord:
 
     Example:
         >>> origin = HexCoord(0, 0, 0)
-        >>> neighbor(origin, Direction.E)
-        HexCoord(1, -1, 0)
+        >>> neighbor(origin, Direction.N)
+        HexCoord(0, -1, 1)
     """
     if not isinstance(direction, Direction):
         raise ValueError(
@@ -155,7 +149,7 @@ def all_neighbors(coord: HexCoord) -> list[HexCoord]:
     """
     Get all six neighbors of a hex coordinate.
 
-    Returns neighbors in clockwise order starting from East.
+    Returns neighbors in Direction order: clockwise starting from N.
 
     Args:
         coord: The hex coordinate to find neighbors of.
@@ -177,7 +171,7 @@ def in_range(center: HexCoord, radius: int) -> list[HexCoord]:
     Get all coordinates within a given radius of the center.
 
     Returns coordinates in spiral order from center outward,
-    with each ring traversed clockwise starting from East.
+    with each ring traversed clockwise starting from N.
 
     Args:
         center: The center hex coordinate.
@@ -206,19 +200,18 @@ def in_range(center: HexCoord, radius: int) -> list[HexCoord]:
 
     # For each ring from 1 to radius
     for ring in range(1, radius + 1):
-        # Start at the East neighbor, 'ring' steps away
-        current = add(center, scale(DIRECTION_VECTORS[Direction.E], ring))
+        # Start 'ring' steps due N of the center
+        current = add(center, scale(DIRECTION_VECTORS[Direction.N], ring))
 
-        # Walk around the ring in 6 segments
-        # Each segment follows one direction for 'ring' steps
-        # We start facing SW (after arriving from E) and rotate clockwise
+        # Walk clockwise around the ring in 6 segments of 'ring' steps.
+        # From the N position the first segment runs SE towards NE.
         for direction in (
-            Direction.SW,
-            Direction.W,
-            Direction.NW,
-            Direction.NE,
-            Direction.E,
             Direction.SE,
+            Direction.S,
+            Direction.SW,
+            Direction.NW,
+            Direction.N,
+            Direction.NE,
         ):
             for _ in range(ring):
                 results.append(current)

@@ -12,10 +12,10 @@ Ursina Lab is a Python monorepo for Ursina 3D engine experiments. The primary ap
 
 Development follows a numbered PR sequence (see `apps/hex_inspector/docs/dev/overview.md`):
 
-- **Done**: PR-001 (scaffolding), PR-002 (domain hex math: `HexCoord`, `hex_math` services, 56 tests)
-- **Next**: PR-003 (flat-top `Direction` names, edge/corner addressing, `GridSpec` and hex ↔ km layout)
+- **Done**: PR-001 (scaffolding), PR-002 (domain hex math), PR-003 (flat-top `Direction` names, `HexCoord(q, r, s)`, edge/corner addressing, `GridSpec` and hex ↔ km layout, grid config in TOML)
+- **Next**: PR-004 (TOML property registry, layers and catalogs, time validity)
 - The app currently opens an Ursina window with a placeholder message; no grid is rendered yet.
-- `data/`, `presentation/`, `infrastructure/`, and `shared/` packages are empty placeholders.
+- `data/`, `presentation/` and `shared/` packages are empty placeholders; `infrastructure/config/` holds `grid.toml` and its loader.
 
 ## Environment
 
@@ -70,11 +70,13 @@ Translation pattern: `Domain Model → DTO → JSON` with explicit translator fu
 
 ### Hex Coordinate System
 
-Uses **cube coordinates** (x, y, z) where x + y + z = 0 (see ADR-001), with **flat-top** hexes (ADR-003). This enables:
+Uses **cube coordinates** `HexCoord(q, r, s)` where q + r + s = 0 (see ADR-001), with **flat-top** hexes (ADR-003). Cube axes are not world axes: world positions are `WorldPoint(x_km, y_km)`. This enables:
 
-- Simple distance calculation: `(|x1-x2| + |y1-y2| + |z1-z2|) / 2`
+- Simple distance calculation: `(|q1-q2| + |r1-r2| + |s1-s2|) / 2`
 - Trivial neighbor finding via axis movements
 - Clean rotation/reflection transforms
+
+Directions are N, NE, SE, S, SW, NW (clockwise from N); corners are NE, E, SE, SW, W, NW. Each hex owns its N, NE, SE edges and E, W corners; `edge_of()` / `corner_of()` give any side or corner its single address. Layout formulas live in `domain/services/layout.py`.
 
 Reference: <https://www.redblobgames.com/grids/hexagons/>
 
@@ -100,6 +102,7 @@ Reference: <https://www.redblobgames.com/grids/hexagons/>
 ## Conventions
 
 - No Makefile - use Poetry scripts only
+- Anything likely to be configured is configurable: TOML files under `infrastructure/config/`, read with `tomllib`. The domain receives values and never reads files; only true invariants (world origin, flat-top orientation) are constants
 - Git: work only on `develop`; commit and push directly to it. No feature branches, no merges to `main`, no GitHub pull requests ("PR-NNN" are stages of work, not GitHub PRs)
 - Domain models have no knowledge of DTOs or JSON
 - DTOs are validated against JSON schemas

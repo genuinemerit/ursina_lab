@@ -13,32 +13,32 @@ class TestHexCoordCreation:
     def test_valid_origin(self) -> None:
         """Origin (0, 0, 0) is a valid coordinate."""
         coord = HexCoord(0, 0, 0)
-        assert coord.x == 0
-        assert coord.y == 0
-        assert coord.z == 0
+        assert coord.q == 0
+        assert coord.r == 0
+        assert coord.s == 0
 
     def test_valid_positive_negative(self) -> None:
         """Coordinates with positive and negative values summing to zero."""
         coord = HexCoord(3, -1, -2)
-        assert coord.x == 3
-        assert coord.y == -1
-        assert coord.z == -2
+        assert coord.q == 3
+        assert coord.r == -1
+        assert coord.s == -2
 
     def test_valid_all_negative_positive(self) -> None:
         """Another valid coordinate combination."""
         coord = HexCoord(-5, 2, 3)
-        assert coord.x == -5
-        assert coord.y == 2
-        assert coord.z == 3
+        assert coord.q == -5
+        assert coord.r == 2
+        assert coord.s == 3
 
     def test_invalid_sum_positive(self) -> None:
         """Coordinates summing to positive value raise ValueError."""
-        with pytest.raises(ValueError, match="x \\+ y \\+ z = 0"):
+        with pytest.raises(ValueError, match="q \\+ r \\+ s = 0"):
             HexCoord(1, 1, 1)
 
     def test_invalid_sum_negative(self) -> None:
         """Coordinates summing to negative value raise ValueError."""
-        with pytest.raises(ValueError, match="x \\+ y \\+ z = 0"):
+        with pytest.raises(ValueError, match="q \\+ r \\+ s = 0"):
             HexCoord(-1, -1, -1)
 
     def test_invalid_off_by_one(self) -> None:
@@ -50,11 +50,11 @@ class TestHexCoordCreation:
         integers(min_value=-1000, max_value=1000),
         integers(min_value=-1000, max_value=1000),
     )
-    def test_invariant_preserved_hypothesis(self, x: int, y: int) -> None:
-        """Property-based test: any x, y with z = -x - y is valid."""
-        z = -x - y
-        coord = HexCoord(x, y, z)
-        assert coord.x + coord.y + coord.z == 0
+    def test_invariant_preserved_hypothesis(self, q: int, r: int) -> None:
+        """Property-based test: any q, r with s = -q - r is valid."""
+        s = -q - r
+        coord = HexCoord(q, r, s)
+        assert coord.q + coord.r + coord.s == 0
 
 
 class TestHexCoordEquality:
@@ -85,9 +85,9 @@ class TestHexCoordEquality:
 
     def test_usable_as_dict_key(self) -> None:
         """HexCoord can be used as dictionary key."""
-        mapping = {HexCoord(0, 0, 0): "origin", HexCoord(1, -1, 0): "east"}
+        mapping = {HexCoord(0, 0, 0): "origin", HexCoord(1, -1, 0): "northeast"}
         assert mapping[HexCoord(0, 0, 0)] == "origin"
-        assert mapping[HexCoord(1, -1, 0)] == "east"
+        assert mapping[HexCoord(1, -1, 0)] == "northeast"
 
 
 class TestHexCoordRepr:
@@ -116,4 +116,4 @@ class TestHexCoordImmutability:
         """HexCoord is immutable (frozen dataclass)."""
         coord = HexCoord(1, -1, 0)
         with pytest.raises(AttributeError):
-            coord.x = 2  # type: ignore[misc]
+            coord.q = 2  # type: ignore[misc]

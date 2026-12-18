@@ -32,3 +32,9 @@ Mitigation: Enforce invariant in the HexCoord constructor (an immutable dataclas
 References:
 
 Red Blob Games - Hexagonal Grids
+
+## Amendment (18-Dec-2026): Coordinates are named q, r, s
+
+**Context:** Hexes are laid out in a world km frame whose axes are named x (east) and y (north) (ADR-006). Cube axes are not those axes, so `hex.y` beside `point.y_km` invites errors.
+
+**Decision:** `HexCoord` fields are `(q, r, s)` with `q + r + s = 0`, as in Red Blob Games. The cube system and all formulas above are unchanged; read x, y, z as q, r, s. Distance = (|q1-q2| + |r1-r2| + |s1-s2|) / 2.

@@ -23,7 +23,7 @@ Approaches considered:
 
 ### 2. Levels
 
-A grid level is described by a `GridSpec`: level, hex size, origin and orientation. All levels use flat-top hexes, the same origin and the same orientation; only the size differs, by a **factor k = 20** between levels.
+A grid level is described by a `GridSpec`: level and hex size (across flats). All levels use flat-top hexes, the same origin and the same orientation, so those are fixed in code rather than stored per level; only the size differs, by a **factor k = 20** between levels. Sizes and extents are read from configuration (`grid.toml`); the table gives the design values. (Clarified 18-Dec-2026, PR-003.)
 
 | Level | Hex across (flat side to flat side) | Hex area | Typical content |
 |---|---|---|---|
@@ -59,7 +59,7 @@ A grid level is described by a `GridSpec`: level, hex size, origin and orientati
 
 ### 7. Applies now (single level)
 
-- The domain owns hex ↔ km conversion for a `GridSpec` (see the ADR-003 amendment). There are no global hex-size constants.
+- The domain owns hex ↔ km conversion for a `GridSpec` (see the ADR-003 amendment). There are no global hex-size constants: each level's size and extent come from configuration.
 - Layer files and APIs name their grid level, e.g. `grid = "L0"`.
 - Every property uses real units and declares its aggregation rule (ADR-005 §2).
 - Named features are catalog entries; any procedural detail is seeded.

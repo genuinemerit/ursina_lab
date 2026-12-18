@@ -9,6 +9,7 @@ Hex Inspector is a visualization tool for exploring hex-based game mechanics and
 ## Status
 
 - Done: cube-coordinate hex math (`HexCoord`, distance, neighbors, range) with tests (PR-002)
+- Done: grid geometry: flat-top directions, edge and corner addresses, hex ↔ km layout, grid size and extent in `grid.toml` (PR-003)
 - Currently the app opens a window with a placeholder message
 - See the [roadmap](dev/overview.md) for upcoming PRs
 

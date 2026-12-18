@@ -2,7 +2,10 @@
 Hexagonal coordinate using cube coordinate system.
 
 This module provides the HexCoord class for representing positions on a
-hexagonal grid using cube coordinates (x, y, z) where x + y + z = 0.
+hexagonal grid using cube coordinates (q, r, s) where q + r + s = 0.
+
+The names q, r, s are deliberately not x, y, z: cube axes are not the world
+km axes (x east, y north). See ``hex_inspector.domain.services.layout``.
 
 Reference: https://www.redblobgames.com/grids/hexagons/
 """
@@ -15,34 +18,34 @@ class HexCoord:
     """
     Immutable hexagonal coordinate using cube coordinate system.
 
-    Cube coordinates use three axes (x, y, z) with the constraint that
-    x + y + z = 0. This enables simple algorithms for distance calculation,
+    Cube coordinates use three axes (q, r, s) with the constraint that
+    q + r + s = 0. This enables simple algorithms for distance calculation,
     neighbor finding, and other hex grid operations.
 
     Attributes:
-        x: The x-axis coordinate.
-        y: The y-axis coordinate.
-        z: The z-axis coordinate (constrained: z = -x - y).
+        q: The q-axis coordinate.
+        r: The r-axis coordinate.
+        s: The s-axis coordinate (constrained: s = -q - r).
 
     Example:
         >>> origin = HexCoord(0, 0, 0)
-        >>> east_neighbor = HexCoord(1, -1, 0)
+        >>> north_neighbor = HexCoord(0, -1, 1)
         >>> invalid = HexCoord(1, 1, 1)  # Raises ValueError
     """
 
-    x: int
-    y: int
-    z: int
+    q: int
+    r: int
+    s: int
 
     def __post_init__(self) -> None:
         """Validate the cube coordinate invariant."""
-        if self.x + self.y + self.z != 0:
+        if self.q + self.r + self.s != 0:
             raise ValueError(
-                f"Cube coordinates must satisfy x + y + z = 0, "
-                f"got x={self.x}, y={self.y}, z={self.z} "
-                f"(sum={self.x + self.y + self.z})"
+                f"Cube coordinates must satisfy q + r + s = 0, "
+                f"got q={self.q}, r={self.r}, s={self.s} "
+                f"(sum={self.q + self.r + self.s})"
             )
 
     def __repr__(self) -> str:
         """Return a clear string representation for debugging."""
-        return f"HexCoord({self.x}, {self.y}, {self.z})"
+        return f"HexCoord({self.q}, {self.r}, {self.s})"
