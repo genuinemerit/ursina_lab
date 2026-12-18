@@ -100,6 +100,7 @@ Reference: <https://www.redblobgames.com/grids/hexagons/>
 ## Conventions
 
 - No Makefile - use Poetry scripts only
+- Git: work only on `develop`; commit and push directly to it. No feature branches, no merges to `main`, no GitHub pull requests ("PR-NNN" are stages of work, not GitHub PRs)
 - Domain models have no knowledge of DTOs or JSON
 - DTOs are validated against JSON schemas
 - Presentation layer consumes domain models, not DTOs

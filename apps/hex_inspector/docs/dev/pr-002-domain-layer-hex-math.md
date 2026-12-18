@@ -2,7 +2,7 @@
 
 **Status:** Approved - 10-Jan-2026  
 **Type:** Feature - Domain Layer  
-**Branch:** `feature/pr-002-hex-math` (from `develop`)  
+**Branch:** `feature/pr-002-hex-math` (from `develop`; historical, see Git Workflow)  
 **Target:** `develop`  
 **Assignee:** Developer  
 **Reviewer:** Architect (you)
@@ -431,6 +431,8 @@ All algorithms based on: **[Red Blob Games - Hexagonal Grids](https://www.redblo
 ---
 
 ### Git Workflow
+
+> **Superseded (18-Dec-2026):** the project now works only on `develop`, committing and pushing directly to it, with no feature branches. The workflow below is kept as a historical record of PR-002.
 
 ```bash
 # Start from develop
