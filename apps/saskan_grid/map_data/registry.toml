@@ -2,11 +2,15 @@
 # Saskan Grid property registry (ADR-005 §7): one table per layer.
 # Adding a layer is an edit here; no code change is needed.
 #
-# kind      num (a number with a unit) or enum (one of a list of values)
+# category  geographic, political, people, transport or cultural
+# kind      num (a number with a unit), enum (one of a list of values),
+#           ref (one catalog id, or "none") or refs (a list of catalog ids)
 # unit      num only: m, km, km2, people, people_per_km2, km_per_day, fraction
 # range     num only, optional: [min, max], inclusive
 # values    enum only: allowed values; each is also a tag suffix (landform.hills)
-# aggregate how finer levels combine: num -> sum or mean; enum -> mode
+# catalog   ref and refs only: polities or districts
+# aggregate how finer levels combine: num -> sum or mean; enum, ref -> mode;
+#           refs -> union
 
 [layers.elevation_m]
 category = "geographic"
@@ -33,3 +37,21 @@ category = "geographic"
 kind = "enum"
 values = ["plains", "hills", "mountains", "plateau", "valley", "basin", "desert"]
 aggregate = "mode"
+
+[layers.polity]
+category = "political"
+kind = "ref"
+catalog = "polities"
+aggregate = "mode"
+
+[layers.claims]
+category = "political"
+kind = "refs"
+catalog = "polities"
+aggregate = "union"
+
+[layers.districts]
+category = "cultural"
+kind = "refs"
+catalog = "districts"
+aggregate = "union"

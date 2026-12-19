@@ -6,16 +6,18 @@ A dataset is a folder::
     <dataset>/
     ├── dataset.toml      grid level, extent, notes
     ├── sources.toml      source catalog
+    ├── polities.toml     polity catalog and memberships (optional)
+    ├── districts.toml    district catalog (optional)
     └── layers/*.toml     one file per layer, named after the layer
 
 Each file is checked against its JSON Schema, then built into domain models,
 which check their own rules. Checks that span files are made here. Every
-error is a ``ValueError`` naming the file and, for layer records, the record
-number (from 1).
+error is a ``ValueError`` naming the file and, for layer records and catalog
+entries, their number (from 1).
 """
 
 import datetime
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -23,10 +25,20 @@ from typing import Any
 from saskan_grid.data.repositories.toml_files import read_toml
 from saskan_grid.domain.models.catalog import Source
 from saskan_grid.domain.models.dataset import Dataset
+from saskan_grid.domain.models.district import District
 from saskan_grid.domain.models.grid import Extent, GridSpec
 from saskan_grid.domain.models.hex_coord import HexCoord
 from saskan_grid.domain.models.layer import Layer, LayerRecord
+from saskan_grid.domain.models.names import NameRecord
+from saskan_grid.domain.models.polity import (
+    Boundary,
+    Membership,
+    Polity,
+    PolityCatalog,
+    PolityLevel,
+)
 from saskan_grid.domain.models.registry import (
+    NONE,
     Aggregate,
     Category,
     LayerDef,
@@ -39,6 +51,8 @@ from saskan_grid.domain.services.layout import hex_to_world
 
 DATASET_FILE = "dataset.toml"
 SOURCES_FILE = "sources.toml"
+POLITIES_FILE = "polities.toml"
+DISTRICTS_FILE = "districts.toml"
 LAYERS_DIR = "layers"
 
 
@@ -49,6 +63,8 @@ class _Frame:
     spec: GridSpec
     extent: Extent
     sources: dict[str, Source]
+    # Catalog name (as a layer's ``catalog`` gives it) -> entry id -> validity.
+    catalogs: Mapping[str, Mapping[str, Validity]]
 
 
 def load_registry(path: Path) -> Registry:
@@ -92,13 +108,34 @@ def load_dataset(
         raise ValueError(f"{dataset_path}: {exc}") from exc
 
     sources = _load_sources(folder / SOURCES_FILE)
+    polities = _load_polities(folder / POLITIES_FILE)
+    districts = _load_districts(folder / DISTRICTS_FILE)
+    catalogs = {
+        "polities": {key: p.validity for key, p in polities.polities.items()},
+        "districts": {key: d.validity for key, d in districts.items()},
+    }
+    return Dataset(
+        spec=spec,
+        extent=extent,
+        sources=sources,
+        layers=_load_layers(
+            folder / LAYERS_DIR, registry, _Frame(spec, extent, sources, catalogs)
+        ),
+        polities=polities,
+        districts=districts,
+        notes=header.get("notes", ""),
+    )
+
+
+def _load_layers(
+    layer_dir: Path, registry: Registry, frame: _Frame
+) -> dict[str, Layer]:
     layers: dict[str, Layer] = {}
-    layer_dir = folder / LAYERS_DIR
     paths = sorted(layer_dir.glob("*.toml")) if layer_dir.is_dir() else []
     for path in paths:
-        layer = _load_layer(path, registry, _Frame(spec, extent, sources))
+        layer = _load_layer(path, registry, frame)
         layers[layer.definition.name] = layer
-    return Dataset(spec, extent, sources, layers, header.get("notes", ""))
+    return layers
 
 
 def _layer_def(name: str, table: dict[str, Any]) -> LayerDef:
@@ -112,6 +149,7 @@ def _layer_def(name: str, table: dict[str, Any]) -> LayerDef:
         unit=None if unit is None else Unit(unit),
         value_range=None if value_range is None else (value_range[0], value_range[1]),
         values=tuple(table.get("values", ())),
+        catalog=table.get("catalog"),
     )
 
 
@@ -132,6 +170,69 @@ def _load_sources(path: Path) -> dict[str, Source]:
         except ValueError as exc:
             raise ValueError(f"{where}: {exc}") from exc
     return sources
+
+
+def _validity(entry: dict[str, Any]) -> Validity:
+    return Validity(entry.get("valid_from"), entry.get("valid_to"))
+
+
+def _names(entry: dict[str, Any]) -> tuple[NameRecord, ...]:
+    return tuple(NameRecord(item["name"], _validity(item)) for item in entry["names"])
+
+
+def _load_polities(path: Path) -> PolityCatalog:
+    if not path.exists():
+        return PolityCatalog()
+    data = read_toml(path, "polities")
+    polities: dict[str, Polity] = {}
+    for index, entry in enumerate(data["polities"], start=1):
+        where = f"{path}: polity {index}"
+        if entry["id"] in polities:
+            raise ValueError(f"{where}: duplicate id {entry['id']}")
+        try:
+            polities[entry["id"]] = Polity(
+                id=entry["id"],
+                level=PolityLevel(entry["level"]),
+                names=_names(entry),
+                boundary=Boundary(entry["boundary"]),
+                title=entry.get("title"),
+                validity=_validity(entry),
+            )
+        except ValueError as exc:
+            raise ValueError(f"{where}: {exc}") from exc
+    links: list[Membership] = []
+    for index, entry in enumerate(data.get("memberships", []), start=1):
+        try:
+            links.append(Membership(entry["child"], entry["parent"], _validity(entry)))
+        except ValueError as exc:
+            raise ValueError(f"{path}: membership {index}: {exc}") from exc
+    try:
+        return PolityCatalog(polities, tuple(links))
+    except ValueError as exc:
+        raise ValueError(f"{path}: {exc}") from exc
+
+
+def _load_districts(path: Path) -> dict[str, District]:
+    if not path.exists():
+        return {}
+    data = read_toml(path, "districts")
+    districts: dict[str, District] = {}
+    for index, entry in enumerate(data["districts"], start=1):
+        where = f"{path}: district {index}"
+        if entry["id"] in districts:
+            raise ValueError(f"{where}: duplicate id {entry['id']}")
+        try:
+            districts[entry["id"]] = District(
+                id=entry["id"],
+                names=_names(entry),
+                kind=entry["kind"],
+                official=entry["official"],
+                boundary=Boundary(entry["boundary"]),
+                validity=_validity(entry),
+            )
+        except ValueError as exc:
+            raise ValueError(f"{where}: {exc}") from exc
+    return districts
 
 
 def _load_layer(path: Path, registry: Registry, frame: _Frame) -> Layer:
@@ -174,9 +275,27 @@ def _record(
         raise ValueError("no source: set one for the file or the record")
     if source not in frame.sources:
         raise ValueError(f"source {source!r} is not in the sources catalog")
-    return LayerRecord(
-        tiles=tiles,
-        value=definition.check_value(entry["value"]),
-        source=source,
-        validity=Validity(entry.get("valid_from"), entry.get("valid_to")),
-    )
+    value = definition.check_value(entry["value"])
+    validity = _validity(entry)
+    if definition.catalog is not None:
+        _check_refs(value, validity, definition.catalog, frame)
+    return LayerRecord(tiles=tiles, value=value, source=source, validity=validity)
+
+
+def _check_refs(
+    value: object, validity: Validity, catalog_name: str, frame: _Frame
+) -> None:
+    """Check that each id exists and outlasts the record (DD-005 D8)."""
+    catalog = frame.catalogs.get(catalog_name)
+    if catalog is None:
+        raise ValueError(f"unknown catalog {catalog_name!r}")
+    ids = value if isinstance(value, tuple) else (value,)
+    for entry_id in ids:
+        if entry_id == NONE:
+            continue
+        if entry_id not in catalog:
+            raise ValueError(f"{entry_id} is not in the {catalog_name} catalog")
+        if not validity.within(catalog[entry_id]):
+            raise ValueError(
+                f"record {validity} lies outside {entry_id} {catalog[entry_id]}"
+            )

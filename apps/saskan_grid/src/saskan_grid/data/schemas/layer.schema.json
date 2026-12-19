@@ -54,9 +54,22 @@
             }
           },
           "value": {
-            "type": [
-              "number",
-              "string"
+            "description": "A number, an enum value, an id or \"none\" (ref), or a list of ids (refs)",
+            "anyOf": [
+              {
+                "type": [
+                  "number",
+                  "string"
+                ]
+              },
+              {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+                }
+              }
             ]
           },
           "valid_from": {

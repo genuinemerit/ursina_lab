@@ -56,6 +56,16 @@ class Validity:
             return True
         return max(starts) < min(ends)
 
+    def within(self, other: "Validity") -> bool:
+        """Return True if every day of this interval is also in the other."""
+        starts_ok = other.valid_from is None or (
+            self.valid_from is not None and self.valid_from >= other.valid_from
+        )
+        ends_ok = other.valid_to is None or (
+            self.valid_to is not None and self.valid_to <= other.valid_to
+        )
+        return starts_ok and ends_ok
+
     def __str__(self) -> str:
         """Show the interval as [from, to), with blanks for unbounded."""
         start = "" if self.valid_from is None else str(self.valid_from)

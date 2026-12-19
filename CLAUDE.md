@@ -12,8 +12,8 @@ This repository (`ursina_lab`) holds **Saskan Grid** (`apps/saskan_grid`, packag
 
 Development follows a numbered sequence of detailed designs, DD-NNN (see `docs/dd/roadmap.md`):
 
-- **Done**: DD-001 (scaffolding), DD-002 (domain hex math), DD-003 (flat-top `Direction` names, `HexCoord(q, r, s)`, edge/corner addressing, `GridSpec` and hex ↔ km layout, grid config in TOML), DD-004 (TOML property registry, `num`/`enum` layers, time validity, sources, dataset loading with JSON Schema and meaning checks, 12x12 test bed)
-- **Next**: DD-005 (polities, memberships, `ref`/`refs` kinds, `province` and `claims` layers)
+- **Done**: DD-001 (scaffolding), DD-002 (domain hex math), DD-003 (flat-top `Direction` names, `HexCoord(q, r, s)`, edge/corner addressing, `GridSpec` and hex ↔ km layout, grid config in TOML), DD-004 (TOML property registry, `num`/`enum` layers, time validity, sources, dataset loading with JSON Schema and meaning checks, 12x12 test bed), DD-005 (polity catalog land → region → province with memberships, district catalog, `ref`/`refs` kinds, `polity`/`claims`/`districts` layers, `polity_at`/`districts_at` queries)
+- **Next**: DD-006 (basic Ursina window and grid rendering)
 - The app currently opens an Ursina window with a placeholder message; no grid is rendered yet.
 - `presentation/` is an empty placeholder. `infrastructure/config/` holds `grid.toml` and `app.toml` with their loaders; `infrastructure/map_data.py` loads the configured dataset.
 
@@ -51,7 +51,7 @@ source poetry_activate                  # wraps `poetry env activate`
 
 - `apps/saskan_grid/src/saskan_grid/` - App code, in src layout
 - `apps/saskan_grid/tests/` - Tests, mirroring the layer layout
-- `apps/saskan_grid/map_data/` - Map data (project content, not code): `registry.toml` (layer definitions) and one folder per dataset (`dataset.toml`, `sources.toml`, `layers/<layer>.toml`). `app.toml` names the active dataset (currently `testbed`). Each file has a `#:schema` comment pointing at `src/saskan_grid/data/schemas/`
+- `apps/saskan_grid/map_data/` - Map data (project content, not code): `registry.toml` (layer definitions) and one folder per dataset (`dataset.toml`, `sources.toml`, optional `polities.toml` and `districts.toml`, `layers/<layer>.toml`). `app.toml` names the active dataset (currently `testbed`). Each file has a `#:schema` comment pointing at `src/saskan_grid/data/schemas/`
 - `docs/` - All documentation; none inside `apps/`:
   - `docs/README.md` (index and status)
   - `docs/dd/` - detailed designs: `roadmap.md` (the DD sequence) and `dd-NNN-*.md`
@@ -91,7 +91,8 @@ Reference: <https://www.redblobgames.com/grids/hexagons/>
 - Places are tiles, edges (each hex owns N, NE, SE) and corners (each hex owns E, W). Rivers run on edges; roads run through tiles; coastlines and drawn shapes are derived, not stored.
 - World frame: km, x east, y north, fixed origin at the centre of `docs/references/Saskan_map.jpg`. Levels L0–L3 are 40 km / 2 km / 100 m / 5 m hexes (k = 20); only L0 is built now.
 - Each external source type gets its own importer in `infrastructure/importers/`; project data is the master copy after import.
-- Polities: one catalog with levels sphere (Saskantinon) → region → province, joined by time-limited membership links; tiles reference only `province`; borders are derived.
+- Polities: one catalog with levels land (e.g. Saskantinon, Komikol) → region → province, joined by time-limited membership links (a province links to a region or directly to a land). The `polity` layer holds the most specific polity known for a tile (`"none"` = known unclaimed); borders are derived.
+- Districts: named areas outside the polity hierarchy (hinterlands, cultural or historical areas, official or not) in their own catalog; the `districts` layer (category `cultural`) lets a tile be in several.
 - People: named settlements carry population; tiles hold `rural_density`, `settlement_pattern` and `composition` (a mix over population groups), each with a `marine_` counterpart for undersea peoples. Populations are mostly computed from rules (polity defaults × terrain modifiers, tile overrides); unnamed villages are generated, not hand-entered.
 - Perspectives (deferred): the base map is canon; optional `viewpoint`-tagged overlays of political records and names come from the lore-graph prototype. The map displays them and never reasons about perception.
 

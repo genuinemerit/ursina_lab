@@ -1,0 +1,130 @@
+#:schema ../../src/saskan_grid/data/schemas/polities.schema.json
+# Polities of the test bed (DD-005). The Kahila and Komikol entries follow
+# ADR-008 §1 and the user's lore; entries named test_* are placeholders, not lore.
+# Days: Kahilaqor passes from the Kahila Lands to the Fatunik Dominion on day 1000.
+
+# --- Lands ---
+
+[[polities]]
+id = "land.saskantinon"
+level = "land"
+boundary = "firm"
+names = [{ name = "land.saskantinon.name" }]
+
+[[polities]]
+id = "land.komikol"
+level = "land"
+boundary = "firm"
+names = [{ name = "land.komikol.name" }]
+
+[[polities]]
+id = "land.krunkinotto"     # a land with no known subdivisions
+level = "land"
+boundary = "loose"
+names = [{ name = "land.krunkinotto.name" }]
+
+# --- Regions (Saskan Lands only) ---
+
+[[polities]]
+id = "region.kahila_lands"
+level = "region"
+boundary = "loose"
+names = [{ name = "region.kahila_lands.name" }]
+
+[[polities]]
+id = "region.fatunik_dominion"
+level = "region"
+title = "polity_title.dominion"
+boundary = "firm"
+names = [{ name = "region.fatunik_dominion.name" }]
+
+# --- Provinces ---
+
+[[polities]]
+id = "province.kahilabeq"
+level = "province"
+boundary = "firm"
+names = [{ name = "province.kahilabeq.name" }]
+
+[[polities]]
+id = "province.kahilaqor"
+level = "province"
+boundary = "firm"
+names = [{ name = "province.kahilaqor.name" }]
+
+[[polities]]
+id = "province.kahilakol"
+level = "province"
+boundary = "firm"
+names = [{ name = "province.kahilakol.name" }]
+
+[[polities]]
+id = "province.test_fatunik"  # test placeholder; renamed on day 500
+level = "province"
+boundary = "firm"
+names = [
+    { name = "province.test_fatunik.name", valid_to = 500 },
+    { name = "province.test_fatunik.later_name", valid_from = 500 },
+]
+
+[[polities]]
+id = "province.east_komikol"
+level = "province"
+boundary = "firm"
+names = [{ name = "province.east_komikol.name" }]
+
+[[polities]]
+id = "province.west_komikol"
+level = "province"
+boundary = "firm"
+names = [{ name = "province.west_komikol.name" }]
+
+[[polities]]
+id = "province.komikol_islands"  # no tiles: the test bed has no islands
+level = "province"
+boundary = "firm"
+names = [{ name = "province.komikol_islands.name" }]
+
+# --- Memberships ---
+
+[[memberships]]
+child = "province.kahilabeq"
+parent = "region.kahila_lands"
+
+[[memberships]]
+child = "province.kahilakol"
+parent = "region.kahila_lands"
+
+[[memberships]]
+child = "province.kahilaqor"
+parent = "region.kahila_lands"
+valid_to = 1000              # until the occupation
+
+[[memberships]]
+child = "province.kahilaqor"
+parent = "region.fatunik_dominion"
+valid_from = 1000
+
+[[memberships]]
+child = "province.test_fatunik"
+parent = "region.fatunik_dominion"
+
+[[memberships]]
+child = "region.kahila_lands"
+parent = "land.saskantinon"
+
+[[memberships]]
+child = "region.fatunik_dominion"
+parent = "land.saskantinon"
+
+[[memberships]]
+child = "province.east_komikol"
+parent = "land.komikol"
+
+[[memberships]]
+child = "province.west_komikol"
+parent = "land.komikol"
+
+[[memberships]]
+child = "province.komikol_islands"
+parent = "land.komikol"

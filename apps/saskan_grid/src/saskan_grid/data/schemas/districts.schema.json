@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "districts.schema.json",
+  "title": "Saskan Grid district catalog",
+  "description": "Named areas outside the polity hierarchy (DD-005).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "districts"
+  ],
+  "properties": {
+    "districts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "official",
+          "boundary",
+          "names"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^district(\\.[a-z][a-z0-9_]*)+$"
+          },
+          "kind": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+          },
+          "official": {
+            "type": "boolean"
+          },
+          "boundary": {
+            "enum": [
+              "firm",
+              "loose"
+            ]
+          },
+          "names": {
+            "$ref": "#/$defs/names"
+          },
+          "valid_from": {
+            "type": "integer"
+          },
+          "valid_to": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "names": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+          },
+          "valid_from": {
+            "type": "integer"
+          },
+          "valid_to": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  }
+}

@@ -2,9 +2,9 @@
 The property registry: what each layer holds (ADR-005 §1, §2, §7).
 
 A layer is one property over one grid level. Its definition gives the kind of
-value, the unit for numbers, the allowed values for enums, and how values
-combine across zoom levels. Only ``num`` and ``enum`` kinds exist so far;
-``ref`` and ``refs`` arrive with the polity catalog (DD-005).
+value, the unit for numbers, the allowed values for enums, the catalog that
+``ref`` and ``refs`` values point into, and how values combine across zoom
+levels.
 """
 
 import math
@@ -13,9 +13,12 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from types import MappingProxyType
 
-from saskan_grid.domain.models.tag import is_tag_segment
+from saskan_grid.domain.models.tag import is_tag_segment, tag
 
-LayerValue = float | str
+LayerValue = float | str | tuple[str, ...]
+
+# A ref value meaning "known to be empty", e.g. land known to be unclaimed.
+NONE = "none"
 
 
 class ValueKind(StrEnum):
@@ -23,6 +26,8 @@ class ValueKind(StrEnum):
 
     NUM = "num"
     ENUM = "enum"
+    REF = "ref"
+    REFS = "refs"
 
 
 class Category(StrEnum):
@@ -32,6 +37,7 @@ class Category(StrEnum):
     POLITICAL = "political"
     PEOPLE = "people"
     TRANSPORT = "transport"
+    CULTURAL = "cultural"
 
 
 class Unit(StrEnum):
@@ -52,11 +58,14 @@ class Aggregate(StrEnum):
     SUM = "sum"
     MEAN = "mean"
     MODE = "mode"
+    UNION = "union"
 
 
 _AGGREGATES: dict[ValueKind, tuple[Aggregate, ...]] = {
     ValueKind.NUM: (Aggregate.SUM, Aggregate.MEAN),
     ValueKind.ENUM: (Aggregate.MODE,),
+    ValueKind.REF: (Aggregate.MODE,),
+    ValueKind.REFS: (Aggregate.UNION,),
 }
 
 
@@ -68,12 +77,14 @@ class LayerDef:
     Attributes:
         name: Layer name, a tag segment such as ``elevation_m``.
         category: Broad grouping.
-        kind: NUM or ENUM.
+        kind: NUM, ENUM, REF or REFS.
         aggregate: How values combine across levels; allowed values depend
             on the kind.
         unit: Required for NUM, absent for ENUM.
         value_range: Optional inclusive (min, max) for NUM.
         values: Allowed values for ENUM, each a tag segment.
+        catalog: For REF and REFS, the catalog their ids point into,
+            e.g. "polities".
 
     Raises:
         ValueError: If the definition is inconsistent with its kind.
@@ -86,6 +97,7 @@ class LayerDef:
     unit: Unit | None = None
     value_range: tuple[float, float] | None = None
     values: tuple[str, ...] = ()
+    catalog: str | None = None
 
     def __post_init__(self) -> None:
         """Check the definition against its kind."""
@@ -97,10 +109,27 @@ class LayerDef:
                 f"layer {self.name}: aggregate for {self.kind} must be one of "
                 f"{allowed}, got {self.aggregate}"
             )
+        if self.kind in (ValueKind.REF, ValueKind.REFS):
+            self._check_ref()
+            return
+        if self.catalog is not None:
+            raise ValueError(
+                f"layer {self.name}: only ref and refs layers have a catalog"
+            )
         if self.kind is ValueKind.NUM:
             self._check_num()
         else:
             self._check_enum()
+
+    def _check_ref(self) -> None:
+        if self.catalog is None or not is_tag_segment(self.catalog):
+            raise ValueError(
+                f"layer {self.name}: a {self.kind} layer needs a catalog name"
+            )
+        if self.unit is not None or self.value_range is not None or self.values:
+            raise ValueError(
+                f"layer {self.name}: a {self.kind} layer has no unit, range or values"
+            )
 
     def _check_num(self) -> None:
         if self.unit is None:
@@ -132,7 +161,9 @@ class LayerDef:
         """
         Return value in canonical form if it is valid for this layer.
 
-        NUM values are returned as float; ENUM values as str.
+        NUM values are returned as float; ENUM and REF values as str; REFS
+        values as a tuple of str. Whether REF and REFS ids exist in the
+        catalog is checked by the loader, which can see the catalogs.
 
         Raises:
             ValueError: If the value has the wrong type, lies outside the
@@ -154,12 +185,43 @@ class LayerDef:
                         f"[{low}, {high}] {self.unit}"
                     )
             return number
+        if self.kind is ValueKind.REF:
+            return self._check_ref_value(value)
+        if self.kind is ValueKind.REFS:
+            return self._check_refs_value(value)
         if not isinstance(value, str) or value not in self.values:
             allowed = ", ".join(self.values)
             raise ValueError(
                 f"layer {self.name}: value must be one of {allowed}, got {value!r}"
             )
         return value
+
+    def _check_ref_value(self, value: object) -> str:
+        if value == NONE:
+            return NONE
+        try:
+            return tag(value)
+        except ValueError as exc:
+            raise ValueError(
+                f"layer {self.name}: value must be a {self.catalog} id or "
+                f"{NONE!r}: {exc}"
+            ) from exc
+
+    def _check_refs_value(self, value: object) -> tuple[str, ...]:
+        if not isinstance(value, (list, tuple)):
+            raise ValueError(
+                f"layer {self.name}: value must be a list of {self.catalog} ids, "
+                f"got {value!r}"
+            )
+        ids: list[str] = []
+        for item in value:
+            try:
+                ids.append(tag(item))
+            except ValueError as exc:
+                raise ValueError(f"layer {self.name}: {exc}") from exc
+        if len(set(ids)) != len(ids):
+            raise ValueError(f"layer {self.name}: ids in a list must be unique")
+        return tuple(ids)
 
 
 @dataclass(frozen=True, slots=True)

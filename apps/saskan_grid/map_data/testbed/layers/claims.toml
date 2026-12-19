@@ -1,0 +1,13 @@
+#:schema ../../../src/saskan_grid/data/schemas/layer.schema.json
+# Kahila Lands claims Kahilaqor after the Fatunik occupation (ADR-008 §1).
+layer = "claims"
+grid = "L0"
+source = "source.testbed"
+
+[[records]]
+tiles = [
+    [-4, 1], [-4, 2], [-3, 1], [-2, 0], [-2, 1], [-1, 0], [0, -1], [0, 0],
+    [1, -1],
+]
+value = ["region.kahila_lands"]
+valid_from = 1000

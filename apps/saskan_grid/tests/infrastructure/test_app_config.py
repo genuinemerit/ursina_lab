@@ -4,13 +4,25 @@ from pathlib import Path
 
 import pytest
 
-from saskan_grid.domain.models import GridSpec, HexCoord
-from saskan_grid.domain.services import layer_on_day
+from saskan_grid.domain.models import GridSpec, HexCoord, PolityLevel
+from saskan_grid.domain.services import (
+    districts_at,
+    layer_on_day,
+    name_on_day,
+    polity_at,
+)
 from saskan_grid.infrastructure.config import AppConfig, load_app_config
 from saskan_grid.infrastructure.config.app_config import APP_DIR
 from saskan_grid.infrastructure.map_data import load_configured_dataset
 
 MARSH = HexCoord(-2, 1, 1)
+KAHILAQOR = HexCoord(0, -1, 1)
+EAST_KOMIKOL = HexCoord(-1, 5, -4)
+KRUNKINOTTO = HexCoord(3, 4, -7)
+MOUNTAIN = HexCoord(-6, 0, 6)
+SEA = HexCoord(5, 0, -5)
+DISTRICT_OVERLAP = HexCoord(0, -3, 3)
+LAND, REGION, PROVINCE = PolityLevel.LAND, PolityLevel.REGION, PolityLevel.PROVINCE
 
 
 def write(tmp_path: Path, text: str, name: str = "app.toml") -> Path:
@@ -61,7 +73,7 @@ class TestConfiguredDataset:
     """The test bed, loaded through app.toml and grid.toml."""
 
     def test_testbed(self) -> None:
-        """The test bed loads with 144 hexes and all four layers."""
+        """The test bed loads with 144 hexes and all its layers."""
         dataset = load_configured_dataset()
         assert dataset.spec == GridSpec("L0", 40.0)
         assert set(dataset.layers) == {
@@ -69,6 +81,9 @@ class TestConfiguredDataset:
             "landform",
             "water_fraction",
             "elevation_m",
+            "polity",
+            "claims",
+            "districts",
         }
         surface = layer_on_day(dataset.layers["surface"], 0)
         assert len(surface) == 144
@@ -79,6 +94,64 @@ class TestConfiguredDataset:
         landform = load_configured_dataset().layers["landform"]
         assert layer_on_day(landform, 499)[MARSH] == "basin"
         assert layer_on_day(landform, 500)[MARSH] == "plains"
+
+    @pytest.mark.parametrize(
+        ("tile", "day", "land", "region", "province"),
+        [
+            (
+                KAHILAQOR,
+                999,
+                "land.saskantinon",
+                "region.kahila_lands",
+                "province.kahilaqor",
+            ),
+            (
+                KAHILAQOR,
+                1000,
+                "land.saskantinon",
+                "region.fatunik_dominion",
+                "province.kahilaqor",
+            ),
+            (EAST_KOMIKOL, 0, "land.komikol", None, "province.east_komikol"),
+            (KRUNKINOTTO, 0, "land.krunkinotto", None, None),
+            (MOUNTAIN, 0, None, None, None),
+        ],
+    )
+    def test_polity_known_answers(
+        self,
+        tile: HexCoord,
+        day: int,
+        land: str | None,
+        region: str | None,
+        province: str | None,
+    ) -> None:
+        """DD-005 known answers; None stands for ()."""
+        dataset = load_configured_dataset()
+        for level, want in ((LAND, land), (REGION, region), (PROVINCE, province)):
+            expected = () if want is None else (want,)
+            assert polity_at(dataset, tile, level, day) == expected
+
+    def test_sea_has_no_polity(self) -> None:
+        """Sea tiles have no polity record."""
+        dataset = load_configured_dataset()
+        assert polity_at(dataset, SEA, LAND, 0) is None
+
+    def test_claims_and_districts(self) -> None:
+        """Kahila claims Kahilaqor from day 1000; one tile is in both districts."""
+        dataset = load_configured_dataset()
+        claims = dataset.layers["claims"]
+        assert KAHILAQOR not in layer_on_day(claims, 999)
+        assert layer_on_day(claims, 1000)[KAHILAQOR] == ("region.kahila_lands",)
+        assert districts_at(dataset, DISTRICT_OVERLAP, 0) == (
+            "district.test_cultural",
+            "district.test_hinterland",
+        )
+
+    def test_renamed_province(self) -> None:
+        """The test Fatunik province is renamed on day 500."""
+        entry = load_configured_dataset().polities.polities["province.test_fatunik"]
+        assert name_on_day(entry, 499) == "province.test_fatunik.name"
+        assert name_on_day(entry, 500) == "province.test_fatunik.later_name"
 
     def test_custom_configs(self, tmp_path: Path) -> None:
         """Other app.toml and grid.toml files are honoured."""

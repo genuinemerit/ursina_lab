@@ -72,6 +72,25 @@ class TestValidity:
         assert Validity(valid_to=10).overlaps(ALWAYS)
         assert not Validity(valid_to=10).overlaps(Validity(valid_from=10))
 
+    @pytest.mark.parametrize(
+        ("inner", "outer", "expected"),
+        [
+            (Validity(10, 20), Validity(10, 20), True),
+            (Validity(12, 18), Validity(10, 20), True),
+            (Validity(5, 15), Validity(10, 20), False),
+            (Validity(15, 25), Validity(10, 20), False),
+            (Validity(10, 20), ALWAYS, True),
+            (ALWAYS, ALWAYS, True),
+            (Validity(valid_from=10), Validity(10, 20), False),
+            (Validity(valid_to=20), Validity(10, 20), False),
+            (Validity(valid_from=15), Validity(valid_from=10), True),
+            (Validity(valid_to=15), Validity(valid_to=20), True),
+        ],
+    )
+    def test_within(self, inner: Validity, outer: Validity, expected: bool) -> None:
+        """An interval is within another if it holds on no extra day."""
+        assert inner.within(outer) is expected
+
     @given(bounds, bounds, bounds, bounds, st.integers(-1100, 1100))
     def test_overlaps_matches_days(
         self,

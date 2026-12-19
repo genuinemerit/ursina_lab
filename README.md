@@ -4,7 +4,7 @@ Saskan Grid is a prototype for putting the Saskan Lands on a map: a hexagonal gr
 
 The prototype is about **where things are**. Relationship-heavy lore (how peoples relate, histories, what each people calls the others) belongs to a separate lore-graph prototype; the two share stable ids so they can be joined later.
 
-**Status:** the grid geometry is done and tested, and map data loads from TOML: a property registry, layers with history over time, and a small test-bed map. Polities come next. The app currently opens a placeholder window. See the [documentation](docs/README.md) and [roadmap](docs/dd/roadmap.md).
+**Status:** the grid geometry is done and tested, and map data loads from TOML: a property registry, layers with history over time, and a small test-bed map, and polities and districts can be queried for any day. Grid rendering comes next. The app currently opens a placeholder window. See the [documentation](docs/README.md) and [roadmap](docs/dd/roadmap.md).
 
 ## Grid design
 
@@ -33,11 +33,11 @@ Four grid levels share the world frame, each 20 times finer than the last: **40 
 
 ### Map data
 
-- **Layers** hold one property over one grid level (elevation, landform, province, population density); **catalogs** hold named things (polities, settlements, rivers, sources). Layers refer to catalog entries by id.
+- **Layers** hold one property over one grid level (elevation, landform, polity, population density); **catalogs** hold named things (polities, settlements, rivers, sources). Layers refer to catalog entries by id.
 - Layers are declared in a TOML **property registry**, so adding a property is a data edit, not a code change.
 - **Time** is a whole number of days. Every record carries a validity interval, so the map can be shown as it was on any day.
 - **Text** is stored as i18n tags (`settlement.byenung.name`), never as display text.
-- Polities nest as sphere → region → province, with time-limited membership; population is mostly computed from rules rather than typed in per hex.
+- Polities nest as land → region → province, with time-limited membership; each tile names the most specific polity known for it. Districts (a town's hinterland, a cultural area) are named areas outside that hierarchy and may overlap. Population is mostly computed from rules rather than typed in per hex.
 
 ## Architecture
 

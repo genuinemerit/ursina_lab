@@ -6,8 +6,9 @@ For what Saskan Grid is and how its grid is designed, see the [project README](.
 
 - Done: cube-coordinate hex math (DD-002); grid geometry: flat-top directions, edge and corner addresses, hex ↔ km layout, grid size and extent in `grid.toml` (DD-003)
 - Done: property registry, layers and time; a 12 x 12 test-bed dataset loaded from TOML and checked against JSON Schemas (DD-004)
-- Next: polities and political layers (DD-005)
-- The app opens a window with a placeholder message; grid rendering arrives in DD-006
+- Done: polities (land → region → province) with memberships over time, districts, `ref` / `refs` layers, and queries for who holds a tile on day N (DD-005)
+- Next: basic grid rendering (DD-006)
+- The app opens a window with a placeholder message
 
 ## Contents
 
@@ -23,10 +24,10 @@ For what Saskan Grid is and how its grid is designed, see the [project README](.
 - [ADR-002](adr/adr-002-separation-of-layers.md) - Layer separation with DTOs (amended: domain models follow ADR-005)
 - [ADR-003](adr/adr-003-use-flat-top-hex.md) - Flat-top hex orientation (amended: orientation belongs to the domain)
 - [ADR-004](adr/adr-004-jsonschema_dtos.md) - jsonschema with dataclasses (amended: TOML registry first)
-- [ADR-005](adr/adr-005-map-data-model.md) - Map data model: layers, catalogs, places, time
+- [ADR-005](adr/adr-005-map-data-model.md) - Map data model: layers, catalogs, places, time (amended: `ref` / `refs` kinds, `cultural` category)
 - [ADR-006](adr/adr-006-multi-scale-grids.md) - Multi-scale grids
 - [ADR-007](adr/adr-007-import-tooling.md) - Import tooling for external map sources
-- [ADR-008](adr/adr-008-people-and-polities.md) - People and polities on the map
+- [ADR-008](adr/adr-008-people-and-polities.md) - People and polities on the map (amended: lands, the `polity` layer, districts)
 
 ## Working on the code
 

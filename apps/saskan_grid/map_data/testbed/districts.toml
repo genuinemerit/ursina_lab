@@ -1,0 +1,16 @@
+#:schema ../../src/saskan_grid/data/schemas/districts.schema.json
+# Districts of the test bed (DD-005). Both are test placeholders, not lore.
+
+[[districts]]
+id = "district.test_hinterland"
+kind = "district_kind.hinterland"
+official = false
+boundary = "loose"
+names = [{ name = "district.test_hinterland.name" }]
+
+[[districts]]
+id = "district.test_cultural"
+kind = "district_kind.cultural"
+official = false
+boundary = "loose"
+names = [{ name = "district.test_cultural.name" }]

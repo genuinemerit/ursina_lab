@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "registry.schema.json",
   "title": "Saskan Grid property registry",
-  "description": "Layer definitions (ADR-005 \u00a77). One table per layer under [layers].",
+  "description": "Layer definitions (ADR-005 \u00a77; ref and refs from DD-005). One table per layer under [layers].",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -34,13 +34,16 @@
             "geographic",
             "political",
             "people",
-            "transport"
+            "transport",
+            "cultural"
           ]
         },
         "kind": {
           "enum": [
             "num",
-            "enum"
+            "enum",
+            "ref",
+            "refs"
           ]
         },
         "unit": {
@@ -77,11 +80,19 @@
             "pattern": "^[a-z][a-z0-9_]*$"
           }
         },
+        "catalog": {
+          "enum": [
+            "polities",
+            "districts"
+          ],
+          "description": "For ref and refs layers: the catalog their ids point into"
+        },
         "aggregate": {
           "enum": [
             "sum",
             "mean",
-            "mode"
+            "mode",
+            "union"
           ]
         }
       },
@@ -108,7 +119,8 @@
                   "sum",
                   "mean"
                 ]
-              }
+              },
+              "catalog": false
             }
           }
         },
@@ -132,6 +144,57 @@
               "range": false,
               "aggregate": {
                 "const": "mode"
+              },
+              "catalog": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "ref"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "catalog"
+            ],
+            "properties": {
+              "unit": false,
+              "range": false,
+              "values": false,
+              "aggregate": {
+                "const": "mode"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "refs"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "catalog"
+            ],
+            "properties": {
+              "unit": false,
+              "range": false,
+              "values": false,
+              "aggregate": {
+                "const": "union"
               }
             }
           }

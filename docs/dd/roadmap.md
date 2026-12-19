@@ -2,7 +2,7 @@
 
 Work proceeds as a sequence of **detailed designs**, "DD-NNN", each documented in a `dd-NNN-*.md` file in this folder. A DD is planned, reviewed, then implemented and committed to `develop` in one piece. Work too big for one DD is split into separate DDs. This is a carefully managed prototype; DDs are not GitHub pull requests.
 
-Design references: ADR-005 (map data model), ADR-006 (multi-scale grids), ADR-007 (import tooling), ADR-008 (people and polities), and the amendments to ADR-003 and ADR-004.
+Design references: ADR-005 (map data model), ADR-006 (multi-scale grids), ADR-007 (import tooling), ADR-008 (people and polities), and the amendments to ADR-003, ADR-004, ADR-005 and ADR-008.
 
 ## DD-001: Project Scaffolding — done
 
@@ -34,12 +34,13 @@ Domain models: i18n tags, time validity, layer definitions and records, source c
 Repository loading the registry and a dataset, with schema and meaning checks
 Test-bed dataset (about 12x12 hexes) with geographic layers; data location in `app.toml`
 
-## DD-005: Polities & Political Layers
+## DD-005: Polities, Districts & Political Layers — done
 
-Polity catalog (sphere / region / province) with names over time and membership links (ADR-008 §1)
-`province` and `claims` layers; reserved `"none"`
-"Polity of a tile on day N" (province → region → sphere)
-Test bed extended with the Kahila example (ADR-008)
+Polity catalog (land / region / province) with names over time and membership links (ADR-008 §1, amended)
+District catalog for named areas outside the hierarchy; `cultural` category
+`ref` / `refs` layer kinds; `polity`, `claims` and `districts` layers; reserved `"none"`
+"Polity of a tile on day N" at each level; "districts of a tile"
+Test bed extended with the Kahila example, two foreign lands and two districts
 
 ## DD-006: Basic Ursina Window & Grid Rendering
 

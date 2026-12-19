@@ -1,0 +1,24 @@
+#:schema ../../../src/saskan_grid/data/schemas/layer.schema.json
+# Test placeholders, not lore: a hinterland ring in Kahilabeq and a cultural
+# area across the Kahilabeq-Kahilaqor border. They share tile [0, -3].
+layer = "districts"
+grid = "L0"
+source = "source.testbed"
+
+[[records]]
+tiles = [
+    [-2, -3], [-2, -2], [-1, -4], [-1, -3], [-1, -2], [0, -4],
+]
+value = ["district.test_hinterland"]
+
+[[records]]
+tiles = [
+    [0, -3],
+]
+value = ["district.test_cultural", "district.test_hinterland"]
+
+[[records]]
+tiles = [
+    [0, -2], [0, -1], [1, -2], [1, -1],
+]
+value = ["district.test_cultural"]

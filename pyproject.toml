@@ -61,3 +61,7 @@ source-roots = ["apps/saskan_grid/src"]
 
 [tool.pylint.format]
 max-line-length = 88
+
+[tool.pylint.design]
+# Frozen dataclasses are plain records; LayerDef has eight fields.
+max-attributes = 8

@@ -13,7 +13,7 @@ Scope: this prototype represents the Saskan Lands **on a map**. Relationship-hea
 ### 1. Layers and catalogs
 
 - A **layer** is one property over one grid level, e.g. `elevation_m` or `province`. A tile's "properties" are whatever each layer holds at its coordinate. Layers can be dense (a value on every tile) or sparse (values on some tiles), and the presentation layer can show or hide them.
-- A **catalog** holds named entities: polities, settlements, settlement types, population groups, migrations, water bodies, rivers, roads. Entries have a stable id (`province.oknott`), a name tag (§5), and only the attributes the map needs. Hierarchies (province → region → sphere) use time-limited membership links (ADR-008).
+- A **catalog** holds named entities: polities, settlements, settlement types, population groups, migrations, water bodies, rivers, roads. Entries have a stable id (`province.oknott`), a name tag (§5), and only the attributes the map needs. Hierarchies (province → region → land) use time-limited membership links (ADR-008).
 - Layers refer to catalog entries by id; they never copy entity data.
 
 Each layer value has one of five kinds:
@@ -91,7 +91,7 @@ unit = "m"
 range = [-500, 9000]
 aggregate = "mean"
 
-[layers.province]
+[layers.polity]
 category = "political"
 kind = "ref"
 catalog = "polities"
@@ -103,9 +103,10 @@ aggregate = "mode"
 | Category | Layers and catalogs |
 |---|---|
 | Geographic | `elevation_m`, `relief_m`, `landform`, `biome`, `surface`, `water_body`, `water_fraction`, `depth_m`; river network; water-body catalog |
-| Political | `province`, `claims`; polity catalog with sphere / region / province levels (ADR-008) |
+| Political | `polity`, `claims`; polity catalog with land / region / province levels (ADR-008) |
 | People | `rural_density`, `settlement_pattern`, `composition`, with marine counterparts; settlement, population-group and migration catalogs (ADR-008) |
 | Transport | road network |
+| Cultural | `districts`; district catalog (ADR-008 amendment) |
 
 Further properties (climate, soil, resources) are added to the registry as needed. No code change is required for that.
 
@@ -118,5 +119,14 @@ Further properties (climate, soil, resources) are added to the registry as neede
 
 ## Resolved questions
 
-- Political hierarchy: Saskantinon (sphere) → Region → Province, matching the map's heavy, thin solid and dashed lines (ADR-008 §1).
+- Political hierarchy: Land (e.g. Saskantinon) → Region → Province (amended from "sphere" by the ADR-008 amendment), matching the map's heavy, thin solid and dashed lines (ADR-008 §1).
 - Settlement population is a settlement catalog attribute; tiles hold only rural density; totals are derived (ADR-008 §3).
+
+## Amendment (19-Dec-2026): `ref` and `refs` kinds, `cultural` category (DD-005)
+
+**Decision:**
+
+- Layer kinds are `num`, `enum`, `ref` (one catalog id, or `"none"`) and `refs` (a list of unique catalog ids). `ref` and `refs` layers declare their `catalog`; other kinds do not.
+- `ref` combines by `mode`; `refs` combines by **`union`**, so every claim or district survives when levels combine (§2).
+- A record that references a catalog entry lies within that entry's validity (§6).
+- New category **`cultural`**, for named areas people recognize (districts, ADR-008 amendment).

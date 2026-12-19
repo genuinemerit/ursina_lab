@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "polities.schema.json",
+  "title": "Saskan Grid polity catalog",
+  "description": "Lands, regions and provinces, and the membership links between them (ADR-008 \u00a71, DD-005).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "polities"
+  ],
+  "properties": {
+    "polities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "level",
+          "names",
+          "boundary"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(land|region|province)(\\.[a-z][a-z0-9_]*)+$",
+            "description": "First segment is the level"
+          },
+          "level": {
+            "enum": [
+              "land",
+              "region",
+              "province"
+            ]
+          },
+          "names": {
+            "$ref": "#/$defs/names"
+          },
+          "boundary": {
+            "enum": [
+              "firm",
+              "loose"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+          },
+          "valid_from": {
+            "type": "integer"
+          },
+          "valid_to": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "memberships": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "child",
+          "parent"
+        ],
+        "properties": {
+          "child": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+          },
+          "parent": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+          },
+          "valid_from": {
+            "type": "integer"
+          },
+          "valid_to": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "names": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+          },
+          "valid_from": {
+            "type": "integer"
+          },
+          "valid_to": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  }
+}

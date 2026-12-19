@@ -12,6 +12,8 @@ This prototype is about **representing the Saskan Lands on a map**. Rich lore �
 
 ## Decision
 
+> §1 and §5 are partly superseded by the 19-Dec-2026 amendment at the end: levels are land / region / province, tiles use the `polity` layer, and districts are added.
+
 ### 1. Polities: one catalog, three levels
 
 | Level | Example | On the Saskan map |
@@ -22,7 +24,7 @@ This prototype is about **representing the Saskan Lands on a map**. Rich lore �
 
 - A polity entry holds: `id`, `name` tag, `level`, `title` tag (e.g. `polity_title.dominion`, `polity_title.covenant`) and `boundary` (`firm` | `loose`). Specific terms like Dominion or Covenant are titles, not levels.
 - **Membership** is a link record: child, parent, `valid_from`, `valid_to`. A province currently has one region, but several simultaneous links are allowed, so a change in the lore needs no structural change.
-- **Tiles reference only the province** (layer `province`). Region and sphere are found by following membership links upward.
+- ~~**Tiles reference only the province** (layer `province`).~~ Tiles reference the most specific polity known (layer `polity`; see the amendment). Region and ~~sphere~~ land are found by following membership links upward.
 - **Non-Saskan lands** (Krunkinotto, Ilyushan, Aranzen, Komikol, …) are polities with no link to `sphere.saskantinon`. A little-known land can be a single entry with `boundary = "loose"`.
 - **Unclaimed vs unknown**: `province = "none"` (reserved value) means known to be unclaimed (frontier, wilderness). No value means not yet authored.
 - **Holding vs claiming**: membership links record who actually **holds** a province. The layer `claims` lists polities **asserting** a claim. Like any layer, `claims` can be set once for a whole province by a polity default (§5) rather than tile by tile.
@@ -138,3 +140,17 @@ The base map is **canon**: the de facto situation as the author knows it. A **pe
 - No regions currently lie outside Saskantinon; membership links would allow it later.
 - The thin pink/red line marks the Kahila Lands region (example above).
 - Ny Lands is a province of the Outer Lands. Arq is a region with a single province, Arq. That Arq is "sometimes considered part of the Settan Lands" is a matter of perception, kept in the lore graph.
+
+## Amendment (19-Dec-2026): Lands, the `polity` layer, districts (DD-005)
+
+**Context:** Implementing §1 showed three gaps. `sphere` suits Saskantinon but not the foreign lands, some of which (the Komikol Lands) have provinces of their own. "Tiles reference only the province" cannot express a land with no known subdivisions (Krunkinotto, Aranzen, Wesshewen, Ilyushan). And people recognize named areas, such as a town's hinterland or a historical or cultural area, that are not polities at all.
+
+**Decision:**
+
+- The levels are **`land` → `region` → `province`**. A land is this world's equivalent of a country; `land.saskantinon` replaces `sphere.saskantinon`. A polity id's first segment is its level. Regions exist only in the Saskan Lands for now.
+- A province links to a region **or directly to a land** (`province.east_komikol` → `land.komikol`); a region links to a land. Links lie within the validity of both polities; the same pair may not overlap itself.
+- The tile layer is **`polity`** (kind `ref`), holding the **most specific polity known**: usually a province, or a land with no known subdivisions. `"none"` still means known unclaimed. Higher levels come from membership links, as before. `marine_province` (§2) becomes `marine_polity` when people layers arrive.
+- **Districts** are named areas outside the hierarchy, in their own catalog: `id` (`district.` prefix), names over time, `kind` (a free tag such as `district_kind.hinterland`), `official` (true / false), `boundary`, validity. The `districts` layer (kind `refs`, category `cultural`) lets a tile lie in several districts, which may cross polity borders.
+- Polities and districts carry **names over time** (one or more name tags with validity, not overlapping) instead of a single `name`.
+- **`viewpoint` (§9) is deferred**: no field is added until the lore-graph importer exists. The design of §9 is otherwise unchanged.
+- Precedence in §5 reads: tile override > province > region > land > global default.

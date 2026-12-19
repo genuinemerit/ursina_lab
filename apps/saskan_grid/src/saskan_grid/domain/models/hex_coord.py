@@ -30,7 +30,9 @@ class HexCoord:
     Example:
         >>> origin = HexCoord(0, 0, 0)
         >>> north_neighbor = HexCoord(0, -1, 1)
-        >>> invalid = HexCoord(1, 1, 1)  # Raises ValueError
+        >>> HexCoord(1, 1, 1)  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        ValueError: Cube coordinates must satisfy q + r + s = 0, ...
     """
 
     q: int
