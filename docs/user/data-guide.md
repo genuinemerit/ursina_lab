@@ -36,37 +36,37 @@ Everything is under `apps/saskan_grid/map_data/`. Each item is labelled:
 - **Lore data** — the Saskan content; yours to fill in.
 - **Generated** — rebuilt by a command; never edit by hand.
 
-| Item | Label | What it is |
-| --- | --- | --- |
-| `registry.toml` | Settings | The list of layers that may exist, and what each one holds (number with unit, list of values, catalog ids). |
-| `glossary/en.toml` | Settings + lore data | Display text by tag for English. The `[ui]`, `[key]`, `[unit]`, `[category]` sections are interface text (settings); place names (`[land]`, `[region]`, `[province]`, `[district]`) and layer value names are lore data. |
-| `references/` | Lore data | Reference images, today the Inkarnate map `Saskan_map.jpg`. Pictures only; a source entry says how each is aligned. |
-| `<dataset>/` | — | One folder per dataset: `scratch` (the whole map; the one the app opens) and `testbed` (12 × 12 hexes, used by the tests; not canon). |
-| `<dataset>/dataset.toml` | Settings | The dataset's grid level, the area it covers, which image is drawn underneath, notes. |
-| `<dataset>/sources.toml` | Lore data | Where data came from: hand entry, an image, a document. |
-| `<dataset>/polities.toml` | Lore data | Lands, regions and provinces, their names over time, and which belongs to which. Optional. |
-| `<dataset>/districts.toml` | Lore data | Named areas outside the polity ladder: hinterlands, cultural or historical areas. Optional. |
-| `<dataset>/layers/<layer>.toml` | Lore data (or generated) | One file per layer. Imported layers (today `surface` and `water_fraction` in `scratch`) are generated; see 3.5. |
-| `<dataset>/imports/` | Generated | Import reports (`land_water.md`) and preview images. Read them; don't edit them. |
+| Item                            | Label                    | What it is                                                                                                                                                                                                               |
+| ------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `registry.toml`                 | Settings                 | The list of layers that may exist, and what each one holds (number with unit, list of values, catalog ids).                                                                                                              |
+| `glossary/en.toml`              | Settings + lore data     | Display text by tag for English. The `[ui]`, `[key]`, `[unit]`, `[category]` sections are interface text (settings); place names (`[land]`, `[region]`, `[province]`, `[district]`) and layer value names are lore data. |
+| `references/`                   | Lore data                | Reference images, today the Inkarnate map `Saskan_map.jpg`. Pictures only; a source entry says how each is aligned.                                                                                                      |
+| `<dataset>/`                    | —                        | One folder per dataset: `scratch` (the whole map; the one the app opens) and `testbed` (12 × 12 hexes, used by the tests; not canon).                                                                                    |
+| `<dataset>/dataset.toml`        | Settings                 | The dataset's grid level, the area it covers, which image is drawn underneath, notes.                                                                                                                                    |
+| `<dataset>/sources.toml`        | Lore data                | Where data came from: hand entry, an image, a document.                                                                                                                                                                  |
+| `<dataset>/polities.toml`       | Lore data                | Lands, regions and provinces, their names over time, and which belongs to which. Optional.                                                                                                                               |
+| `<dataset>/districts.toml`      | Lore data                | Named areas outside the polity ladder: hinterlands, cultural or historical areas. Optional.                                                                                                                              |
+| `<dataset>/layers/<layer>.toml` | Lore data (or generated) | One file per layer. Imported layers (today `surface` and `water_fraction` in `scratch`) are generated; see 3.5.                                                                                                          |
+| `<dataset>/imports/`            | Generated                | Import reports (`land_water.md`) and preview images. Read them; don't edit them.                                                                                                                                         |
 
 Settings outside `map_data/`, in `apps/saskan_grid/src/saskan_grid/infrastructure/config/`:
 
-| File | What it sets |
-| --- | --- |
-| `app.toml` | Which dataset the app opens, and the glossary language |
-| `display.toml` | Colours (also per layer value), keys, starting view, camera |
-| `grid.toml` | Hex sizes per level. **Don't change** `across_flats_km`: every tile would be renumbered |
-| `import_land_water.toml` | How the land/water import reads colours from the map image |
+| File                     | What it sets                                                                            |
+| ------------------------ | --------------------------------------------------------------------------------------- |
+| `app.toml`               | Which dataset the app opens, and the glossary language                                  |
+| `display.toml`           | Colours (also per layer value), keys, starting view, camera                             |
+| `grid.toml`              | Hex sizes per level. **Don't change** `across_flats_km`: every tile would be renumbered |
+| `import_land_water.toml` | How the land/water import reads colours from the map image                              |
 
 ## 3. How each part is meant to work
 
 ### 3.1 Registry, glossary and `dataset.toml` — three different questions
 
-| File | Answers | Example |
-| --- | --- | --- |
-| `registry.toml` | *What can be recorded?* | "`landform` is one of plains, hills, mountains…" |
-| `glossary/en.toml` | *What is it called (in English)?* | "`landform.hills` is shown as *Hills*" |
-| `dataset.toml` | *Which part of the world is this dataset about?* | "level L0, from 985 km west to 985 km east…" |
+| File               | Answers                                          | Example                                          |
+| ------------------ | ------------------------------------------------ | ------------------------------------------------ |
+| `registry.toml`    | *What can be recorded?*                          | "`landform` is one of plains, hills, mountains…" |
+| `glossary/en.toml` | *What is it called (in English)?*                | "`landform.hills` is shown as *Hills*"           |
+| `dataset.toml`     | *Which part of the world is this dataset about?* | "level L0, from 985 km west to 985 km east…"     |
 
 The registry is shared by every dataset; a dataset uses whichever registry layers it has files for. The glossary is shared too, one file per language.
 
@@ -148,42 +148,42 @@ The import's colour settings are in `import_land_water.toml`, with comments.
 
 A layer has a **kind**:
 
-| Kind | Value | Example |
-| --- | --- | --- |
-| `num` | A number with a unit | `value = 3100.0` (m) |
-| `enum` | One word from the registry's list | `value = "hills"` |
-| `ref` | One catalog id, or `"none"` (known to be empty) | `value = "province.kahilaqor"` |
-| `refs` | A list of catalog ids | `value = ["district.a", "district.b"]` |
+| Kind   | Value                                           | Example                                |
+| ------ | ----------------------------------------------- | -------------------------------------- |
+| `num`  | A number with a unit                            | `value = 3100.0` (m)                   |
+| `enum` | One word from the registry's list               | `value = "hills"`                      |
+| `ref`  | One catalog id, or `"none"` (known to be empty) | `value = "province.kahilaqor"`         |
+| `refs` | A list of catalog ids                           | `value = ["district.a", "district.b"]` |
 
 and an **aggregate rule**: how values combine when the map is viewed at a coarser level (`sum` for totals, `mean` for things like height, `mode` for the most common value, `union` for lists).
 
 **Layers today:**
 
-| Layer | Kind | Holds | Aggregate |
-| --- | --- | --- | --- |
-| `elevation_m` | num, m (−500 to 9,000) | Height of the land, or sea floor | mean |
-| `water_fraction` | num, fraction (0–1) | Share of the tile covered by water | mean |
-| `surface` | enum: land, water, mixed | What the tile mostly is; mixed = coast | mode |
-| `landform` | enum: plains, hills, mountains, plateau, valley, basin, desert | Shape of the land | mode |
-| `polity` | ref → polities | The most specific polity holding the tile (a province, or a land with no known provinces); `"none"` = known unclaimed | mode |
-| `claims` | refs → polities | Polities claiming the tile without holding it (drawn as hatching) | union |
-| `districts` | refs → districts | Named areas the tile is in; a tile may be in several | union |
+| Layer            | Kind                                                           | Holds                                                                                                                 | Aggregate |
+| ---------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------- |
+| `elevation_m`    | num, m (−500 to 9,000)                                         | Height of the land, or sea floor                                                                                      | mean      |
+| `water_fraction` | num, fraction (0–1)                                            | Share of the tile covered by water                                                                                    | mean      |
+| `surface`        | enum: land, water, mixed                                       | What the tile mostly is; mixed = coast                                                                                | mode      |
+| `landform`       | enum: plains, hills, mountains, plateau, valley, basin, desert | Shape of the land                                                                                                     | mode      |
+| `polity`         | ref → polities                                                 | The most specific polity holding the tile (a province, or a land with no known provinces); `"none"` = known unclaimed | mode      |
+| `claims`         | refs → polities                                                | Polities claiming the tile without holding it (drawn as hatching)                                                     | union     |
+| `districts`      | refs → districts                                               | Named areas the tile is in; a tile may be in several                                                                  | union     |
 
 **Planned** (from the design records; none of these can be entered yet):
 
-| Layer or catalog | Holds | What it needs first |
-| --- | --- | --- |
-| `relief_m` | Height difference within a tile (how rugged) | Registry entry only |
-| `biome` | Forest, grassland, tundra, … | Registry entry only |
-| `depth_m` | Water depth | Registry entry only |
-| `water_body` + water-body catalog | Which sea or lake a water tile belongs to | Catalog: a DD |
-| Rivers | River segments along tile edges, with class and flow | Edge data: a DD |
-| Roads | Which sides of a tile a road crosses; class, condition | Road data: a DD (overlaps the network prototype) |
-| Settlements catalog | Named towns with population | Catalog: a DD |
-| `rural_density` | People per km² of land outside named settlements | Registry entry only (unit `people_per_km2`) |
-| `settlement_pattern` | Mix of farmsteads, hamlets, villages, … | A new "mix" kind: a DD |
-| `composition` | Mix of population groups, e.g. 70% / 30% | A new "mix" kind and a population-group catalog: a DD |
-| `marine_` counterparts | The same for undersea peoples (`marine_density`, …) | As above |
+| Layer or catalog                  | Holds                                                  | What it needs first                                   |
+| --------------------------------- | ------------------------------------------------------ | ----------------------------------------------------- |
+| `relief_m`                        | Height difference within a tile (how rugged)           | Registry entry only                                   |
+| `biome`                           | Forest, grassland, tundra, …                           | Registry entry only                                   |
+| `depth_m`                         | Water depth                                            | Registry entry only                                   |
+| `water_body` + water-body catalog | Which sea or lake a water tile belongs to              | Catalog: a DD                                         |
+| Rivers                            | River segments along tile edges, with class and flow   | Edge data: a DD                                       |
+| Roads                             | Which sides of a tile a road crosses; class, condition | Road data: a DD (overlaps the network prototype)      |
+| Settlements catalog               | Named towns with population                            | Catalog: a DD                                         |
+| `rural_density`                   | People per km² of land outside named settlements       | Registry entry only (unit `people_per_km2`)           |
+| `settlement_pattern`              | Mix of farmsteads, hamlets, villages, …                | A new "mix" kind: a DD                                |
+| `composition`                     | Mix of population groups, e.g. 70% / 30%               | A new "mix" kind and a population-group catalog: a DD |
+| `marine_` counterparts            | The same for undersea peoples (`marine_density`, …)    | As above                                              |
 
 Notes gathered now in the shape of these layers (people per km², shares that add up to 1, real km) will drop straight in later.
 
@@ -375,21 +375,21 @@ git commit -m "Kahila province borders from the notebook"
 
 Messages name the file, then the record (counted from 1) or the place in the file, then the problem. Days are shown as written in the file, e.g. `(valid_from 1000)`, or `(always)` when neither is given.
 
-| Message (shortened) | Meaning | Fix |
-| --- | --- | --- |
-| `invalid TOML: Invalid value (at line 12, column 9)` | Not valid TOML at all, e.g. `value = desert` without quotes | Look at that line and column |
-| `$.polities[3].level: 'regoin' is not one of [...]` | Wrong shape or value, found by the schema. `$.polities[3]` is the 4th polity (this part counts from 0) | VS Code underlines these too |
-| `record 1: layer landform: value must be one of ..., got 'swamp'` | Value not in the registry's list | Spell it as listed, or add it (7.1) |
-| `record 1: layer elevation_m: value 13100.0 is outside [-500, 9000] m` | Number out of range | Check the units |
-| `record 1: tile [40, 1] is outside the extent` | Tile not in the dataset's area | Check q and r, or the extent |
-| `record 1: tile [2, 1] is listed twice` | Same tile twice in one record | Remove one |
-| `record 2: layer landform: tile [-4, -3] (always) overlaps record 1 (always)` | A tile has two values on the same day | Remove it from one record, or limit both in time (3.7) |
-| `record 3: province.kahilaqorr is not in the polities catalog` | Id misspelt or not in the catalog | Fix the id, or add the entry |
-| `record 1: source 'source.nope' is not in the sources catalog` | Unknown source | Add it to `sources.toml` |
-| `membership 3: unknown polity region.kahila_landz` | A link names a polity that doesn't exist | Fix the id |
-| `layer 'terrain' must be in a file named terrain.toml` | `layer =` doesn't match the file name | Rename one of them |
-| `layer 'terrain' is not in the registry` | Layer file for a layer the registry doesn't define | Add it to the registry (7.2) |
-| `record (valid_from 5) lies outside district.test (valid_to 4)` | A record uses a catalog entry on days the entry doesn't exist | Adjust `valid_from` / `valid_to` on one of them |
+| Message (shortened)                                                           | Meaning                                                                                                | Fix                                                    |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
+| `invalid TOML: Invalid value (at line 12, column 9)`                          | Not valid TOML at all, e.g. `value = desert` without quotes                                            | Look at that line and column                           |
+| `$.polities[3].level: 'regoin' is not one of [...]`                           | Wrong shape or value, found by the schema. `$.polities[3]` is the 4th polity (this part counts from 0) | VS Code underlines these too                           |
+| `record 1: layer landform: value must be one of ..., got 'swamp'`             | Value not in the registry's list                                                                       | Spell it as listed, or add it (7.1)                    |
+| `record 1: layer elevation_m: value 13100.0 is outside [-500, 9000] m`        | Number out of range                                                                                    | Check the units                                        |
+| `record 1: tile [40, 1] is outside the extent`                                | Tile not in the dataset's area                                                                         | Check q and r, or the extent                           |
+| `record 1: tile [2, 1] is listed twice`                                       | Same tile twice in one record                                                                          | Remove one                                             |
+| `record 2: layer landform: tile [-4, -3] (always) overlaps record 1 (always)` | A tile has two values on the same day                                                                  | Remove it from one record, or limit both in time (3.7) |
+| `record 3: province.kahilaqorr is not in the polities catalog`                | Id misspelt or not in the catalog                                                                      | Fix the id, or add the entry                           |
+| `record 1: source 'source.nope' is not in the sources catalog`                | Unknown source                                                                                         | Add it to `sources.toml`                               |
+| `membership 3: unknown polity region.kahila_landz`                            | A link names a polity that doesn't exist                                                               | Fix the id                                             |
+| `layer 'terrain' must be in a file named terrain.toml`                        | `layer =` doesn't match the file name                                                                  | Rename one of them                                     |
+| `layer 'terrain' is not in the registry`                                      | Layer file for a layer the registry doesn't define                                                     | Add it to the registry (7.2)                           |
+| `record (valid_from 5) lies outside district.test (valid_to 4)`               | A record uses a catalog entry on days the entry doesn't exist                                          | Adjust `valid_from` / `valid_to` on one of them        |
 
 ## 7. Extending the data model
 
@@ -413,7 +413,7 @@ Removing or renaming a value: first change every record that uses it, or the che
 Example: `biome`, a list of words.
 
 1. `registry.toml`:
-
+   
    ```toml
    [layers.biome]
    category = "geographic"     # geographic, political, people, transport, cultural
@@ -421,10 +421,13 @@ Example: `biome`, a list of words.
    values = ["forest", "grassland", "scrub", "tundra"]
    aggregate = "mode"          # num: sum or mean; enum, ref: mode; refs: union
    ```
-
+   
    A number layer has `unit` (m, km, km2, people, people_per_km2, km_per_day, fraction) and optional `range = [min, max]` instead of `values`; a `ref` / `refs` layer has `catalog = "polities"` or `"districts"`.
+
 2. `glossary/en.toml`: `[layer]` gets `biome.name = "Biome"`; a new `[biome]` section gets the value names.
+
 3. Create `<dataset>/layers/biome.toml` with `layer = "biome"`, `grid = "L0"`, a source and records.
+
 4. Check and look: the new layer appears in the Tab cycle.
 
 For a number layer, choose `sum` only for amounts that grow with area (km² cultivated); anything per km², per tile or a share is `mean`.
@@ -475,23 +478,25 @@ They are bad at inventing lore you haven't written, and at guessing tile coordin
 
 ## 9. Quick reference
 
-| Task | Command |
-| --- | --- |
-| Check all datasets | `poetry run saskan-check-data` |
-| Check one | `poetry run saskan-check-data --dataset testbed` |
-| Check from any folder | `tools/dev/check_data [--dataset NAME]` |
-| Run the app | `poetry run saskan-grid [--dataset NAME]` |
-| Import land and water | `poetry run saskan-import-land-water [--dataset NAME] [--dry-run]` |
-| See what changed | `git diff` |
+| Task                        | Command                                                            |
+| --------------------------- | ------------------------------------------------------------------ |
+| Check all datasets          | `poetry run saskan-check-data`                                     |
+| Check one                   | `poetry run saskan-check-data --dataset testbed`                   |
+| Check from any folder       | `tools/dev/check_data [--dataset NAME]`                            |
+| Run the app                 | `poetry run saskan-grid [--dataset NAME]`                          |
+| Import land and water       | `poetry run saskan-import-land-water [--dataset NAME] [--dry-run]` |
+| Import from any folder      | `tools/dev/import_land_water [--dataset NAME] [--dry-run]`         |
+| Run the app from any folder | `tools/run/run_saskan_grid [--dataset NAME]`                       |
+| See what changed            | `git diff`                                                         |
 
-| In the app | Key |
-| --- | --- |
-| Next / previous layer | Tab / Shift+Tab |
-| Day forward / back | `]` / `[` (100 days) |
-| Tile opacity (see the map) | `u` |
-| Borders on / off | `b` |
-| Select a tile | left click; Escape clears |
-| Keys | `h` |
+| In the app                 | Key                       |
+| -------------------------- | ------------------------- |
+| Next / previous layer      | Tab / Shift+Tab           |
+| Day forward / back         | `]` / `[` (100 days)      |
+| Tile opacity (see the map) | `u`                       |
+| Borders on / off           | `b`                       |
+| Select a tile              | left click; Escape clears |
+| Keys                       | `h`                       |
 
 Keys, colours and the day step can all be changed in `display.toml`.
 

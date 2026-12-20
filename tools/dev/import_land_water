@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# import_land_water -- import land and water from the underlay image into a
+# dataset, from anywhere (DD-012).
+#
+# Usage:
+#   tools/dev/import_land_water                     # into the dataset app.toml names
+#   tools/dev/import_land_water --dataset scratch   # into another dataset
+#   tools/dev/import_land_water --dry-run           # report only, change nothing
+#
+# Finds the project from this script's own location, installs the Poetry
+# environment if it is missing or out of date, then runs
+# saskan-import-land-water. Any arguments are passed through.
+
+set -euo pipefail
+
+project_root="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../.." && pwd)"
+cd "$project_root"
+
+if ! command -v poetry >/dev/null 2>&1; then
+  echo "import_land_water: poetry not found in PATH; install Poetry 2.x first." >&2
+  exit 1
+fi
+
+# The saskan-import-land-water command exists only once the project is installed.
+if ! poetry run which saskan-import-land-water >/dev/null 2>&1; then
+  echo "import_land_water: setting up the Python environment (poetry install)..."
+  poetry install
+fi
+
+exec poetry run saskan-import-land-water "$@"

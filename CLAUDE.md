@@ -34,7 +34,7 @@ poetry run saskan-grid
 poetry run saskan-grid --dataset testbed   # another dataset folder than app.toml names
 
 # Import land and water from the underlay image into a dataset (DD-012)
-poetry run saskan-import-land-water [--dataset scratch] [--dry-run]
+poetry run saskan-import-land-water [--dataset scratch] [--dry-run]   # or tools/dev/import_land_water
 
 # Check map data without the 3D app: summary, first error, missing glossary tags (DD-013)
 poetry run saskan-check-data [--dataset testbed]   # or tools/dev/check_data, from any folder
@@ -113,6 +113,7 @@ Reference: <https://www.redblobgames.com/grids/hexagons/>
 ## Conventions
 
 - No Makefile - use Poetry scripts only
+- Every command-line tool (Poetry script) also gets a bash wrapper in `tools/`, runnable from any folder: `tools/run/` for running the app, `tools/dev/` for development and data work (checks, imports). Wrappers follow `tools/run/run_saskan_grid`: find the project root, `poetry install` if the command is missing, pass arguments through
 - Anything likely to be configured is configurable: TOML files under `infrastructure/config/`, read with `tomllib`. The domain receives values and never reads files; only true invariants (world origin, flat-top orientation) are constants
 - Work proceeds as detailed designs (DD-NNN): plan and open questions → draft `dd-NNN-*.md` → user review → implement → commit. One DD is implemented as one piece; if it is big enough to split into chunks, make separate DDs instead
 - Git: work only on `develop`; commit and push directly to it. No feature branches, no merges to `main`, no GitHub pull requests
