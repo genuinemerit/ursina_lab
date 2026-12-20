@@ -1,5 +1,5 @@
 """
-Display settings: colours, keys and the starting view (DD-006).
+Display settings: colours, keys, camera and the starting view (DD-006).
 
 These are plain values, built by ``infrastructure/config/display_config.py``
 from ``display.toml``. Nothing here imports Ursina.
@@ -7,6 +7,7 @@ from ``display.toml``. Nothing here imports Ursina.
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from enum import StrEnum
 from types import MappingProxyType
 
 from saskan_grid.domain.models.grid import WorldPoint
@@ -70,6 +71,7 @@ class ViewSettings:
         legend_max: Most ref / refs entries in the legend.
         fit_margin: Space around the extent when the camera fits it (1 = none).
         show_fps: Whether the frame-rate counter is shown (``[window]``).
+        show_help: Whether the help panel starts shown (DD-009 D11).
     """
 
     layer: str
@@ -78,19 +80,71 @@ class ViewSettings:
     legend_max: int
     fit_margin: float
     show_fps: bool = True
+    show_help: bool = True
+
+
+class Action(StrEnum):
+    """
+    Everything a key can do; each value is its name under ``[keys]``.
+
+    The order is the help panel's order (DD-009 D11).
+    """
+
+    NEXT_LAYER = "next_layer"
+    PREVIOUS_LAYER = "previous_layer"
+    DAY_FORWARD = "day_forward"
+    DAY_BACK = "day_back"
+    PAN_UP = "pan_up"
+    PAN_DOWN = "pan_down"
+    PAN_LEFT = "pan_left"
+    PAN_RIGHT = "pan_right"
+    ZOOM_IN = "zoom_in"
+    ZOOM_OUT = "zoom_out"
+    ROTATE_LEFT = "rotate_left"
+    ROTATE_RIGHT = "rotate_right"
+    TILT_UP = "tilt_up"
+    TILT_DOWN = "tilt_down"
+    RESET_VIEW = "reset_view"
+    TOGGLE_BORDERS = "toggle_borders"
+    CLEAR_SELECTION = "clear_selection"
+    TOGGLE_HELP = "toggle_help"
+    QUIT = "quit"
 
 
 @dataclass(frozen=True, slots=True)
 class KeySettings:
-    """Ursina key names for each action, e.g. ``"tab"``, ``"shift+tab"``."""
+    """
+    Ursina key names by action, e.g. ``"tab"``, ``"shift+tab"``, ``"up arrow"``.
 
-    next_layer: str
-    previous_layer: str
-    day_forward: str
-    day_back: str
-    toggle_borders: str
-    quit: str
-    clear_selection: str
+    Raises:
+        ValueError: If an action has no key, or two actions share one.
+    """
+
+    bindings: Mapping[Action, str]
+
+    def __post_init__(self) -> None:
+        """Check every action is bound once; freeze the mapping."""
+        missing = [action for action in Action if action not in self.bindings]
+        if missing:
+            raise ValueError(f"no key for {', '.join(missing)}")
+        by_key: dict[str, Action] = {}
+        for action in Action:
+            key = self.bindings[action]
+            if key in by_key:
+                raise ValueError(f"{by_key[key]} and {action} share the key {key!r}")
+            by_key[key] = action
+        object.__setattr__(self, "bindings", MappingProxyType(dict(self.bindings)))
+
+    def __getitem__(self, action: Action) -> str:
+        """Return the key bound to the action."""
+        return self.bindings[action]
+
+    def action(self, key: str) -> Action | None:
+        """Return the action bound to the key, if any."""
+        for action, bound in self.bindings.items():
+            if bound == key:
+                return action
+        return None
 
 
 @dataclass(frozen=True, slots=True)
@@ -120,29 +174,31 @@ class LineStyle:
 
 
 @dataclass(frozen=True, slots=True)
+class ClaimStyle:
+    """Hatching over claimed tiles: line style and spacing in km."""
+
+    line: LineStyle
+    spacing_km: float
+
+
+@dataclass(frozen=True, slots=True)
 class BorderSettings:
     """
-    Border lines by level (DD-007).
+    The border overlay: lines by level and claim hatching (DD-007).
 
     Attributes:
         land: Land (frontier) borders.
         region: Region borders.
         province: Province borders.
         loose_alpha: Opacity factor for borders of loose polities.
+        claims: Hatching over claimed tiles, toggled with the borders.
     """
 
     land: LineStyle
     region: LineStyle
     province: LineStyle
     loose_alpha: float
-
-
-@dataclass(frozen=True, slots=True)
-class ClaimStyle:
-    """Hatching over claimed tiles: line style and spacing in km."""
-
-    line: LineStyle
-    spacing_km: float
+    claims: ClaimStyle
 
 
 @dataclass(frozen=True, slots=True)
@@ -179,6 +235,33 @@ class InspectorSettings:
 
 
 @dataclass(frozen=True, slots=True)
+class CameraSettings:
+    """
+    Camera movement (DD-009 D10).
+
+    Attributes:
+        zoom_step: Distance factor per wheel notch (> 1).
+        zoom_speed: Wheel notches per second while a zoom key is held.
+        min_distance_km: Closest the camera comes to the point looked at.
+        max_distance: Farthest, as a multiple of the fitted distance.
+        max_tilt_deg: Most tilt away from straight down, below 90.
+        pan_speed: Key panning, in camera distances per second.
+        rotate_speed_deg: Key rotating and tilting, in degrees per second.
+        drag_rotate_deg: Middle-drag rotating and tilting, in degrees per
+            window height of mouse movement.
+    """
+
+    zoom_step: float
+    zoom_speed: float
+    min_distance_km: float
+    max_distance: float
+    max_tilt_deg: float
+    pan_speed: float
+    rotate_speed_deg: float
+    drag_rotate_deg: float
+
+
+@dataclass(frozen=True, slots=True)
 class DisplaySettings:
     """Everything ``display.toml`` configures."""
 
@@ -186,9 +269,9 @@ class DisplaySettings:
     keys: KeySettings
     palette: Palette
     borders: BorderSettings
-    claims: ClaimStyle
     selection: SelectionStyle
     inspector: InspectorSettings
+    camera: CameraSettings
     styles: Mapping[str, LayerStyle] = field(default_factory=dict)
 
     def __post_init__(self) -> None:

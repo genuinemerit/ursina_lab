@@ -3,24 +3,32 @@
 from pathlib import Path
 
 from panda3d.core import getModelPath
-from ursina import Ursina, application, color, window
+from ursina import Ursina, application, camera, color, window
 
+from saskan_grid.domain.models.dataset import Dataset
+from saskan_grid.domain.models.glossary import Glossary
 from saskan_grid.domain.services.layout import hexes_in_extent
 from saskan_grid.infrastructure.config import load_app_config, load_display_settings
 from saskan_grid.infrastructure.map_data import load_configured_map
-from saskan_grid.presentation.camera.top_down import place_top_down
+from saskan_grid.presentation.camera_state import CameraState, camera_limits
+from saskan_grid.presentation.controllers.camera_controller import CameraController
 from saskan_grid.presentation.controllers.view_controller import (
     ViewController,
     Views,
 )
 from saskan_grid.presentation.entities.border_view import BorderView
 from saskan_grid.presentation.entities.grid_view import GridView
+from saskan_grid.presentation.entities.help_panel import HelpPanel
 from saskan_grid.presentation.entities.hud import Hud
 from saskan_grid.presentation.entities.inspector_panel import InspectorPanel
+from saskan_grid.presentation.entities.north_arrow import NorthArrow
 from saskan_grid.presentation.entities.selection_view import SelectionView
 from saskan_grid.presentation.frame import FrameBuilder
+from saskan_grid.presentation.help_content import HelpWriter
 from saskan_grid.presentation.hud_content import HudWriter
 from saskan_grid.presentation.inspector_content import InspectorWriter
+from saskan_grid.presentation.scene import padded
+from saskan_grid.presentation.style import DisplaySettings
 from saskan_grid.presentation.view_state import ViewState
 
 
@@ -42,6 +50,27 @@ def set_asset_folder(folder: Path) -> None:
     getModelPath().append_path(str(folder))
 
 
+def start_camera(
+    dataset: Dataset, settings: DisplaySettings, glossary: Glossary
+) -> CameraController:
+    """
+    Fit the whole map in view, straight down, and hand the camera to its controller.
+
+    The extent bounds hex centres, so it is padded by one circumradius to fit
+    whole hexes; the camera's target stays inside that padded area.
+    """
+    area = padded(dataset.extent, dataset.spec.circumradius_km)
+    start = CameraState.fitted(
+        area, camera.fov, window.aspect_ratio, settings.view.fit_margin
+    )
+    return CameraController(
+        start,
+        camera_limits(settings.camera, start, area),
+        settings,
+        NorthArrow(glossary.text("ui.north")),
+    )
+
+
 def main() -> None:
     """Load the configured map and show it."""
     app_config = load_app_config()
@@ -57,7 +86,7 @@ def main() -> None:
     window.fps_counter.enabled = view.show_fps
     window.color = color.rgba(*settings.palette.background)
 
-    place_top_down(dataset.spec, dataset.extent, view.fit_margin)
+    start_camera(dataset, settings, world.glossary)
     ViewController(
         FrameBuilder(
             HudWriter(dataset, world.glossary, view.legend_max),
@@ -73,6 +102,9 @@ def main() -> None:
             BorderView(),
             SelectionView(dataset.spec, settings.selection),
             InspectorPanel(settings.inspector, leave_fps_room=view.show_fps),
+            HelpPanel(
+                HelpWriter(world.glossary).content(settings.keys), view.show_help
+            ),
         ),
         settings.keys,
         ViewState.start(world.layer_order, view.layer, view.day, view.day_step),

@@ -62,11 +62,10 @@ Mouse picking (a ray onto the map plane; no colliders)
 Hover outline; selected tile outlined and lightly filled (no raise or glow); Escape or a click off the map clears
 Inspector panel: the tile's land, region and province and every layer's value on the current day, with source and dates
 
-## DD-009: Camera Controls
+## DD-009: Camera Controls — done
 
-Rotate around grid center
-Zoom in/out
-Pan camera
+Zoom toward the cursor (wheel, `=` / `-`); pan by right-drag or arrow keys; rotate and tilt around the screen centre (middle-drag, `q` / `e` / `r` / `f`); `home` resets
+North arrow while rotated; help panel listing every key and mouse command (`h` toggles)
 
 ## DD-010: Reference Underlay & Land/Water Import
 

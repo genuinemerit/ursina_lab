@@ -16,7 +16,9 @@ from saskan_grid.domain.models.registry import NONE, LayerDef, Registry, ValueKi
 from saskan_grid.domain.models.tag import tag
 from saskan_grid.infrastructure.config.toml_config import number, read_config, text
 from saskan_grid.presentation.style import (
+    Action,
     BorderSettings,
+    CameraSettings,
     ClaimStyle,
     DisplaySettings,
     InspectorSettings,
@@ -53,14 +55,16 @@ def load_display_settings(
     window = data.get("window", {})
     if not isinstance(window, dict):
         raise ValueError(f"{source}: [window] must be a table")
-    show_fps = window.get("show_fps", True)
-    if not isinstance(show_fps, bool):
-        raise ValueError(f"{source}: [window] show_fps must be true or false")
-    view = replace(view, show_fps=show_fps)
+    view = replace(
+        view,
+        show_fps=_flag(window, "show_fps", "window", source),
+        show_help=_flag(_table(data, "view", source), "show_help", "view", source),
+    )
     keys = _table(data, "keys", source)
     colors = _table(data, "colors", source)
     borders = _table(data, "borders", source)
     claims = _table(data, "claims", source)
+    camera = _table(data, "camera", source)
     selection = _table(data, "selection", source)
     inspector = _table(data, "inspector", source)
     layers = data.get("layers", {})
@@ -68,30 +72,20 @@ def load_display_settings(
         raise ValueError(f"{source}: [layers] must be a table")
     return DisplaySettings(
         view=view,
-        keys=KeySettings(
-            *(
-                text(keys, name, "keys", source)
-                for name in (
-                    "next_layer",
-                    "previous_layer",
-                    "day_forward",
-                    "day_back",
-                    "toggle_borders",
-                    "quit",
-                    "clear_selection",
-                )
-            )
-        ),
+        keys=_keys(keys, source),
         palette=Palette(
             background=_color(colors, "background", "colors", source),
             outline=_color(colors, "outline", "colors", source),
             no_data=_color(colors, "no_data", "colors", source),
             outline_thickness=_positive(colors, "outline_thickness", "colors", source),
         ),
-        borders=_borders(borders, source),
-        claims=ClaimStyle(
-            line=_line(claims, "claims", source),
-            spacing_km=_positive(claims, "spacing_km", "claims", source),
+        borders=_borders(
+            borders,
+            ClaimStyle(
+                line=_line(claims, "claims", source),
+                spacing_km=_positive(claims, "spacing_km", "claims", source),
+            ),
+            source,
         ),
         selection=SelectionStyle(
             outline=_line(selection, "selection", source),
@@ -110,6 +104,7 @@ def load_display_settings(
                 number(inspector, "origin_y_km", "inspector", source),
             ),
         ),
+        camera=_camera(camera, source),
         styles={
             name: _style(name, table, registry, source)
             for name, table in layers.items()
@@ -161,7 +156,7 @@ def _line(table: dict[str, Any], where: str, source: str) -> LineStyle:
     )
 
 
-def _borders(table: dict[str, Any], source: str) -> BorderSettings:
+def _borders(table: dict[str, Any], claims: ClaimStyle, source: str) -> BorderSettings:
     lines = {
         level: _line(
             _table(table, level, source, "borders."), f"borders.{level}", source
@@ -176,7 +171,47 @@ def _borders(table: dict[str, Any], source: str) -> BorderSettings:
         region=lines["region"],
         province=lines["province"],
         loose_alpha=loose_alpha,
+        claims=claims,
     )
+
+
+def _keys(table: dict[str, Any], source: str) -> KeySettings:
+    bindings = {action: text(table, action, "keys", source) for action in Action}
+    try:
+        return KeySettings(bindings)
+    except ValueError as exc:
+        raise ValueError(f"{source}: [keys] {exc}") from exc
+
+
+def _camera(table: dict[str, Any], source: str) -> CameraSettings:
+    def positive(name: str) -> float:
+        return _positive(table, name, "camera", source)
+
+    settings = CameraSettings(
+        zoom_step=positive("zoom_step"),
+        zoom_speed=positive("zoom_speed"),
+        min_distance_km=positive("min_distance_km"),
+        max_distance=positive("max_distance"),
+        max_tilt_deg=positive("max_tilt_deg"),
+        pan_speed=positive("pan_speed"),
+        rotate_speed_deg=positive("rotate_speed_deg"),
+        drag_rotate_deg=positive("drag_rotate_deg"),
+    )
+    if settings.zoom_step <= 1:
+        raise ValueError(f"{source}: [camera] zoom_step must be greater than 1")
+    if settings.max_distance < 1:
+        raise ValueError(f"{source}: [camera] max_distance must be at least 1")
+    if settings.max_tilt_deg >= 90:
+        raise ValueError(f"{source}: [camera] max_tilt_deg must be below 90")
+    return settings
+
+
+def _flag(table: dict[str, Any], name: str, table_name: str, source: str) -> bool:
+    """Read an optional true / false setting; it defaults to true."""
+    value = table.get(name, True)
+    if not isinstance(value, bool):
+        raise ValueError(f"{source}: [{table_name}] {name} must be true or false")
+    return value
 
 
 def _view(

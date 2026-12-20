@@ -7,19 +7,34 @@ day = 0                 # day shown at start
 day_step = 100          # days per key press
 legend_max = 12         # most polity / district entries in the legend
 fit_margin = 1.1        # space around the map when the camera fits it (1 = none)
+show_help = true        # help panel shown at start (optional; default true)
 
 [window]
 show_fps = true         # frame-rate counter, top right (optional; default true)
 
 [keys]
 # Ursina key names; modifiers are written "shift+tab", "control+x".
+# Every action needs a key, and no two actions may share one. Keys that move
+# the camera act while held, so give them single keys (no modifiers).
 next_layer = "tab"
 previous_layer = "shift+tab"
 day_forward = "]"
 day_back = "["
+pan_up = "up arrow"
+pan_down = "down arrow"
+pan_left = "left arrow"
+pan_right = "right arrow"
+zoom_in = "="
+zoom_out = "-"
+rotate_left = "q"
+rotate_right = "e"
+tilt_up = "r"            # tilt toward the horizon
+tilt_down = "f"          # back toward straight down
+reset_view = "home"      # whole map, straight down, north up
 toggle_borders = "b"     # show / hide borders and claim hatching
-quit = "control+w"
 clear_selection = "escape"  # a click off the map also clears the selection
+toggle_help = "h"
+quit = "control+w"
 
 [colors]
 background = "#2b2b2b"
@@ -63,6 +78,18 @@ fill = "#ffffff30"      # light wash over the selected tile
 [selection.hover]
 color = "#ffffffb0"
 thickness = 2.0
+
+# Camera movement (DD-009). Mouse: wheel zooms toward the cursor, right-drag
+# pans, middle-drag rotates (sideways) and tilts (up and down).
+[camera]
+zoom_step = 1.2          # distance factor per wheel notch
+zoom_speed = 8.0         # wheel notches per second while a zoom key is held
+min_distance_km = 60.0   # closest approach to the point looked at
+max_distance = 2.0       # farthest, as a multiple of the whole-map distance
+max_tilt_deg = 60.0      # most tilt away from straight down (below 90)
+pan_speed = 0.8          # key panning, in camera distances per second
+rotate_speed_deg = 60.0  # key rotating and tilting, degrees per second
+drag_rotate_deg = 180.0  # middle-drag, degrees per window height of movement
 
 # Inspector panel, top right, for the selected tile. Ursina UI units:
 # the window is 1 high and (aspect ratio) wide.

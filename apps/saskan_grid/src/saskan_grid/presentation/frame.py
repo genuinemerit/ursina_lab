@@ -96,7 +96,7 @@ class FrameBuilder:
         groups: list[LineGroup] = []
         claimed = claimed_on_day(dataset, self.tiles, day)
         if claimed:
-            claims = self.settings.claims
+            claims = self.settings.borders.claims
             mesh = hatch_mesh(dataset.spec, claimed, claims.spacing_km)
             groups.append(_group("claims", mesh, claims.line))
         borders = borders_on_day(dataset, self.tiles, day)

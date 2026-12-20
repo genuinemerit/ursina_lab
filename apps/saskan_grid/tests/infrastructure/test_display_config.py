@@ -15,7 +15,7 @@ from saskan_grid.domain.models import (
 )
 from saskan_grid.infrastructure.config import load_display_settings
 from saskan_grid.infrastructure.map_data import load_configured_map
-from saskan_grid.presentation.style import DisplaySettings
+from saskan_grid.presentation.style import Action, DisplaySettings
 
 REGISTRY = Registry(
     {
@@ -58,6 +58,7 @@ day = 0
 day_step = 100
 legend_max = 12
 fit_margin = 1.1
+show_help = false
 
 [window]
 show_fps = false
@@ -67,9 +68,21 @@ next_layer = "tab"
 previous_layer = "shift+tab"
 day_forward = "]"
 day_back = "["
+pan_up = "up arrow"
+pan_down = "down arrow"
+pan_left = "left arrow"
+pan_right = "right arrow"
+zoom_in = "="
+zoom_out = "-"
+rotate_left = "q"
+rotate_right = "e"
+tilt_up = "r"
+tilt_down = "f"
+reset_view = "home"
 toggle_borders = "b"
-quit = "control+w"
 clear_selection = "escape"
+toggle_help = "h"
+quit = "control+w"
 
 [colors]
 background = "#2b2b2b"
@@ -98,6 +111,16 @@ gap_km = 3.0
 color = "#7a1f1fb0"
 thickness = 1.0
 spacing_km = 6.0
+
+[camera]
+zoom_step = 1.2
+zoom_speed = 8.0
+min_distance_km = 60.0
+max_distance = 2.0
+max_tilt_deg = 60.0
+pan_speed = 0.8
+rotate_speed_deg = 60.0
+drag_rotate_deg = 180.0
 
 [selection]
 color = "#ffd84a"
@@ -145,7 +168,7 @@ class TestDisplaySettings:
         settings = load(tmp_path)
         assert settings.view.layer == "landform"
         assert settings.view.day_step == 100
-        assert settings.keys.previous_layer == "shift+tab"
+        assert settings.keys[Action.PREVIOUS_LAYER] == "shift+tab"
         assert settings.palette.outline[3] == pytest.approx(128 / 255)
         assert settings.style("polity").colors["province.kahilaqor"] == (
             1.0,
@@ -155,13 +178,16 @@ class TestDisplaySettings:
         )
         assert settings.style("elevation_m").high == (1.0, 1.0, 1.0, 1.0)
         assert not settings.style("surface").colors
-        assert settings.keys.quit == "control+w"
+        assert settings.keys[Action.QUIT] == "control+w"
         assert settings.borders.province.dash == (5.0, 3.0)
         assert settings.borders.land.dash is None
-        assert settings.claims.spacing_km == 6.0
-        assert settings.claims.line.color[3] == pytest.approx(0xB0 / 255)
+        assert settings.borders.claims.spacing_km == 6.0
+        assert settings.borders.claims.line.color[3] == pytest.approx(0xB0 / 255)
         assert not settings.view.show_fps
-        assert settings.keys.clear_selection == "escape"
+        assert settings.keys[Action.CLEAR_SELECTION] == "escape"
+        assert settings.keys.action("up arrow") is Action.PAN_UP
+        assert not settings.view.show_help
+        assert settings.camera.max_tilt_deg == 60.0
         assert settings.selection.outline.thickness == 4.0
         assert settings.selection.fill[3] == pytest.approx(0x30 / 255)
         assert settings.selection.hover.thickness == 2.0
@@ -245,6 +271,30 @@ class TestDisplaySettings:
                 r"\[inspector\] is missing origin_y_km",
             ),
             ("[inspector]", "[inspect]", r"no \[inspector\] table"),
+            (
+                'quit = "control+w"',
+                'quit = "b"',
+                "toggle_borders and quit share the key 'b'",
+            ),
+            ('toggle_help = "h"\n', "", r"\[keys\] is missing toggle_help"),
+            (
+                "show_help = false",
+                "show_help = 0",
+                r"\[view\] show_help must be true or false",
+            ),
+            ("[camera]", "[cam]", r"no \[camera\] table"),
+            ("zoom_step = 1.2", "zoom_step = 1.0", "zoom_step must be greater than 1"),
+            (
+                "max_distance = 2.0",
+                "max_distance = 0.5",
+                "max_distance must be at least 1",
+            ),
+            (
+                "max_tilt_deg = 60.0",
+                "max_tilt_deg = 90.0",
+                "max_tilt_deg must be below 90",
+            ),
+            ("pan_speed = 0.8", "pan_speed = 0", "pan_speed must be positive"),
         ],
     )
     def test_errors(self, tmp_path: Path, old: str, new: str, message: str) -> None:
