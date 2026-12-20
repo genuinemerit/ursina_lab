@@ -211,9 +211,18 @@ class TestDisplaySettings:
             tmp_path, DISPLAY.replace("[window]\nshow_fps = false\n", "")
         ).view.show_fps
 
+    def test_start_layer_fallback(self, tmp_path: Path) -> None:
+        """A start layer the dataset lacks gives way to its first layer (D3)."""
+        path = tmp_path / "display.toml"
+        path.write_text(DISPLAY, encoding="utf-8")
+        settings = load_display_settings(REGISTRY, ("claims", "polity"), path)
+        assert settings.view.layer == "polity"
+        with pytest.raises(ValueError, match="the dataset has no layers to show"):
+            load_display_settings(REGISTRY, (), path)
+
     def test_packaged(self) -> None:
         """The shipped display.toml fits the test bed."""
-        world = load_configured_map()
+        world = load_configured_map(dataset="testbed")
         settings = load_display_settings(world.registry, world.dataset.layers)
         assert settings.view.layer in world.dataset.layers
         assert set(settings.styles) <= set(world.registry.layers)
@@ -227,7 +236,6 @@ class TestDisplaySettings:
         ("old", "new", "message"),
         [
             ("[keys]", "[key]", r"no \[keys\] table"),
-            ('layer = "landform"', 'layer = "surface"', "not in the dataset"),
             ("day = 0", "day = 0.5", r"\[view\] day must be a whole number"),
             ("day_step = 100", "day_step = 0", "day_step must be positive"),
             ("legend_max = 12", "legend_max = -1", "legend_max must be positive"),

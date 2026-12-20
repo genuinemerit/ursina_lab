@@ -1,0 +1,14 @@
+#:schema ../../src/saskan_grid/data/schemas/dataset.schema.json
+# Scratch dataset over the whole reference map (DD-011). Not canon: for
+# looking, importing and refining. Filled by imports (DD-012) and editing.
+level = "L0"
+notes = "Scratch dataset covering the whole Inkarnate map. Not canon."
+underlay = "source.saskan_map"   # image drawn under the map (DD-010)
+
+# The reference image's extent (ADR-007 alignment), rounded outward:
+# about 1,970 x 1,480 km, 57 columns x 37 rows of 40 km hexes.
+[extent]
+min_x_km = -985.0
+min_y_km = -739.0
+max_x_km = 985.0
+max_y_km = 739.0

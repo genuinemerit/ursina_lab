@@ -1,0 +1,23 @@
+#:schema ../../src/saskan_grid/data/schemas/sources.schema.json
+
+# The Inkarnate map, aligned to the world frame (ADR-007 §4, DD-010).
+# Scale from the map's scale bar: 250 km = 390 px between the end ticks.
+# The image centre is the world origin (ADR-006 §1).
+[[sources]]
+id = "source.saskan_map"
+name = "source.saskan_map.name"
+date = "2026-12-17"
+notes = "Inkarnate map of the Saskan Lands (references/Saskan_map.jpg)."
+
+[sources.image]
+file = "references/Saskan_map.jpg"   # relative to map_data/
+width_px = 3072
+height_px = 2304
+km_per_px = 0.641
+origin_px = [1536, 1152]             # pixel [column, row] at the world origin
+
+[[sources]]
+id = "source.scratch"
+name = "source.scratch.name"
+date = "2026-12-20"
+notes = "Scratch work: experiments, imports under review and rough edits (DD-011)."

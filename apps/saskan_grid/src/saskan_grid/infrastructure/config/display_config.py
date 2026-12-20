@@ -2,8 +2,9 @@
 Load display settings from TOML configuration (``display.toml``, DD-006).
 
 The packaged ``display.toml`` (next to this module) is used unless another
-file is given. Layer styles are checked against the registry, and the
-starting layer against the dataset's layers.
+file is given. Layer styles are checked against the registry. The starting
+layer is the configured one if the dataset has it, or else the dataset's
+first layer in registry order (DD-011 D3).
 """
 
 from collections.abc import Collection
@@ -51,7 +52,7 @@ def load_display_settings(
             missing or invalid. The message names the file and the field.
     """
     source, data = read_config(DEFAULT_CONFIG_NAME, path)
-    view = _view(_table(data, "view", source), dataset_layers, source)
+    view = _view(_table(data, "view", source), registry, dataset_layers, source)
     window = data.get("window", {})
     if not isinstance(window, dict):
         raise ValueError(f"{source}: [window] must be a table")
@@ -235,14 +236,14 @@ def _flag(table: dict[str, Any], name: str, table_name: str, source: str) -> boo
 
 
 def _view(
-    table: dict[str, Any], dataset_layers: Collection[str], source: str
+    table: dict[str, Any],
+    registry: Registry,
+    dataset_layers: Collection[str],
+    source: str,
 ) -> ViewSettings:
-    layer = text(table, "layer", "view", source)
-    if layer not in dataset_layers:
-        raise ValueError(
-            f"{source}: [view] layer {layer!r} is not in the dataset; "
-            f"choose one of {', '.join(sorted(dataset_layers))}"
-        )
+    layer = _start_layer(text(table, "layer", "view", source), registry, dataset_layers)
+    if layer is None:
+        raise ValueError(f"{source}: the dataset has no layers to show")
     day_step = _integer(table, "day_step", "view", source)
     legend_max = _integer(table, "legend_max", "view", source)
     for name, value in (("day_step", day_step), ("legend_max", legend_max)):
@@ -258,6 +259,15 @@ def _view(
         legend_max=legend_max,
         fit_margin=fit_margin,
     )
+
+
+def _start_layer(
+    layer: str, registry: Registry, dataset_layers: Collection[str]
+) -> str | None:
+    """The configured layer, or else the dataset's first in registry order (D3)."""
+    if layer in dataset_layers:
+        return layer
+    return next((name for name in registry.layers if name in dataset_layers), None)
 
 
 def _color(table: dict[str, Any], name: str, table_name: str, source: str) -> Rgba:

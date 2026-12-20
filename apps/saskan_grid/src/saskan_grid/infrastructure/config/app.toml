@@ -5,8 +5,9 @@
 # A relative path is resolved from apps/saskan_grid/.
 root = "map_data"
 
-# Dataset folder to load, inside root.
-dataset = "testbed"
+# Dataset folder to load, inside root. `saskan-grid --dataset NAME`
+# overrides it (e.g. --dataset testbed).
+dataset = "scratch"
 
 [ursina]
 # Ursina's asset folder (fonts, textures, models). Without this, Ursina uses

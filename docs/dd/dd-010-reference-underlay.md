@@ -15,14 +15,14 @@ Show the Inkarnate map (`Saskan_map.jpg`) under the hex grid, aligned to the wor
 - a key steps the **tile opacity** (100% → 60% → 30% → 0%), so the map shows through the tiles; borders, selection and the panels stay fully drawn;
 - the camera may pan and zoom out over the **whole image**, not only the dataset's tiles.
 
-The land/water import that reads the same image is DD-011. It writes to a scratch dataset that covers the whole map.
+The land/water import that reads the same image is DD-012 (renumbered). It writes to the scratch dataset (DD-011) that covers the whole map.
 
 ## Decisions
 
 | # | Decision | Reason |
 | --- | --- | --- |
 | D1 | **The image moves** from `docs/references/` to `apps/saskan_grid/map_data/references/Saskan_map.jpg`, unchanged. Docs link to the new place; `saskan_map.pdf` (labelled copy) stays in `docs/references/` | The app now reads it as data, and data lives under `map_data/`. One copy. The JPEG is already compressed (2.2 MB); compressing it again would lose detail for little gain. |
-| D2 | **Alignment stored with the source (ADR-007 §4)**: a source entry may carry an `image` table: `file` (relative to the map data root), `width_px`, `height_px`, `km_per_px` and `origin_px` (the pixel at the world origin). `source.saskan_map` gets `km_per_px = 0.643`, `origin_px = [1536, 1152]`, 3072 × 2304 px | Done once, used by both the underlay and the DD-011 importer. Sizes are stored rather than read from the file, so loading data never opens images. |
+| D2 | **Alignment stored with the source (ADR-007 §4)**: a source entry may carry an `image` table: `file` (relative to the map data root), `width_px`, `height_px`, `km_per_px` and `origin_px` (the pixel at the world origin). `source.saskan_map` gets `km_per_px = 0.643`, `origin_px = [1536, 1152]`, 3072 × 2304 px | Done once, used by both the underlay and the DD-012 importer. Sizes are stored rather than read from the file, so loading data never opens images. |
 | D3 | A dataset names its underlay: `underlay = "source.saskan_map"` in `dataset.toml` (optional; must be a source with an `image`). The test bed gets one | Each dataset chooses its reference; the scratch dataset (DD-011) uses the same one. |
 | D4 | Domain: `ImageAlignment` (on `Source`), and pure `image_extent(alignment) -> Extent`, `pixel_to_world` and `world_to_pixel` in `domain/services/alignment.py` | World-frame math; the importer needs `world_to_pixel` to sample tiles. |
 | D5 | **Drawing**: one textured quad at map level, drawn first (Panda3D "background" bin) with no depth write, so tiles, lines and marks draw over it. Tiles get vertex alpha from the current opacity step. The texture loads at full size (no power-of-two shrink) | Simple and correct on a flat map, at any tilt. At 0.643 km/px, a 40 km hex covers about 62 px, so the full resolution is worth keeping. |
@@ -56,7 +56,7 @@ The land/water import that reads the same image is DD-011. It writes to a scratc
 
 ## Out of scope
 
-- Land/water and any other extraction from the image (DD-011)
+- Land/water and any other extraction from the image (DD-012, renumbered)
 - Several underlays, or switching between them; image opacity or colour adjustments
 - Warping or rotating the image (it is aligned by scale and origin only, as ADR-007 says)
 - Elevation hints from image lightness (ADR-007, later)

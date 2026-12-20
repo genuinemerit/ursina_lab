@@ -12,7 +12,8 @@ For what Saskan Grid is and how its grid is designed, see the [project README](.
 - Done: tile selection and inspection: hover outline, click to select, and a panel listing the tile's polities and every layer's value, source and dates on the day shown; Escape clears (DD-008)
 - Done: camera controls: zoom toward the cursor, pan by dragging or arrow keys, rotate and tilt around the screen centre, reset; a north arrow, and a help panel of all keys (`h`) (DD-009)
 - Done: reference underlay: the Inkarnate map drawn under the grid, aligned by its source entry (scale re-measured: 0.641 km/px); `u` steps the tile opacity; the camera can roam the whole map (DD-010)
-- Next: land/water import into a scratch dataset (DD-011)
+- Done: full-map scratch dataset: about 2,100 L0 tiles over the whole reference map, empty layers ready for imports; the app opens on it, and `--dataset testbed` opens the test bed (DD-011)
+- Next: land/water import into the scratch dataset (DD-012)
 
 ## Contents
 

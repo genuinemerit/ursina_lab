@@ -1,5 +1,7 @@
 """Saskan Grid - application entry point: wires config, data and views."""
 
+import argparse
+from collections.abc import Sequence
 from pathlib import Path
 
 from panda3d.core import getModelPath
@@ -89,10 +91,24 @@ def start_camera(
     )
 
 
+def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
+    """Read the command line: ``--dataset NAME`` overrides app.toml (DD-011 D4)."""
+    parser = argparse.ArgumentParser(
+        prog="saskan-grid", description="Show the Saskan Lands on a hex grid."
+    )
+    parser.add_argument(
+        "--dataset",
+        help="dataset folder to show, inside the map data root "
+        "(default: the one app.toml names)",
+    )
+    return parser.parse_args(argv)
+
+
 def main() -> None:
     """Load the configured map and show it."""
+    args = parse_args()
     app_config = load_app_config()
-    world = load_configured_map()
+    world = load_configured_map(dataset=args.dataset)
     settings = load_display_settings(world.registry, world.dataset.layers)
     dataset = world.dataset
     tiles = hexes_in_extent(dataset.spec, dataset.extent)

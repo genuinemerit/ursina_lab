@@ -3,7 +3,7 @@ Wire configuration and the data layer together to load the active map:
 the registry, the dataset and the glossary.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from saskan_grid.data.repositories.glossary_repository import load_glossary
@@ -33,7 +33,9 @@ class ConfiguredMap:
 
 
 def load_configured_map(
-    app_config: Path | None = None, grid_config: Path | None = None
+    app_config: Path | None = None,
+    grid_config: Path | None = None,
+    dataset: str | None = None,
 ) -> ConfiguredMap:
     """
     Load the registry, the dataset named in app.toml, and the glossary for
@@ -42,18 +44,21 @@ def load_configured_map(
     Args:
         app_config: Another app.toml to use instead of the packaged one.
         grid_config: Another grid.toml to use instead of the packaged one.
+        dataset: A dataset folder to load instead of the one app.toml names.
 
     Raises:
         ValueError: If any config or data file is missing, malformed or
             inconsistent. The message names the file.
     """
-    settings = load_app_config(app_config)
-    registry, dataset = _load(settings, grid_config)
-    return ConfiguredMap(registry, dataset, load_glossary(settings.glossary_path))
+    settings = _with_dataset(load_app_config(app_config), dataset)
+    registry, loaded = _load(settings, grid_config)
+    return ConfiguredMap(registry, loaded, load_glossary(settings.glossary_path))
 
 
 def load_configured_dataset(
-    app_config: Path | None = None, grid_config: Path | None = None
+    app_config: Path | None = None,
+    grid_config: Path | None = None,
+    dataset: str | None = None,
 ) -> Dataset:
     """
     Load the dataset named in app.toml, using grid levels from grid.toml.
@@ -61,12 +66,17 @@ def load_configured_dataset(
     Args:
         app_config: Another app.toml to use instead of the packaged one.
         grid_config: Another grid.toml to use instead of the packaged one.
+        dataset: A dataset folder to load instead of the one app.toml names.
 
     Raises:
         ValueError: If any config or data file is missing, malformed or
             inconsistent. The message names the file.
     """
-    return _load(load_app_config(app_config), grid_config)[1]
+    return _load(_with_dataset(load_app_config(app_config), dataset), grid_config)[1]
+
+
+def _with_dataset(settings: AppConfig, dataset: str | None) -> AppConfig:
+    return settings if dataset is None else replace(settings, dataset=dataset)
 
 
 def _load(settings: AppConfig, grid_config: Path | None) -> tuple[Registry, Dataset]:

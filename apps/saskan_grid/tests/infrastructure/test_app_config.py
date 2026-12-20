@@ -7,11 +7,17 @@ import pytest
 from saskan_grid.domain.models import GridSpec, HexCoord, PolityLevel
 from saskan_grid.domain.services import (
     districts_at,
+    hexes_in_extent,
+    image_extent,
     layer_on_day,
     name_on_day,
     polity_at,
 )
-from saskan_grid.infrastructure.config import AppConfig, load_app_config
+from saskan_grid.infrastructure.config import (
+    AppConfig,
+    load_app_config,
+    load_display_settings,
+)
 from saskan_grid.infrastructure.config.app_config import APP_DIR
 from saskan_grid.infrastructure.map_data import (
     load_configured_dataset,
@@ -39,9 +45,9 @@ class TestAppConfig:
     """Loading app.toml."""
 
     def test_packaged(self) -> None:
-        """The shipped config points at the test bed in apps/saskan_grid/map_data."""
+        """The shipped config points at the scratch dataset in map_data."""
         config = load_app_config()
-        assert config == AppConfig(APP_DIR / "map_data", "testbed")
+        assert config == AppConfig(APP_DIR / "map_data", "scratch")
         assert config.registry_path == APP_DIR / "map_data" / "registry.toml"
         assert config.dataset_path.is_dir()
         assert APP_DIR.name == "saskan_grid"
@@ -111,7 +117,7 @@ class TestConfiguredDataset:
 
     def test_testbed(self) -> None:
         """The test bed loads with 144 hexes and all its layers."""
-        dataset = load_configured_dataset()
+        dataset = load_configured_dataset(dataset="testbed")
         assert dataset.spec == GridSpec("L0", 40.0)
         assert set(dataset.layers) == {
             "surface",
@@ -128,7 +134,7 @@ class TestConfiguredDataset:
 
     def test_drained_marsh(self) -> None:
         """The marsh is basin until day 500, then plains."""
-        landform = load_configured_dataset().layers["landform"]
+        landform = load_configured_dataset(dataset="testbed").layers["landform"]
         assert layer_on_day(landform, 499)[MARSH] == "basin"
         assert layer_on_day(landform, 500)[MARSH] == "plains"
 
@@ -163,19 +169,19 @@ class TestConfiguredDataset:
         province: str | None,
     ) -> None:
         """DD-005 known answers; None stands for ()."""
-        dataset = load_configured_dataset()
+        dataset = load_configured_dataset(dataset="testbed")
         for level, want in ((LAND, land), (REGION, region), (PROVINCE, province)):
             expected = () if want is None else (want,)
             assert polity_at(dataset, tile, level, day) == expected
 
     def test_sea_has_no_polity(self) -> None:
         """Sea tiles have no polity record."""
-        dataset = load_configured_dataset()
+        dataset = load_configured_dataset(dataset="testbed")
         assert polity_at(dataset, SEA, LAND, 0) is None
 
     def test_claims_and_districts(self) -> None:
         """Kahila claims Kahilaqor from day 1000; one tile is in both districts."""
-        dataset = load_configured_dataset()
+        dataset = load_configured_dataset(dataset="testbed")
         claims = dataset.layers["claims"]
         assert KAHILAQOR not in layer_on_day(claims, 999)
         assert layer_on_day(claims, 1000)[KAHILAQOR] == ("region.kahila_lands",)
@@ -186,13 +192,15 @@ class TestConfiguredDataset:
 
     def test_renamed_province(self) -> None:
         """The test Fatunik province is renamed on day 500."""
-        entry = load_configured_dataset().polities.polities["province.test_fatunik"]
+        entry = load_configured_dataset(dataset="testbed").polities.polities[
+            "province.test_fatunik"
+        ]
         assert name_on_day(entry, 499) == "province.test_fatunik.name"
         assert name_on_day(entry, 500) == "province.test_fatunik.later_name"
 
     def test_configured_map(self) -> None:
         """Registry, dataset and glossary load together."""
-        world = load_configured_map()
+        world = load_configured_map(dataset="testbed")
         assert world.glossary.text("landform.hills") == "Hills"
         assert world.layer_order == (
             "elevation_m",
@@ -207,7 +215,7 @@ class TestConfiguredDataset:
 
     def test_glossary_covers_testbed(self) -> None:
         """Every label the test bed shows has English text."""
-        world = load_configured_map()
+        world = load_configured_map(dataset="testbed")
         texts = world.glossary.texts
         for name, definition in world.registry.layers.items():
             assert f"layer.{name}.name" in texts
@@ -242,3 +250,23 @@ class TestConfiguredDataset:
         )
         with pytest.raises(ValueError, match=r"absent/dataset\.toml: cannot read"):
             load_configured_dataset(app)
+
+
+class TestScratch:
+    """The full-map scratch dataset (DD-011)."""
+
+    def test_scratch(self) -> None:
+        """It covers the reference image, about 2,100 tiles, with empty layers."""
+        world = load_configured_map()
+        dataset = world.dataset
+        image = dataset.underlay_image
+        assert image is not None
+        covered = image_extent(image)
+        assert dataset.extent.min_x_km <= covered.min_x_km
+        assert dataset.extent.max_y_km >= covered.max_y_km
+        tiles = list(hexes_in_extent(dataset.spec, dataset.extent))
+        assert 2000 < len(tiles) < 2200
+        assert world.layer_order == ("water_fraction", "surface")
+        assert all(not layer.records for layer in dataset.layers.values())
+        settings = load_display_settings(world.registry, dataset.layers)
+        assert settings.view.layer == "water_fraction"

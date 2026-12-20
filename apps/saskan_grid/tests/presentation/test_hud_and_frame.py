@@ -21,7 +21,7 @@ SEA = HexCoord(5, 0, -5)
 @pytest.fixture(name="world", scope="module")
 def world_fixture() -> ConfiguredMap:
     """The test bed, loaded once."""
-    return load_configured_map()
+    return load_configured_map(dataset="testbed")
 
 
 def builder(world: ConfiguredMap, legend_max: int = 12) -> FrameBuilder:

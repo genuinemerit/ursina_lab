@@ -72,12 +72,17 @@ North arrow while rotated; help panel listing every key and mouse command (`h` t
 Inkarnate map as an aligned underlay, alignment stored with its source (ADR-007)
 Tile opacity steps so the map shows through; camera may roam the whole image
 
-## DD-011: Land/Water Import
+## DD-011: Full-Map Scratch Dataset — done
 
-Land/water importer producing `surface` and `water_fraction` at L0, into a scratch dataset covering the whole map
+A scratch dataset covering the whole reference map (about 2,100 L0 tiles), empty layers ready for imports
+The app opens on it; `--dataset testbed` opens the test bed
+
+## DD-012: Land/Water Import
+
+Land/water importer producing `surface` and `water_fraction` at L0, into the scratch dataset (DD-011)
 Import report and source provenance (ADR-007)
 
-## DD-012: Polish & Documentation
+## DD-013: Polish & Documentation
 
 User documentation
 Code cleanup

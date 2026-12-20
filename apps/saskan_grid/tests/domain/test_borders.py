@@ -38,7 +38,7 @@ COAST = HexCoord(4, -2, -2)
 @pytest.fixture(name="dataset", scope="module")
 def dataset_fixture() -> Dataset:
     """The test bed."""
-    return load_configured_dataset()
+    return load_configured_dataset(dataset="testbed")
 
 
 def border(

@@ -1,0 +1,6 @@
+#:schema ../../../src/saskan_grid/data/schemas/layer.schema.json
+# Empty until the land/water import (DD-012) fills it.
+layer = "water_fraction"
+grid = "L0"
+source = "source.scratch"
+records = []

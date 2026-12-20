@@ -20,7 +20,7 @@ CORNER = WorldPoint(-987.6, 740.7)
 @pytest.fixture(name="world", scope="module")
 def world_fixture() -> ConfiguredMap:
     """The test bed, loaded once."""
-    return load_configured_map()
+    return load_configured_map(dataset="testbed")
 
 
 def writer(world: ConfiguredMap, glossary: Glossary | None = None) -> InspectorWriter:

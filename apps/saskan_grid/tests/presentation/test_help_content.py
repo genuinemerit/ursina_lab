@@ -14,7 +14,7 @@ from saskan_grid.presentation.style import Action, KeySettings
 @pytest.fixture(name="world", scope="module")
 def world_fixture() -> ConfiguredMap:
     """The test bed and its glossary, loaded once."""
-    return load_configured_map()
+    return load_configured_map(dataset="testbed")
 
 
 def keys(world: ConfiguredMap) -> KeySettings:

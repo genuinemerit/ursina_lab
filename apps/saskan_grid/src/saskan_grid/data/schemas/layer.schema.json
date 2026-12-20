@@ -27,7 +27,6 @@
     },
     "records": {
       "type": "array",
-      "minItems": 1,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -83,7 +82,8 @@
             "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
           }
         }
-      }
+      },
+      "description": "Records of the layer; may be empty, e.g. before an import (DD-011)"
     }
   }
 }
