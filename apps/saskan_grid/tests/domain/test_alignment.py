@@ -20,30 +20,27 @@ MAP = ImageAlignment("references/Saskan_map.jpg", 3072, 2304, 0.641, (1536, 1152
 DAY = datetime.date(2026, 12, 17)
 
 
-class TestImageAlignment:
-    """The alignment's own checks."""
-
-    @pytest.mark.parametrize(
-        ("kwargs", "message"),
-        [
-            ({"file": ""}, "file is empty"),
-            ({"width_px": 0}, "size must be positive"),
-            ({"km_per_px": 0.0}, "km_per_px must be positive"),
-            ({"km_per_px": float("nan")}, "km_per_px must be positive"),
-            ({"origin_px": (float("inf"), 0.0)}, "origin_px must be finite"),
-        ],
-    )
-    def test_invalid(self, kwargs: dict[str, object], message: str) -> None:
-        """Each bad field is rejected with its name."""
-        fields: dict[str, object] = {
-            "file": "a.jpg",
-            "width_px": 10,
-            "height_px": 10,
-            "km_per_px": 1.0,
-            "origin_px": (5.0, 5.0),
-        } | kwargs
-        with pytest.raises(ValueError, match=message):
-            ImageAlignment(**fields)  # type: ignore[arg-type]
+@pytest.mark.parametrize(
+    ("kwargs", "message"),
+    [
+        ({"file": ""}, "file is empty"),
+        ({"width_px": 0}, "size must be positive"),
+        ({"km_per_px": 0.0}, "km_per_px must be positive"),
+        ({"km_per_px": float("nan")}, "km_per_px must be positive"),
+        ({"origin_px": (float("inf"), 0.0)}, "origin_px must be finite"),
+    ],
+)
+def test_alignment_invalid(kwargs: dict[str, object], message: str) -> None:
+    """Each bad field is rejected with its name."""
+    fields: dict[str, object] = {
+        "file": "a.jpg",
+        "width_px": 10,
+        "height_px": 10,
+        "km_per_px": 1.0,
+        "origin_px": (5.0, 5.0),
+    } | kwargs
+    with pytest.raises(ValueError, match=message):
+        ImageAlignment(**fields)  # type: ignore[arg-type]
 
 
 class TestPixels:
@@ -67,19 +64,16 @@ class TestPixels:
         assert back.y_km == pytest.approx(y, abs=1e-9)
 
 
-class TestDatasetUnderlay:
-    """The dataset checks its underlay."""
-
-    def test_checks(self) -> None:
-        """An underlay must be a source with an image."""
-        sources = {
-            "source.map": Source("source.map", "source.map.name", DAY, image=MAP),
-            "source.plain": Source("source.plain", "source.plain.name", DAY),
-        }
-        spec, extent = GridSpec("L0", 40.0), Extent(0, 0, 1, 1)
-        dataset = Dataset(spec, extent, sources, {}, underlay="source.map")
-        assert dataset.underlay_image is MAP
-        with pytest.raises(ValueError, match="is not a source"):
-            Dataset(spec, extent, sources, {}, underlay="source.none")
-        with pytest.raises(ValueError, match="has no image"):
-            Dataset(spec, extent, sources, {}, underlay="source.plain")
+def test_underlay_checks() -> None:
+    """An underlay must be a source with an image."""
+    sources = {
+        "source.map": Source("source.map", "source.map.name", DAY, image=MAP),
+        "source.plain": Source("source.plain", "source.plain.name", DAY),
+    }
+    spec, extent = GridSpec("L0", 40.0), Extent(0, 0, 1, 1)
+    dataset = Dataset(spec, extent, sources, {}, underlay="source.map")
+    assert dataset.underlay_image is MAP
+    with pytest.raises(ValueError, match="is not a source"):
+        Dataset(spec, extent, sources, {}, underlay="source.none")
+    with pytest.raises(ValueError, match="has no image"):
+        Dataset(spec, extent, sources, {}, underlay="source.plain")

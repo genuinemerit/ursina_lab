@@ -109,11 +109,8 @@ class TestHexCoordRepr:
         assert repr(coord) == "HexCoord(1000, -500, -500)"
 
 
-class TestHexCoordImmutability:
-    """Tests for HexCoord immutability."""
-
-    def test_frozen_dataclass(self) -> None:
-        """HexCoord is immutable (frozen dataclass)."""
-        coord = HexCoord(1, -1, 0)
-        with pytest.raises(AttributeError):
-            coord.q = 2  # type: ignore[misc]
+def test_frozen_dataclass() -> None:
+    """HexCoord is immutable (frozen dataclass)."""
+    coord = HexCoord(1, -1, 0)
+    with pytest.raises(AttributeError):
+        coord.q = 2  # type: ignore[misc]

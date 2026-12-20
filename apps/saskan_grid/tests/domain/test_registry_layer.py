@@ -22,25 +22,11 @@ from saskan_grid.domain.models import (
 )
 from saskan_grid.domain.services import layer_on_day, record_on_day
 
+from ..shared import ELEVATION, LANDFORM
+
 A = HexCoord(0, 0, 0)
 B = HexCoord(1, -1, 0)
 SRC = "source.test"
-
-ELEVATION = LayerDef(
-    "elevation_m",
-    Category.GEOGRAPHIC,
-    ValueKind.NUM,
-    Aggregate.MEAN,
-    unit=Unit.M,
-    value_range=(-500.0, 9000.0),
-)
-LANDFORM = LayerDef(
-    "landform",
-    Category.GEOGRAPHIC,
-    ValueKind.ENUM,
-    Aggregate.MODE,
-    values=("plains", "hills"),
-)
 
 
 class TestLayerDef:

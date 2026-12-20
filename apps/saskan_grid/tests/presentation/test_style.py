@@ -76,23 +76,20 @@ class TestKeySettings:
             KeySettings(bindings)
 
 
-class TestSettings:
-    """Frozen settings."""
-
-    def test_style_default_and_frozen(self) -> None:
-        """Unknown layers get an empty style; mappings cannot change."""
-        settings = DisplaySettings(
-            ViewSettings("landform", 0, 100, 12, 1.1),
-            KeySettings(BINDINGS),
-            Palette((0, 0, 0, 1), (0, 0, 0, 1), (0.5, 0.5, 0.5, 1), 1.0),
-            BorderSettings(LINE, LINE, LINE, 0.5, ClaimStyle(LINE, 6.0)),
-            SelectionStyle(LINE, (1, 1, 1, 0.2), LINE),
-            InspectorSettings(0.6, 0.8, WorldPoint(-987.6, 740.7)),
-            CameraSettings(1.2, 8.0, 60.0, 2.0, 60.0, 0.8, 60.0, 180.0),
-            {"landform": LayerStyle({"hills": (1, 0, 0, 1)})},
-        )
-        assert settings.style("surface") == LayerStyle()
-        with pytest.raises(TypeError):
-            settings.styles["x"] = LayerStyle()  # type: ignore[index]
-        with pytest.raises(TypeError):
-            settings.style("landform").colors["x"] = (0, 0, 0, 1)  # type: ignore[index]
+def test_style_default_and_frozen() -> None:
+    """Unknown layers get an empty style; mappings cannot change."""
+    settings = DisplaySettings(
+        ViewSettings("landform", 0, 100, 12, 1.1),
+        KeySettings(BINDINGS),
+        Palette((0, 0, 0, 1), (0, 0, 0, 1), (0.5, 0.5, 0.5, 1), 1.0),
+        BorderSettings(LINE, LINE, LINE, 0.5, ClaimStyle(LINE, 6.0)),
+        SelectionStyle(LINE, (1, 1, 1, 0.2), LINE),
+        InspectorSettings(0.6, 0.8, WorldPoint(-987.6, 740.7)),
+        CameraSettings(1.2, 8.0, 60.0, 2.0, 60.0, 0.8, 60.0, 180.0),
+        {"landform": LayerStyle({"hills": (1, 0, 0, 1)})},
+    )
+    assert settings.style("surface") == LayerStyle()
+    with pytest.raises(TypeError):
+        settings.styles["x"] = LayerStyle()  # type: ignore[index]
+    with pytest.raises(TypeError):
+        settings.style("landform").colors["x"] = (0, 0, 0, 1)  # type: ignore[index]

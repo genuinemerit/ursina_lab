@@ -7,7 +7,12 @@ The packaged file (next to this module) is used unless another is given.
 from pathlib import Path
 from typing import Any
 
-from saskan_grid.infrastructure.config.toml_config import number, read_config
+from saskan_grid.infrastructure.config.toml_config import (
+    number,
+    read_config,
+    required_table,
+    whole,
+)
 from saskan_grid.infrastructure.importers.settings import (
     ColourBounds,
     LandWaterSettings,
@@ -49,10 +54,7 @@ class _Reader:
 
     def table(self, name: str) -> dict[str, Any]:
         """Return a table, or raise naming it."""
-        table = self.data.get(name)
-        if not isinstance(table, dict):
-            raise ValueError(f"{self.source}: no [{name}] table")
-        return table
+        return required_table(self.data, name, self.source)
 
     def ranged(self, table: str, name: str, low: float, high: float) -> float:
         """Return a number within [low, high]."""
@@ -65,9 +67,7 @@ class _Reader:
 
     def whole(self, table: str, name: str, low: int, high: int) -> int:
         """Return a whole number within [low, high]."""
-        raw = self.table(table).get(name)
-        if isinstance(raw, float):
-            raise ValueError(f"{self.source}: [{table}] {name} must be a whole number")
+        whole(self.table(table), name, table, self.source)
         return int(self.ranged(table, name, low, high))
 
     def odd(self, table: str, name: str) -> int:

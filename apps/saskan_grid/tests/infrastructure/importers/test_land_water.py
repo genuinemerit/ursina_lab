@@ -8,7 +8,7 @@ from saskan_grid.domain.models.catalog import ImageAlignment
 from saskan_grid.infrastructure.importers.land_water import (
     LAND,
     WATER,
-    _water_share,
+    water_share,
     merge,
     rounded,
     surface_for,
@@ -23,9 +23,7 @@ SPEC = GridSpec("L0", 40.0)
 ALIGNMENT = ImageAlignment("map.png", 200, 100, 1.0, (100, 50))
 
 
-def tile(q: int, r: int) -> HexCoord:
-    """Return the tile at axial (q, r)."""
-    return HexCoord(q, r, -q - r)
+tile = HexCoord.from_axial
 
 
 class TestWaterMask:
@@ -84,7 +82,7 @@ class TestTileFractions:
     def test_share_outside_polygon(self) -> None:
         """A box on the image that misses the polygon gives no share."""
         mask = Image.new("L", (10, 10), WATER)
-        assert _water_share(mask, [(-10, -10), (5, -10), (-10, 5)]) is None
+        assert water_share(mask, [(-10, -10), (5, -10), (-10, 5)]) is None
 
 
 def test_rounded() -> None:

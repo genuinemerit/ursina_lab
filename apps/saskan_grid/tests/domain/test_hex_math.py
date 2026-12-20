@@ -35,9 +35,9 @@ class TestDistance:
 
     def test_distance_symmetric(self) -> None:
         """Distance is symmetric: d(a, b) = d(b, a)."""
-        a = HexCoord(1, -2, 1)
-        b = HexCoord(3, -1, -2)
-        assert distance(a, b) == distance(b, a)
+        first = HexCoord(1, -2, 1)
+        second = HexCoord(3, -1, -2)
+        assert distance(first, second) == distance(second, first)
 
     def test_distance_known_value(self) -> None:
         """Verify specific distance calculation from the DD-002 spec."""

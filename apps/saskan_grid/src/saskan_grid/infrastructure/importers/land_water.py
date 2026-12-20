@@ -89,13 +89,13 @@ def tile_fractions(
             world_to_pixel(alignment, corner_to_world(spec, corner))
             for corner in tile_corners(tile)
         ]
-        share = _water_share(mask, corners)
+        share = water_share(mask, corners)
         if share is not None:
             fractions[tile] = share
     return fractions
 
 
-def _water_share(mask: Image.Image, corners: list[tuple[float, float]]) -> float | None:
+def water_share(mask: Image.Image, corners: list[tuple[float, float]]) -> float | None:
     """Return the water share inside a polygon's on-image part, if any."""
     width, height = mask.size
     left = max(0, math.floor(min(x for x, _ in corners)))

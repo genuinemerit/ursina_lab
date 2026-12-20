@@ -5,48 +5,21 @@ from pathlib import Path
 import pytest
 
 from saskan_grid.domain.models import (
-    Aggregate,
-    Category,
-    LayerDef,
     Registry,
-    Unit,
-    ValueKind,
     WorldPoint,
 )
 from saskan_grid.infrastructure.config import load_display_settings
 from saskan_grid.infrastructure.map_data import load_configured_map
 from saskan_grid.presentation.style import Action, DisplaySettings
 
+from ..shared import CLAIMS, ELEVATION, LANDFORM, POLITY
+
 REGISTRY = Registry(
     {
-        "landform": LayerDef(
-            "landform",
-            Category.GEOGRAPHIC,
-            ValueKind.ENUM,
-            Aggregate.MODE,
-            values=("plains", "hills"),
-        ),
-        "elevation_m": LayerDef(
-            "elevation_m",
-            Category.GEOGRAPHIC,
-            ValueKind.NUM,
-            Aggregate.MEAN,
-            unit=Unit.M,
-        ),
-        "polity": LayerDef(
-            "polity",
-            Category.POLITICAL,
-            ValueKind.REF,
-            Aggregate.MODE,
-            catalog="polities",
-        ),
-        "claims": LayerDef(
-            "claims",
-            Category.POLITICAL,
-            ValueKind.REFS,
-            Aggregate.UNION,
-            catalog="polities",
-        ),
+        "landform": LANDFORM,
+        "elevation_m": ELEVATION,
+        "polity": POLITY,
+        "claims": CLAIMS,
     }
 )
 LAYERS = ("landform", "elevation_m", "polity", "claims")

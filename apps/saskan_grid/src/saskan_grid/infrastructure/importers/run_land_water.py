@@ -15,14 +15,11 @@ from pathlib import Path
 
 from PIL import Image
 
-from saskan_grid.data.repositories.map_repository import load_dataset, load_registry
 from saskan_grid.domain.models.catalog import ImageAlignment
 from saskan_grid.domain.models.dataset import Dataset
 from saskan_grid.domain.models.hex_coord import HexCoord
 from saskan_grid.domain.models.registry import LayerValue
 from saskan_grid.domain.services.layout import hexes_in_extent
-from saskan_grid.infrastructure.config.app_config import load_app_config
-from saskan_grid.infrastructure.config.grid_config import load_grid_level
 from saskan_grid.infrastructure.config.import_config import load_land_water_settings
 from saskan_grid.infrastructure.importers.land_water import (
     merge,
@@ -38,6 +35,7 @@ from saskan_grid.infrastructure.importers.report import (
     report_markdown,
 )
 from saskan_grid.infrastructure.importers.settings import LandWaterSettings
+from saskan_grid.infrastructure.map_data import dataset_folder, load_configured_dataset
 
 FRACTION_LAYER = "water_fraction"
 SURFACE_LAYER = "surface"
@@ -197,14 +195,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     """Run the import from the command line; return the exit status."""
     args = parse_args(argv)
     try:
-        app = load_app_config()
-        folder = app.map_data_root / (args.dataset or app.dataset)
-        registry = load_registry(app.registry_path)
+        folder = dataset_folder(dataset=args.dataset)
         summary = run(
             folder,
-            lambda: load_dataset(
-                folder, registry, lambda level: load_grid_level(level).spec
-            ),
+            lambda: load_configured_dataset(dataset=args.dataset),
             load_land_water_settings(),
             args.dry_run,
         )

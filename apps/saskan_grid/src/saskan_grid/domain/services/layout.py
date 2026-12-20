@@ -86,7 +86,7 @@ def hexes_in_extent(spec: GridSpec, extent: Extent) -> list[HexCoord]:
         r_min = math.floor(-extent.max_y_km / w - q / 2) - 1
         r_max = math.ceil(-extent.min_y_km / w - q / 2) + 1
         for r in range(r_min, r_max + 1):
-            tile = HexCoord(q, r, -q - r)
+            tile = HexCoord.from_axial(q, r)
             if extent.contains(hex_to_world(spec, tile)):
                 result.append(tile)
     return result

@@ -297,7 +297,7 @@ def _record(
     definition: LayerDef,
     frame: _Frame,
 ) -> LayerRecord:
-    tiles = tuple(HexCoord(q, r, -q - r) for q, r in entry["tiles"])
+    tiles = tuple(HexCoord.from_axial(q, r) for q, r in entry["tiles"])
     for tile in tiles:
         if not frame.extent.contains(hex_to_world(frame.spec, tile)):
             raise ValueError(f"tile [{tile.q}, {tile.r}] is outside the extent")

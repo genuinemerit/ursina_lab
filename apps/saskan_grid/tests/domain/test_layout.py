@@ -24,6 +24,8 @@ from saskan_grid.domain.services import (
     world_to_hex,
 )
 
+from ..shared import hexes
+
 ORIGIN = HexCoord(0, 0, 0)
 L0 = GridSpec("L0", 40.0)
 
@@ -46,14 +48,6 @@ CORNER_ANGLES = {
 }
 
 sizes = st.floats(min_value=0.005, max_value=1000.0)
-
-
-@st.composite
-def hexes(draw: st.DrawFn) -> HexCoord:
-    """Strategy for arbitrary hex coordinates."""
-    q = draw(st.integers(min_value=-500, max_value=500))
-    r = draw(st.integers(min_value=-500, max_value=500))
-    return HexCoord(q, r, -q - r)
 
 
 def close(a: WorldPoint, b: WorldPoint, tolerance: float = 1e-9) -> bool:

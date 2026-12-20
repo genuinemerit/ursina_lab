@@ -48,6 +48,17 @@ class HexCoord:
                 f"(sum={self.q + self.r + self.s})"
             )
 
+    @classmethod
+    def from_axial(cls, q: int, r: int) -> "HexCoord":
+        """
+        Return the hex at axial (q, r); s follows from q + r + s = 0.
+
+        Example:
+            >>> HexCoord.from_axial(2, -3)
+            HexCoord(2, -3, 1)
+        """
+        return cls(q, r, -q - r)
+
     def __repr__(self) -> str:
         """Return a clear string representation for debugging."""
         return f"HexCoord({self.q}, {self.r}, {self.s})"

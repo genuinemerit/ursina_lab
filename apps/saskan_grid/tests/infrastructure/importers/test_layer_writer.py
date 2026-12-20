@@ -7,9 +7,7 @@ from saskan_grid.domain.models import GridSpec, HexCoord, LayerRecord, Validity
 from saskan_grid.infrastructure.importers.layer_writer import layer_toml, value_toml
 
 
-def tile(q: int, r: int) -> HexCoord:
-    """Return the tile at axial (q, r)."""
-    return HexCoord(q, r, -q - r)
+tile = HexCoord.from_axial
 
 
 def test_values() -> None:
@@ -56,7 +54,7 @@ def test_mixed_sources_and_days() -> None:
         LayerRecord((tile(1, 0),), "water", "s.b"),
     ]
     text = layer_toml("surface", "L0", records, "s.x")
-    assert "\nsource" not in text.split("[[records]]")[0]
+    assert "\nsource" not in text.split("[[records]]", maxsplit=1)[0]
     assert 'source = "s.a"\nvalid_from = 3\nvalid_to = 9\n' in text
     assert 'source = "s.b"\n' in text
 

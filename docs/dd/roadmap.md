@@ -82,12 +82,23 @@ The app opens on it; `--dataset testbed` opens the test bed
 Land/water importer producing `surface` and `water_fraction` at L0, into the scratch dataset (DD-011)
 Import report and source provenance (ADR-007)
 
-## DD-013: Polish & Documentation
+## DD-013: Dataset Authoring Guide & Tools
 
-User documentation
-Code cleanup
-Performance review
-Distance measuring: "as the crow flies" km between two points, shown as a line with a label; started by a left-button drag (a drag past a few pixels measures, a click still selects) or by a measure-mode key if a drag proves awkward
+A guide to crafting and modifying datasets by hand, and tooling to help (scope to be discussed)
+
+## DD-014: Grid Levels — First Step Down (L1)
+
+First working slice of multi-scale grids (ADR-006): L1 (2 km hexes) defined in `grid.toml`
+Parent ↔ child hex functions in the domain (parent of a hex, children of a hex, a patch)
+Coarse-to-fine rule derived from each property's aggregation rule (sum → split, otherwise inherit)
+An L1 patch derived in memory from L0 values; the surrounding L0 tiles stay on screen, faded
+Page Down descends into the selected tile's patch, Page Up ascends back to L0 (camera "zoom" stays the mouse wheel)
+
+## DD-015: Distance Measuring
+
+"As the crow flies" km between two points: a left-button drag (past a few pixels) measures, a click still selects
+A line with a km and tile-count label that stays until the next measurement or Escape
+Room for other small map tools found before it is implemented
 
 ## Later
 
@@ -97,4 +108,14 @@ Elevation control points with inverse-distance fill (ADR-007)
 Population rules, settlement patterns and population groups, land and marine (ADR-008)
 Migration routes (ADR-008)
 River and road networks, drawn as smoothed seeded curves (ADR-005 §4)
-Multi-scale levels L1–L3 (ADR-006)
+Multi-scale levels beyond DD-014: patch storage, seeded generation, L2–L3, lines rebuilt per level (ADR-006)
+Dataset editor (editing values, selecting several tiles), and the data ↔ Inkarnate workflow
+Coastlines drawn as lines, derived from `surface`; lakes versus seas, wetlands, depth
+Elevation hints and terrain types from the map image (ADR-007)
+Settlement catalog with populations (ADR-005, ADR-008); linking districts to settlements
+Polity defaults and rules; marine provinces (ADR-008 §5)
+Perspectives: `viewpoint` overlays from the lore-graph prototype (ADR-008 §9)
+Other languages: tag translation tables (ADR-005 §5); a tool listing glossary tags with no text
+Display extras: per-land border colours, claimant colours on hatching, smoothed borders, a border legend, several underlays, a minimap, saved views, smooth camera moves, refit on window resize
+Grid level follow-ups: descending with camera zoom, moving between patches, checking that level sizes divide by whole numbers (DD-003)
+DTOs and a client-server boundary, when persistence or a network needs them (ADR-002, ADR-004)

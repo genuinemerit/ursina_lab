@@ -4,7 +4,6 @@ import math
 
 import pytest
 from hypothesis import given
-from hypothesis import strategies as st
 
 from saskan_grid.domain.models import (
     Corner,
@@ -29,6 +28,8 @@ from saskan_grid.domain.services import (
     tile_edges,
 )
 
+from ..shared import hexes
+
 ORIGIN = HexCoord(0, 0, 0)
 SPEC = GridSpec("test", 40.0)
 REGION = in_range(ORIGIN, 10)
@@ -42,14 +43,6 @@ CORNER_ANGLES = {
     CornerDirection.W: 180,
     CornerDirection.NW: 120,
 }
-
-
-@st.composite
-def hexes(draw: st.DrawFn) -> HexCoord:
-    """Strategy for arbitrary hex coordinates."""
-    q = draw(st.integers(min_value=-500, max_value=500))
-    r = draw(st.integers(min_value=-500, max_value=500))
-    return HexCoord(q, r, -q - r)
 
 
 def tiles_touching_corner(

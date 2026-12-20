@@ -1,5 +1,7 @@
 """Tests for tile colours and legend items."""
 
+from dataclasses import replace
+
 import pytest
 
 from saskan_grid.domain.models import (
@@ -23,31 +25,14 @@ from saskan_grid.presentation.coloring import (
 )
 from saskan_grid.presentation.style import LayerStyle
 
+from .. import shared
+from ..shared import CLAIMS, LANDFORM, POLITY
+
 A, B, C = HexCoord(0, 0, 0), HexCoord(1, -1, 0), HexCoord(0, 1, -1)
 RED, BLUE = (1.0, 0.0, 0.0, 1.0), (0.0, 0.0, 1.0, 1.0)
-ELEVATION = LayerDef(
-    "elevation_m",
-    Category.GEOGRAPHIC,
-    ValueKind.NUM,
-    Aggregate.MEAN,
-    unit=Unit.M,
-    value_range=(0, 1000),
-)
+ELEVATION = replace(shared.ELEVATION, value_range=(0.0, 1000.0))
 DEPTH = LayerDef(
     "depth_m", Category.GEOGRAPHIC, ValueKind.NUM, Aggregate.MEAN, unit=Unit.M
-)
-LANDFORM = LayerDef(
-    "landform",
-    Category.GEOGRAPHIC,
-    ValueKind.ENUM,
-    Aggregate.MODE,
-    values=("plains", "hills"),
-)
-POLITY = LayerDef(
-    "polity", Category.POLITICAL, ValueKind.REF, Aggregate.MODE, catalog="polities"
-)
-CLAIMS = LayerDef(
-    "claims", Category.POLITICAL, ValueKind.REFS, Aggregate.UNION, catalog="polities"
 )
 
 

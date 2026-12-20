@@ -75,6 +75,20 @@ def load_configured_dataset(
     return _load(_with_dataset(load_app_config(app_config), dataset), grid_config)[1]
 
 
+def dataset_folder(app_config: Path | None = None, dataset: str | None = None) -> Path:
+    """
+    Return the folder of the dataset named in app.toml, or of another one.
+
+    Args:
+        app_config: Another app.toml to use instead of the packaged one.
+        dataset: A dataset folder name to use instead of the one app.toml names.
+
+    Raises:
+        ValueError: If app.toml is missing or malformed.
+    """
+    return _with_dataset(load_app_config(app_config), dataset).dataset_path
+
+
 def _with_dataset(settings: AppConfig, dataset: str | None) -> AppConfig:
     return settings if dataset is None else replace(settings, dataset=dataset)
 

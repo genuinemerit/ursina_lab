@@ -13,7 +13,7 @@ This repository (`ursina_lab`) holds **Saskan Grid** (`apps/saskan_grid`, packag
 Development follows a numbered sequence of detailed designs, DD-NNN (see `docs/dd/roadmap.md`):
 
 - **Done**: DD-001 (scaffolding), DD-002 (domain hex math), DD-003 (flat-top `Direction` names, `HexCoord(q, r, s)`, edge/corner addressing, `GridSpec` and hex ↔ km layout, grid config in TOML), DD-004 (TOML property registry, `num`/`enum` layers, time validity, sources, dataset loading with JSON Schema and meaning checks, 12x12 test bed), DD-005 (polity catalog land → region → province with memberships, district catalog, `ref`/`refs` kinds, `polity`/`claims`/`districts` layers, `polity_at`/`districts_at` queries), DD-006 (grid rendering: one tile mesh coloured by any layer on any day, outline mesh, HUD with legend, Tab / Shift+Tab and `]` / `[` keys, English glossary, `display.toml`, Ursina asset folder), DD-007 (derived borders: `domain/services/borders.py`, dashed and loose lines, claim hatching, `b` toggle, Ctrl+W quit), DD-008 (tile selection and inspection: `picking.py` mouse ray onto the map plane, `SelectionView` hover/selection outlines, `InspectorPanel` from `inspector_content.py`, shared value text in `labels.py`, Escape clears), DD-009 (camera controls: pure `camera_state.py` orbit state, `CameraController`, `apply_camera`/`mouse_ray` in `camera/map_camera.py`, north arrow, help panel from `help_content.py`, `Action`-keyed `KeySettings`), DD-010 (reference underlay: `ImageAlignment` on source entries, `domain/services/alignment.py`, `Dataset.underlay`, `UnderlayView`, tile opacity steps on `u`, camera roams the image), DD-011 (full-map `scratch` dataset of about 2,100 tiles with `surface` / `water_fraction` layers; `--dataset` override; tests load `testbed` explicitly), DD-012 (land/water import: `infrastructure/importers/` (`land_water.py` mask and per-tile water share, `layer_writer.py` readable layer TOML, `report.py`, `run_land_water.py` command), settings in `import_land_water.toml`, report and preview in `map_data/scratch/imports/`; re-imports replace only the image source's records)
-- **Next**: DD-013 (polish and documentation, distance measuring)
+- **Next**: DD-013 (dataset authoring guide and tools; scope under discussion); DD-014 (grid levels, L1; approved), DD-015 (distance measuring; draft)
 - `presentation/`: pure modules (`scene.py`, `coloring.py`, `labels.py`, `hud_content.py`, `inspector_content.py`, `help_content.py`, `picking.py`, `camera_state.py`, `frame.py`, `view_state.py`, `style.py`; no Ursina imports, fully tested) and thin Ursina modules (`entities/`, `camera/`, `controllers/`; checked by running the app, not unit-tested).
 - `infrastructure/config/` holds `grid.toml`, `import_land_water.toml` (importer settings), `app.toml` (map data, `[ursina]` asset folder, `[i18n]` language) and `display.toml` (starting view, keys, colours, camera, layer styles) with their loaders; `infrastructure/map_data.py` loads the configured map (registry, dataset, glossary).
 
@@ -42,8 +42,8 @@ poetry run pytest --cov --cov-report=term-missing
 
 # Format / type-check / lint
 poetry run black .
-poetry run mypy                         # packages configured in pyproject.toml
-poetry run pylint saskan_grid
+poetry run mypy                         # app and tests, configured in pyproject.toml
+poetry run pylint saskan_grid apps/saskan_grid/tests
 
 # Optional: activate the venv in the current shell
 source poetry_activate                  # wraps `poetry env activate`
@@ -116,7 +116,7 @@ Reference: <https://www.redblobgames.com/grids/hexagons/>
 - Domain models have no knowledge of files, TOML, JSON or DTOs
 - Data files are validated against JSON Schemas in `data/schemas/`
 - Presentation layer consumes domain models
-- Code must pass black, mypy (strict), and pylint (10.00) cleanly
+- Code and tests must pass black, mypy (strict), and pylint (10.00) cleanly; fixtures used by several test modules live in `tests/shared.py`
 - Prefer the simplest design that meets the goal; keep ADRs and design docs well under ~5 pages
 
 ## Rendering Notes

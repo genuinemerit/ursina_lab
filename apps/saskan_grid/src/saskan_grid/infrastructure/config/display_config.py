@@ -15,7 +15,13 @@ from typing import Any
 from saskan_grid.domain.models.grid import WorldPoint
 from saskan_grid.domain.models.registry import NONE, LayerDef, Registry, ValueKind
 from saskan_grid.domain.models.tag import tag
-from saskan_grid.infrastructure.config.toml_config import number, read_config, text
+from saskan_grid.infrastructure.config.toml_config import (
+    number,
+    read_config,
+    required_table,
+    text,
+    whole,
+)
 from saskan_grid.presentation.style import (
     Action,
     BorderSettings,
@@ -52,23 +58,27 @@ def load_display_settings(
             missing or invalid. The message names the file and the field.
     """
     source, data = read_config(DEFAULT_CONFIG_NAME, path)
-    view = _view(_table(data, "view", source), registry, dataset_layers, source)
+    view = _view(required_table(data, "view", source), registry, dataset_layers, source)
     window = data.get("window", {})
     if not isinstance(window, dict):
         raise ValueError(f"{source}: [window] must be a table")
     view = replace(
         view,
         show_fps=_flag(window, "show_fps", "window", source),
-        show_help=_flag(_table(data, "view", source), "show_help", "view", source),
-        tile_opacity_steps=_opacity_steps(_table(data, "underlay", source), source),
+        show_help=_flag(
+            required_table(data, "view", source), "show_help", "view", source
+        ),
+        tile_opacity_steps=_opacity_steps(
+            required_table(data, "underlay", source), source
+        ),
     )
-    keys = _table(data, "keys", source)
-    colors = _table(data, "colors", source)
-    borders = _table(data, "borders", source)
-    claims = _table(data, "claims", source)
-    camera = _table(data, "camera", source)
-    selection = _table(data, "selection", source)
-    inspector = _table(data, "inspector", source)
+    keys = required_table(data, "keys", source)
+    colors = required_table(data, "colors", source)
+    borders = required_table(data, "borders", source)
+    claims = required_table(data, "claims", source)
+    camera = required_table(data, "camera", source)
+    selection = required_table(data, "selection", source)
+    inspector = required_table(data, "inspector", source)
     layers = data.get("layers", {})
     if not isinstance(layers, dict):
         raise ValueError(f"{source}: [layers] must be a table")
@@ -93,7 +103,7 @@ def load_display_settings(
             outline=_line(selection, "selection", source),
             fill=_color(selection, "fill", "selection", source),
             hover=_line(
-                _table(selection, "hover", source, "selection."),
+                required_table(selection, "hover", source, "selection."),
                 "selection.hover",
                 source,
             ),
@@ -112,25 +122,6 @@ def load_display_settings(
             for name, table in layers.items()
         },
     )
-
-
-def _table(
-    data: dict[str, Any], name: str, source: str, prefix: str = ""
-) -> dict[str, Any]:
-    table = data.get(name)
-    if not isinstance(table, dict):
-        raise ValueError(f"{source}: no [{prefix}{name}] table")
-    return table
-
-
-def _integer(table: dict[str, Any], name: str, table_name: str, source: str) -> int:
-    value = number(table, name, table_name, source)
-    if isinstance(table[name], float):
-        raise ValueError(
-            f"{source}: [{table_name}] {name} must be a whole number, "
-            f"got {table[name]!r}"
-        )
-    return int(value)
 
 
 def _positive(table: dict[str, Any], name: str, table_name: str, source: str) -> float:
@@ -161,7 +152,7 @@ def _line(table: dict[str, Any], where: str, source: str) -> LineStyle:
 def _borders(table: dict[str, Any], claims: ClaimStyle, source: str) -> BorderSettings:
     lines = {
         level: _line(
-            _table(table, level, source, "borders."), f"borders.{level}", source
+            required_table(table, level, source, "borders."), f"borders.{level}", source
         )
         for level in ("land", "region", "province")
     }
@@ -244,8 +235,8 @@ def _view(
     layer = _start_layer(text(table, "layer", "view", source), registry, dataset_layers)
     if layer is None:
         raise ValueError(f"{source}: the dataset has no layers to show")
-    day_step = _integer(table, "day_step", "view", source)
-    legend_max = _integer(table, "legend_max", "view", source)
+    day_step = whole(table, "day_step", "view", source)
+    legend_max = whole(table, "legend_max", "view", source)
     for name, value in (("day_step", day_step), ("legend_max", legend_max)):
         if value <= 0:
             raise ValueError(f"{source}: [view] {name} must be positive")
@@ -254,7 +245,7 @@ def _view(
         raise ValueError(f"{source}: [view] fit_margin must be at least 1")
     return ViewSettings(
         layer=layer,
-        day=_integer(table, "day", "view", source),
+        day=whole(table, "day", "view", source),
         day_step=day_step,
         legend_max=legend_max,
         fit_margin=fit_margin,

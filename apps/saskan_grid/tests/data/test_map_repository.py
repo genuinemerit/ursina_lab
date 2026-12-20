@@ -1,21 +1,20 @@
 """Tests for loading the registry and datasets from TOML."""
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
 from saskan_grid.data.repositories import load_dataset, load_registry
 from saskan_grid.domain.models import (
-    Aggregate,
-    Category,
     Dataset,
     GridSpec,
     HexCoord,
-    LayerDef,
     Registry,
     Validity,
-    ValueKind,
 )
+
+from ..shared import POLITY
 
 REGISTRY = """
 [layers.landform]
@@ -95,7 +94,7 @@ def spec_for_level(level: str) -> GridSpec:
     raise ValueError(f"no [levels.{level}] table")
 
 
-def write(
+def write(  # pylint: disable=too-many-arguments
     tmp_path: Path,
     *,
     registry: str = REGISTRY,
@@ -419,8 +418,9 @@ valid_from = 10
 
 def load_political(tmp_path: Path, **files: object) -> Dataset:
     """Load a dataset with polity and district catalogs and layers."""
-    layers = {"polity": POLITY_LAYER, "districts": DISTRICTS_LAYER}
-    layers.update(files.pop("layers", {}))  # type: ignore[arg-type]
+    extra = files.pop("layers", {})
+    assert isinstance(extra, dict)
+    layers = {"polity": POLITY_LAYER, "districts": DISTRICTS_LAYER, **extra}
     defaults: dict[str, object] = {
         "registry": POLITICAL_REGISTRY,
         "polities": POLITIES,
@@ -579,7 +579,8 @@ class TestPolitical:
             ),
             (
                 {"layers": {"polity": POLITY_LAYER.replace("valid_to = 2000\n", "")}},
-                r"polity\.toml: record 1: record \[, \) lies outside province\.kahilaqor",
+                r"polity\.toml: record 1: "
+                r"record \[, \) lies outside province\.kahilaqor",
             ),
             (
                 {"layers": {"polity": POLITY_LAYER.replace('"none"', '"Kahilaqor"')}},
@@ -593,7 +594,8 @@ class TestPolitical:
                         )
                     }
                 },
-                r"districts\.toml: record 1: record \[5, \) lies outside district\.test",
+                r"districts\.toml: record 1: "
+                r"record \[5, \) lies outside district\.test",
             ),
             (
                 {
@@ -607,7 +609,8 @@ class TestPolitical:
             ),
             (
                 {"districts": None},
-                r"districts\.toml: record 1: district\.test is not in the districts catalog",
+                r"districts\.toml: record 1: "
+                r"district\.test is not in the districts catalog",
             ),
         ],
     )
@@ -620,17 +623,7 @@ class TestPolitical:
 
     def test_unknown_catalog(self, tmp_path: Path) -> None:
         """A ref layer whose catalog the loader does not know is an error."""
-        registry = Registry(
-            {
-                "polity": LayerDef(
-                    "polity",
-                    Category.POLITICAL,
-                    ValueKind.REF,
-                    Aggregate.MODE,
-                    catalog="places",
-                )
-            }
-        )
+        registry = Registry({"polity": replace(POLITY, catalog="places")})
         _, folder = write(
             tmp_path, registry=POLITICAL_REGISTRY, layers={"polity": POLITY_LAYER}
         )

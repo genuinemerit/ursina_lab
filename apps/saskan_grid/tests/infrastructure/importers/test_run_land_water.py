@@ -9,7 +9,7 @@ from saskan_grid.data.repositories import load_dataset
 from saskan_grid.domain.models import Dataset, GridSpec, HexCoord, Registry
 from saskan_grid.domain.services.politics import value_on_day
 from saskan_grid.infrastructure.config.app_config import AppConfig
-from saskan_grid.infrastructure.importers import run_land_water
+from saskan_grid.infrastructure import map_data
 from saskan_grid.infrastructure.importers.run_land_water import (
     IMPORTS_DIR,
     PREVIEW_FILE,
@@ -123,9 +123,9 @@ class TestMain:
     def app(self, map_root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         """Point app.toml at the test map data, with dataset 'other'."""
         monkeypatch.setattr(
-            run_land_water,
+            map_data,
             "load_app_config",
-            lambda: AppConfig(map_data_root=map_root, dataset="other"),
+            lambda _=None: AppConfig(map_data_root=map_root, dataset="other"),
         )
 
     def test_dry_run(self, map_root: Path, capsys: pytest.CaptureFixture[str]) -> None:

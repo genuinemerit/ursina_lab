@@ -4,7 +4,13 @@ from pathlib import Path
 
 import pytest
 
-from saskan_grid.domain.models import GridSpec, HexCoord, PolityLevel
+from saskan_grid.domain.models import (
+    District,
+    GridSpec,
+    HexCoord,
+    Polity,
+    PolityLevel,
+)
 from saskan_grid.domain.services import (
     districts_at,
     hexes_in_extent,
@@ -222,8 +228,10 @@ class TestConfiguredDataset:
             assert f"category.{definition.category}" in texts
             for value in definition.values:
                 assert f"{name}.{value}" in texts
-        entries = [*world.dataset.polities.polities.values()]
-        entries += [*world.dataset.districts.values()]
+        entries: tuple[Polity | District, ...] = (
+            *world.dataset.polities.polities.values(),
+            *world.dataset.districts.values(),
+        )
         for entry in entries:
             for record in entry.names:
                 assert record.name in texts
@@ -252,23 +260,20 @@ class TestConfiguredDataset:
             load_configured_dataset(app)
 
 
-class TestScratch:
-    """The full-map scratch dataset (DD-011)."""
-
-    def test_scratch(self) -> None:
-        """It covers the reference image, about 2,100 tiles, imported (DD-012)."""
-        world = load_configured_map()
-        dataset = world.dataset
-        image = dataset.underlay_image
-        assert image is not None
-        covered = image_extent(image)
-        assert dataset.extent.min_x_km <= covered.min_x_km
-        assert dataset.extent.max_y_km >= covered.max_y_km
-        tiles = list(hexes_in_extent(dataset.spec, dataset.extent))
-        assert 2000 < len(tiles) < 2200
-        assert world.layer_order == ("water_fraction", "surface")
-        for layer in dataset.layers.values():
-            imported = {tile for record in layer.records for tile in record.tiles}
-            assert len(imported) == len(tiles)
-        settings = load_display_settings(world.registry, dataset.layers)
-        assert settings.view.layer == "water_fraction"
+def test_scratch() -> None:
+    """It covers the reference image, about 2,100 tiles, imported (DD-012)."""
+    world = load_configured_map()
+    dataset = world.dataset
+    image = dataset.underlay_image
+    assert image is not None
+    covered = image_extent(image)
+    assert dataset.extent.min_x_km <= covered.min_x_km
+    assert dataset.extent.max_y_km >= covered.max_y_km
+    tiles = list(hexes_in_extent(dataset.spec, dataset.extent))
+    assert 2000 < len(tiles) < 2200
+    assert world.layer_order == ("water_fraction", "surface")
+    for layer in dataset.layers.values():
+        imported = {tile for record in layer.records for tile in record.tiles}
+        assert len(imported) == len(tiles)
+    settings = load_display_settings(world.registry, dataset.layers)
+    assert settings.view.layer == "water_fraction"
