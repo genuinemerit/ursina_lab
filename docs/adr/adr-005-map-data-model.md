@@ -70,7 +70,7 @@ Named rivers, roads and water bodies are catalog entries made up of segments or 
 
 ### 5. Text is always an i18n tag
 
-Data never stores display text. Text fields hold **tags**: dotted, lowercase ASCII keys such as `settlement.byenung.name` or `landform.hills`. Translation tables, which map a locale and tag to a Unicode string, live outside the map data and are out of scope here. Enum values double as tag suffixes. A name can change over time: an entry's `name` is a list of tag records with validity intervals (§6), so a map of day *N* shows the name used then.
+Data never stores display text. Text fields hold **tags**: dotted, lowercase ASCII keys such as `settlement.byenung.name` or `landform.hills`. Translation tables, which map a locale and tag to a Unicode string, live outside the map data (see the 20-Dec-2026 amendment: the glossary). Enum values double as tag suffixes. A name can change over time: an entry's `name` is a list of tag records with validity intervals (§6), so a map of day *N* shows the name used then.
 
 ### 6. Time
 
@@ -130,3 +130,13 @@ Further properties (climate, soil, resources) are added to the registry as neede
 - `ref` combines by `mode`; `refs` combines by **`union`**, so every claim or district survives when levels combine (§2).
 - A record that references a catalog entry lies within that entry's validity (§6).
 - New category **`cultural`**, for named areas people recognize (districts, ADR-008 amendment).
+
+## Amendment (20-Dec-2026): Display text lives in a glossary (DD-006)
+
+**Decision:**
+
+- Display text for each language is a **glossary**: `map_data/glossary/<language>.toml`, shared by all datasets, with the language set in `app.toml`. Keys are the tags themselves, written as TOML tables and dotted keys (`[landform]` / `hills = "Hills"` is the tag `landform.hills`), and the file is checked against a JSON Schema.
+- Everything shown on screen comes from the glossary, including labels for things that are not catalog entries: `layer.<name>.name`, `category.<name>`, `unit.<name>`, enum values as `<layer>.<value>`, and `ui.*` for interface text. Texts may contain `{field}` placeholders that the app fills in.
+- A tag with no glossary entry is shown as the tag itself, so new data never waits on translation.
+- A tag cannot have text if longer tags exist beneath it (TOML forbids a key being both a value and a table); names therefore end in `.name`.
+

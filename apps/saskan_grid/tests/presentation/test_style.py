@@ -1,0 +1,53 @@
+"""Tests for display settings values."""
+
+import pytest
+
+from saskan_grid.presentation.style import (
+    DisplaySettings,
+    KeySettings,
+    LayerStyle,
+    Palette,
+    ViewSettings,
+    parse_color,
+)
+
+
+class TestParseColor:
+    """Colours written as #rrggbb or #rrggbbaa."""
+
+    def test_rgb(self) -> None:
+        """Alpha defaults to 1."""
+        assert parse_color("#ff8000") == (1.0, 128 / 255, 0.0, 1.0)
+
+    def test_rgba(self) -> None:
+        """Alpha is the fourth byte."""
+        assert parse_color("#00000000") == (0.0, 0.0, 0.0, 0.0)
+
+    @pytest.mark.parametrize("text", ["ff8000", "#ff80", "#ff8000ff00", "red"])
+    def test_bad_form(self, text: str) -> None:
+        """Other forms are rejected."""
+        with pytest.raises(ValueError, match="must be '#rrggbb'"):
+            parse_color(text)
+
+    def test_bad_digit(self) -> None:
+        """Only hex digits."""
+        with pytest.raises(ValueError, match="non-hex digit"):
+            parse_color("#gg0000")
+
+
+class TestSettings:
+    """Frozen settings."""
+
+    def test_style_default_and_frozen(self) -> None:
+        """Unknown layers get an empty style; mappings cannot change."""
+        settings = DisplaySettings(
+            ViewSettings("landform", 0, 100, 12, 1.1),
+            KeySettings("tab", "shift+tab", "]", "["),
+            Palette((0, 0, 0, 1), (0, 0, 0, 1), (0.5, 0.5, 0.5, 1), 1.0),
+            {"landform": LayerStyle({"hills": (1, 0, 0, 1)})},
+        )
+        assert settings.style("surface") == LayerStyle()
+        with pytest.raises(TypeError):
+            settings.styles["x"] = LayerStyle()  # type: ignore[index]
+        with pytest.raises(TypeError):
+            settings.style("landform").colors["x"] = (0, 0, 0, 1)  # type: ignore[index]

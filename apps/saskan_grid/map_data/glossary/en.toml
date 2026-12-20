@@ -1,0 +1,93 @@
+#:schema ../../src/saskan_grid/data/schemas/glossary.schema.json
+# English display text, keyed by i18n tag (ADR-005 §5, DD-006).
+#
+# A tag is its own path: under [landform], `hills = "Hills"` is the tag
+# landform.hills. A tag with no entry is shown as the tag itself.
+# Texts in {braces} are filled in by the app, e.g. {day}.
+
+[ui]
+hud.day = "Day {day}"
+legend.no_data = "No data"
+legend.none = "Unclaimed"
+legend.more = "+{count} more"
+
+# --- Registry ---
+
+[layer]
+elevation_m.name = "Elevation"
+water_fraction.name = "Water fraction"
+surface.name = "Surface"
+landform.name = "Landform"
+polity.name = "Polity"
+claims.name = "Claims"
+districts.name = "Districts"
+
+[category]
+geographic = "Geographic"
+political = "Political"
+people = "People"
+transport = "Transport"
+cultural = "Cultural"
+
+[unit]
+m = "m"
+km = "km"
+km2 = "km²"
+people = "people"
+people_per_km2 = "people / km²"
+km_per_day = "km / day"
+fraction = "(fraction)"
+
+[surface]
+land = "Land"
+water = "Water"
+mixed = "Coast"
+
+[landform]
+plains = "Plains"
+hills = "Hills"
+mountains = "Mountains"
+plateau = "Plateau"
+valley = "Valley"
+basin = "Basin"
+desert = "Desert"
+
+# --- Polities ---
+
+[land]
+saskantinon.name = "Saskan Lands"
+komikol.name = "Komikol Lands"
+krunkinotto.name = "Krunkinotto"
+
+[region]
+kahila_lands.name = "Kahila Lands"
+fatunik_dominion.name = "Fatunik Dominion"
+
+[province]
+kahilabeq.name = "Kahilabeq"
+kahilaqor.name = "Kahilaqor"
+kahilakol.name = "Kahilakol"
+east_komikol.name = "East Komikol"
+west_komikol.name = "West Komikol"
+komikol_islands.name = "Komikol Islands"
+# Test placeholders, not lore.
+test_fatunik.name = "Fatunik province (test)"
+test_fatunik.later_name = "Fatunik province, renamed (test)"
+
+[polity_title]
+dominion = "Dominion"
+
+# --- Districts (test placeholders, not lore) ---
+
+[district]
+test_hinterland.name = "Hinterland (test)"
+test_cultural.name = "Cultural area (test)"
+
+[district_kind]
+hinterland = "Hinterland"
+cultural = "Cultural area"
+
+# --- Sources ---
+
+[source]
+testbed.name = "Test bed"

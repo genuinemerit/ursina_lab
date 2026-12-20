@@ -58,6 +58,8 @@ ignore_missing_imports = true
 [tool.pylint.main]
 py-version = "3.12"
 source-roots = ["apps/saskan_grid/src"]
+# Let pylint import Panda3D's compiled modules (e.g. panda3d.core).
+extension-pkg-allow-list = ["panda3d"]
 
 [tool.pylint.format]
 max-line-length = 88

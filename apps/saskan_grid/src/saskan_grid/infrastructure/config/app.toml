@@ -7,3 +7,13 @@ root = "map_data"
 
 # Dataset folder to load, inside root.
 dataset = "testbed"
+
+[ursina]
+# Ursina's asset folder (fonts, textures, models). Without this, Ursina uses
+# the folder of the running script, which is .venv/bin under poetry run.
+# A relative path is resolved from apps/saskan_grid/.
+asset_folder = "assets"
+
+[i18n]
+# Glossary language: map_data/glossary/<language>.toml.
+language = "en"

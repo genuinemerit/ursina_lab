@@ -13,7 +13,10 @@ from saskan_grid.domain.services import (
 )
 from saskan_grid.infrastructure.config import AppConfig, load_app_config
 from saskan_grid.infrastructure.config.app_config import APP_DIR
-from saskan_grid.infrastructure.map_data import load_configured_dataset
+from saskan_grid.infrastructure.map_data import (
+    load_configured_dataset,
+    load_configured_map,
+)
 
 MARSH = HexCoord(-2, 1, 1)
 KAHILAQOR = HexCoord(0, -1, 1)
@@ -43,6 +46,31 @@ class TestAppConfig:
         assert config.dataset_path.is_dir()
         assert APP_DIR.name == "saskan_grid"
 
+    def test_packaged_ursina_and_i18n(self) -> None:
+        """The shipped config sets the asset folder and English."""
+        config = load_app_config()
+        assert config.asset_folder == APP_DIR / "assets"
+        assert config.asset_folder.is_dir()
+        assert config.glossary_path == APP_DIR / "map_data" / "glossary" / "en.toml"
+
+    def test_optional_tables(self, tmp_path: Path) -> None:
+        """[ursina] and [i18n] are optional, and their fields too."""
+        base = '[map_data]\nroot = "r"\ndataset = "x"\n'
+        for extra in ("", "[ursina]\n[i18n]\n"):
+            config = load_app_config(write(tmp_path, base + extra))
+            assert config.asset_folder == APP_DIR / "assets"
+            assert config.language == "en"
+
+    def test_custom_ursina_and_i18n(self, tmp_path: Path) -> None:
+        """Another asset folder and language are honoured."""
+        text = (
+            '[map_data]\nroot = "r"\ndataset = "x"\n'
+            f'[ursina]\nasset_folder = "{tmp_path}"\n[i18n]\nlanguage = "fr"\n'
+        )
+        config = load_app_config(write(tmp_path, text))
+        assert config.asset_folder == tmp_path
+        assert config.glossary_path.name == "fr.toml"
+
     def test_absolute_root(self, tmp_path: Path) -> None:
         """An absolute root is used as given."""
         path = write(tmp_path, f'[map_data]\nroot = "{tmp_path}"\ndataset = "x"\n')
@@ -60,7 +88,16 @@ class TestAppConfig:
             ('[map_data]\ndataset = "x"\n', "is missing root"),
             ('[map_data]\nroot = "r"\ndataset = ""\n', "non-empty string"),
             ('[map_data]\nroot = "r"\ndataset = 3\n', "non-empty string"),
-            ('[map_data]\nroot = "r"\ndataset = "a/b"\n', "folder name"),
+            ('[map_data]\nroot = "r"\ndataset = "a/b"\n', "plain name"),
+            ('ursina = 3\n[map_data]\nroot = "r"\ndataset = "x"\n', "must be a table"),
+            (
+                '[map_data]\nroot = "r"\ndataset = "x"\n[i18n]\nlanguage = "../en"\n',
+                r"\[i18n\] language must be a plain name",
+            ),
+            (
+                '[map_data]\nroot = "r"\ndataset = "x"\n[ursina]\nasset_folder = ""\n',
+                "non-empty string",
+            ),
         ],
     )
     def test_errors(self, tmp_path: Path, text: str, message: str) -> None:
@@ -152,6 +189,36 @@ class TestConfiguredDataset:
         entry = load_configured_dataset().polities.polities["province.test_fatunik"]
         assert name_on_day(entry, 499) == "province.test_fatunik.name"
         assert name_on_day(entry, 500) == "province.test_fatunik.later_name"
+
+    def test_configured_map(self) -> None:
+        """Registry, dataset and glossary load together."""
+        world = load_configured_map()
+        assert world.glossary.text("landform.hills") == "Hills"
+        assert world.layer_order == (
+            "elevation_m",
+            "water_fraction",
+            "surface",
+            "landform",
+            "polity",
+            "claims",
+            "districts",
+        )
+        assert world.dataset.layers.keys() == set(world.layer_order)
+
+    def test_glossary_covers_testbed(self) -> None:
+        """Every label the test bed shows has English text."""
+        world = load_configured_map()
+        texts = world.glossary.texts
+        for name, definition in world.registry.layers.items():
+            assert f"layer.{name}.name" in texts
+            assert f"category.{definition.category}" in texts
+            for value in definition.values:
+                assert f"{name}.{value}" in texts
+        entries = [*world.dataset.polities.polities.values()]
+        entries += [*world.dataset.districts.values()]
+        for entry in entries:
+            for record in entry.names:
+                assert record.name in texts
 
     def test_custom_configs(self, tmp_path: Path) -> None:
         """Other app.toml and grid.toml files are honoured."""

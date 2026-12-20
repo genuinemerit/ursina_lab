@@ -8,10 +8,13 @@ is given. Relative paths are resolved from the app folder,
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from saskan_grid.infrastructure.config.toml_config import read_config, text
 
 DEFAULT_CONFIG_NAME = "app.toml"
+DEFAULT_ASSET_FOLDER = "assets"
+DEFAULT_LANGUAGE = "en"
 
 # apps/saskan_grid/, found from src/saskan_grid/infrastructure/config/.
 APP_DIR = Path(__file__).resolve().parents[4]
@@ -22,12 +25,17 @@ class AppConfig:
     """Application settings.
 
     Attributes:
-        map_data_root: Folder holding registry.toml and dataset folders.
+        map_data_root: Folder holding registry.toml, the glossary folder
+            and dataset folders.
         dataset: Name of the dataset folder to load.
+        asset_folder: Ursina's asset folder (fonts, textures, models).
+        language: Glossary language, e.g. "en".
     """
 
     map_data_root: Path
     dataset: str
+    asset_folder: Path = APP_DIR / DEFAULT_ASSET_FOLDER
+    language: str = DEFAULT_LANGUAGE
 
     @property
     def registry_path(self) -> Path:
@@ -38,6 +46,11 @@ class AppConfig:
     def dataset_path(self) -> Path:
         """The active dataset folder."""
         return self.map_data_root / self.dataset
+
+    @property
+    def glossary_path(self) -> Path:
+        """The glossary file for the configured language."""
+        return self.map_data_root / "glossary" / f"{self.language}.toml"
 
 
 def load_app_config(path: Path | None = None) -> AppConfig:
@@ -56,9 +69,40 @@ def load_app_config(path: Path | None = None) -> AppConfig:
     if not isinstance(table, dict):
         raise ValueError(f"{source}: no [map_data] table")
     root = Path(text(table, "root", "map_data", source))
-    dataset = text(table, "dataset", "map_data", source)
-    if Path(dataset).name != dataset:
+    dataset = _name(table, "dataset", "map_data", source)
+    ursina = _table(data, "ursina", source)
+    assets = DEFAULT_ASSET_FOLDER
+    if "asset_folder" in ursina:
+        assets = text(ursina, "asset_folder", "ursina", source)
+    i18n = _table(data, "i18n", source)
+    language = DEFAULT_LANGUAGE
+    if "language" in i18n:
+        language = _name(i18n, "language", "i18n", source)
+    return AppConfig(
+        map_data_root=_resolve(root),
+        dataset=dataset,
+        asset_folder=_resolve(Path(assets)),
+        language=language,
+    )
+
+
+def _resolve(path: Path) -> Path:
+    return path if path.is_absolute() else APP_DIR / path
+
+
+def _table(data: dict[str, Any], name: str, source: str) -> dict[str, Any]:
+    """Return an optional table, or {} if it is absent."""
+    table = data.get(name, {})
+    if not isinstance(table, dict):
+        raise ValueError(f"{source}: [{name}] must be a table")
+    return table
+
+
+def _name(table: dict[str, Any], name: str, table_name: str, source: str) -> str:
+    """Return a string field that must be a plain file or folder name."""
+    value = text(table, name, table_name, source)
+    if Path(value).name != value:
         raise ValueError(
-            f"{source}: [map_data] dataset must be a folder name, got {dataset!r}"
+            f"{source}: [{table_name}] {name} must be a plain name, got {value!r}"
         )
-    return AppConfig(root if root.is_absolute() else APP_DIR / root, dataset)
+    return value

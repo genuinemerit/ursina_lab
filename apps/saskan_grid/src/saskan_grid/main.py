@@ -1,28 +1,64 @@
-"""Saskan Grid - Application entry point."""
+"""Saskan Grid - application entry point: wires config, data and views."""
 
-from ursina import Text, Ursina, color, window
+from pathlib import Path
+
+from panda3d.core import getModelPath
+from ursina import Ursina, application, color, window
+
+from saskan_grid.domain.services.layout import hexes_in_extent
+from saskan_grid.infrastructure.config import load_app_config, load_display_settings
+from saskan_grid.infrastructure.map_data import load_configured_map
+from saskan_grid.presentation.camera.top_down import place_top_down
+from saskan_grid.presentation.controllers.view_controller import ViewController
+from saskan_grid.presentation.entities.grid_view import GridView
+from saskan_grid.presentation.entities.hud import Hud
+from saskan_grid.presentation.frame import FrameBuilder
+from saskan_grid.presentation.hud_content import HudWriter
+from saskan_grid.presentation.view_state import ViewState
+
+
+def set_asset_folder(folder: Path) -> None:
+    """
+    Point Ursina at the project's asset folder (DD-006 D11).
+
+    Ursina sets its asset folder at import from the running script's folder,
+    which is ``.venv/bin`` under ``poetry run``. This must run before
+    ``Ursina()`` is created.
+    """
+    folder = folder.resolve()
+    application.asset_folder = folder
+    application.scenes_folder = folder / "scenes/"
+    application.scripts_folder = folder / "scripts/"
+    application.fonts_folder = folder / "fonts/"
+    application.textures_compressed_folder = folder / "textures_compressed/"
+    application.models_compressed_folder = folder / "models_compressed/"
+    getModelPath().append_path(str(folder))
 
 
 def main() -> None:
-    """Initialize and run the Saskan Grid application."""
-    app = Ursina()
+    """Load the configured map and show it."""
+    app_config = load_app_config()
+    world = load_configured_map()
+    settings = load_display_settings(world.registry, world.dataset.layers)
+    dataset = world.dataset
+    tiles = hexes_in_extent(dataset.spec, dataset.extent)
 
-    # Configure window
-    window.title = "Saskan Grid"
-    # Note: Default icon warning is harmless; setting icon=None crashes Ursina
-    window.borderless = False
-    window.fullscreen = False
+    set_asset_folder(app_config.asset_folder)
+    app = Ursina(title="Saskan Grid", borderless=False, fullscreen=False)
     window.exit_button.visible = False
     window.fps_counter.enabled = True
-    window.color = color.dark_gray
+    window.color = color.rgba(*settings.palette.background)
 
-    # Placeholder message - grid rendering will be added in DD-006
-    Text(
-        text="Saskan Grid v0.1.0\nGrid rendering coming in DD-006",
-        origin=(0, 0),
-        scale=2,
+    view = settings.view
+    place_top_down(dataset.spec, dataset.extent, view.fit_margin)
+    ViewController(
+        FrameBuilder(
+            HudWriter(dataset, world.glossary, view.legend_max), tuple(tiles), settings
+        ),
+        (GridView(dataset.spec, tiles, settings.palette), Hud()),
+        settings.keys,
+        ViewState.start(world.layer_order, view.layer, view.day, view.day_step),
     )
-
     app.run()
 
 

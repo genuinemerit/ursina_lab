@@ -1,1 +1,1 @@
-"""Tests for presentation layer."""
+"""Tests for the presentation layer (pure modules)."""

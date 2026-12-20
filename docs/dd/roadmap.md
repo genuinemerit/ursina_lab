@@ -42,38 +42,46 @@ District catalog for named areas outside the hierarchy; `cultural` category
 "Polity of a tile on day N" at each level; "districts of a tile"
 Test bed extended with the Kahila example, two foreign lands and two districts
 
-## DD-006: Basic Ursina Window & Grid Rendering
+## DD-006: Grid Rendering — done
 
-Render the L0 grid from domain layout (km → Ursina x/z)
-Colour tiles by a chosen layer; elevation as height (optional)
-Camera setup (top-down view)
+Render the dataset's hexes from the domain layout (1 unit = 1 km; world x/y → Ursina x/z), top-down, north up
+Colour tiles by any layer on any day; keys to switch layer and step days; HUD with legend
+English glossary: display text looked up by i18n tag
+`display.toml` for colours, keys and starting view
 Set Ursina's `application.asset_folder` to a project folder (it defaults to `.venv/bin` under `poetry run`)
 
-## DD-007: Tile Selection & Inspection
+## DD-007: Derived Polity Borders
+
+Province, region and land borders drawn on edges where the resolved polity changes between neighbouring tiles (ADR-008 §1)
+Line weight by level; soft edges for `loose` polities; hatching for claimed tiles
+
+## DD-008: Tile Selection & Inspection
 
 Mouse picking
 Highlight selected tile (glowing border + raise)
 Overlay showing the tile's layer values for the current day
 
-## DD-008: Camera Controls
+## DD-009: Camera Controls
 
 Rotate around grid center
 Zoom in/out
 Pan camera
 
-## DD-009: Reference Underlay & Land/Water Import
+## DD-010: Reference Underlay & Land/Water Import
 
 Inkarnate map as an aligned underlay with adjustable transparency (ADR-007)
 Land/water importer producing `surface` and `water_fraction` at L0
 Import report and source provenance
 
-## DD-010: Polish & Documentation
+## DD-011: Polish & Documentation
 
 User documentation
 Code cleanup
 Performance review
 
 ## Later
+
+Elevation as tile height, once elevation is filled from control points
 
 Elevation control points with inverse-distance fill (ADR-007)
 Population rules, settlement patterns and population groups, land and marine (ADR-008)

@@ -4,6 +4,7 @@ from saskan_grid.domain.models.catalog import Source
 from saskan_grid.domain.models.dataset import Dataset
 from saskan_grid.domain.models.district import District
 from saskan_grid.domain.models.direction import CornerDirection, Direction
+from saskan_grid.domain.models.glossary import Glossary
 from saskan_grid.domain.models.grid import Extent, GridSpec, WorldPoint
 from saskan_grid.domain.models.hex_coord import HexCoord
 from saskan_grid.domain.models.layer import Layer, LayerRecord
@@ -48,6 +49,7 @@ __all__ = [
     "District",
     "Edge",
     "Extent",
+    "Glossary",
     "GridSpec",
     "HexCoord",
     "is_tag_segment",

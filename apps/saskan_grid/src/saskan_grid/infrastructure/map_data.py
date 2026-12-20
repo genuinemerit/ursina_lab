@@ -1,14 +1,55 @@
 """
-Wire configuration and the data layer together to load the active dataset.
+Wire configuration and the data layer together to load the active map:
+the registry, the dataset and the glossary.
 """
 
+from dataclasses import dataclass
 from pathlib import Path
 
+from saskan_grid.data.repositories.glossary_repository import load_glossary
 from saskan_grid.data.repositories.map_repository import load_dataset, load_registry
 from saskan_grid.domain.models.dataset import Dataset
+from saskan_grid.domain.models.glossary import Glossary
 from saskan_grid.domain.models.grid import GridSpec
-from saskan_grid.infrastructure.config.app_config import load_app_config
+from saskan_grid.domain.models.registry import Registry
+from saskan_grid.infrastructure.config.app_config import AppConfig, load_app_config
 from saskan_grid.infrastructure.config.grid_config import load_grid_level
+
+
+@dataclass(frozen=True, slots=True)
+class ConfiguredMap:
+    """The registry, dataset and glossary named in app.toml."""
+
+    registry: Registry
+    dataset: Dataset
+    glossary: Glossary
+
+    @property
+    def layer_order(self) -> tuple[str, ...]:
+        """The dataset's layer names, in registry order."""
+        return tuple(
+            name for name in self.registry.layers if name in self.dataset.layers
+        )
+
+
+def load_configured_map(
+    app_config: Path | None = None, grid_config: Path | None = None
+) -> ConfiguredMap:
+    """
+    Load the registry, the dataset named in app.toml, and the glossary for
+    the configured language, using grid levels from grid.toml.
+
+    Args:
+        app_config: Another app.toml to use instead of the packaged one.
+        grid_config: Another grid.toml to use instead of the packaged one.
+
+    Raises:
+        ValueError: If any config or data file is missing, malformed or
+            inconsistent. The message names the file.
+    """
+    settings = load_app_config(app_config)
+    registry, dataset = _load(settings, grid_config)
+    return ConfiguredMap(registry, dataset, load_glossary(settings.glossary_path))
 
 
 def load_configured_dataset(
@@ -25,10 +66,12 @@ def load_configured_dataset(
         ValueError: If any config or data file is missing, malformed or
             inconsistent. The message names the file.
     """
-    settings = load_app_config(app_config)
+    return _load(load_app_config(app_config), grid_config)[1]
 
+
+def _load(settings: AppConfig, grid_config: Path | None) -> tuple[Registry, Dataset]:
     def spec_for_level(level: str) -> GridSpec:
         return load_grid_level(level, grid_config).spec
 
     registry = load_registry(settings.registry_path)
-    return load_dataset(settings.dataset_path, registry, spec_for_level)
+    return registry, load_dataset(settings.dataset_path, registry, spec_for_level)

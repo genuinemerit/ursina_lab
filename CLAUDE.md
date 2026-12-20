@@ -12,10 +12,10 @@ This repository (`ursina_lab`) holds **Saskan Grid** (`apps/saskan_grid`, packag
 
 Development follows a numbered sequence of detailed designs, DD-NNN (see `docs/dd/roadmap.md`):
 
-- **Done**: DD-001 (scaffolding), DD-002 (domain hex math), DD-003 (flat-top `Direction` names, `HexCoord(q, r, s)`, edge/corner addressing, `GridSpec` and hex ↔ km layout, grid config in TOML), DD-004 (TOML property registry, `num`/`enum` layers, time validity, sources, dataset loading with JSON Schema and meaning checks, 12x12 test bed), DD-005 (polity catalog land → region → province with memberships, district catalog, `ref`/`refs` kinds, `polity`/`claims`/`districts` layers, `polity_at`/`districts_at` queries)
-- **Next**: DD-006 (basic Ursina window and grid rendering)
-- The app currently opens an Ursina window with a placeholder message; no grid is rendered yet.
-- `presentation/` is an empty placeholder. `infrastructure/config/` holds `grid.toml` and `app.toml` with their loaders; `infrastructure/map_data.py` loads the configured dataset.
+- **Done**: DD-001 (scaffolding), DD-002 (domain hex math), DD-003 (flat-top `Direction` names, `HexCoord(q, r, s)`, edge/corner addressing, `GridSpec` and hex ↔ km layout, grid config in TOML), DD-004 (TOML property registry, `num`/`enum` layers, time validity, sources, dataset loading with JSON Schema and meaning checks, 12x12 test bed), DD-005 (polity catalog land → region → province with memberships, district catalog, `ref`/`refs` kinds, `polity`/`claims`/`districts` layers, `polity_at`/`districts_at` queries), DD-006 (grid rendering: one tile mesh coloured by any layer on any day, outline mesh, HUD with legend, Tab / Shift+Tab and `]` / `[` keys, English glossary, `display.toml`, Ursina asset folder)
+- **Next**: DD-007 (derived polity borders)
+- `presentation/`: pure modules (`scene.py`, `coloring.py`, `hud_content.py`, `frame.py`, `view_state.py`, `style.py`; no Ursina imports, fully tested) and thin Ursina modules (`entities/`, `camera/`, `controllers/`; checked by running the app, not unit-tested).
+- `infrastructure/config/` holds `grid.toml`, `app.toml` (map data, `[ursina]` asset folder, `[i18n]` language) and `display.toml` (starting view, keys, colours, layer styles) with their loaders; `infrastructure/map_data.py` loads the configured map (registry, dataset, glossary).
 
 ## Environment
 
@@ -51,7 +51,7 @@ source poetry_activate                  # wraps `poetry env activate`
 
 - `apps/saskan_grid/src/saskan_grid/` - App code, in src layout
 - `apps/saskan_grid/tests/` - Tests, mirroring the layer layout
-- `apps/saskan_grid/map_data/` - Map data (project content, not code): `registry.toml` (layer definitions) and one folder per dataset (`dataset.toml`, `sources.toml`, optional `polities.toml` and `districts.toml`, `layers/<layer>.toml`). `app.toml` names the active dataset (currently `testbed`). Each file has a `#:schema` comment pointing at `src/saskan_grid/data/schemas/`
+- `apps/saskan_grid/map_data/` - Map data (project content, not code): `registry.toml` (layer definitions), `glossary/<language>.toml` (display text by tag) and one folder per dataset (`dataset.toml`, `sources.toml`, optional `polities.toml` and `districts.toml`, `layers/<layer>.toml`). `app.toml` names the active dataset (currently `testbed`). Each file has a `#:schema` comment pointing at `src/saskan_grid/data/schemas/`
 - `docs/` - All documentation; none inside `apps/`:
   - `docs/README.md` (index and status)
   - `docs/dd/` - detailed designs: `roadmap.md` (the DD sequence) and `dd-NNN-*.md`
@@ -86,7 +86,7 @@ Reference: <https://www.redblobgames.com/grids/hexagons/>
 
 - Data is organized as **layers** (one property over one grid level) plus **catalogs** of named entities; layers reference catalog ids.
 - **Real units only** (m, km, km², people, km/day, fractions). Never store per-hex quantities. Each property declares its aggregation rule.
-- **Text is always an i18n tag** (e.g. `settlement.byenung.name`), never display text.
+- **Text is always an i18n tag** (e.g. `settlement.byenung.name`), never display text. Display text lives in the glossary, keyed by tag (ADR-005 amendment); a missing tag shows as itself.
 - **Time is an integer day count**; records carry `valid_from` (inclusive) / `valid_to` (exclusive).
 - Places are tiles, edges (each hex owns N, NE, SE) and corners (each hex owns E, W). Rivers run on edges; roads run through tiles; coastlines and drawn shapes are derived, not stored.
 - World frame: km, x east, y north, fixed origin at the centre of `docs/references/Saskan_map.jpg`. Levels L0–L3 are 40 km / 2 km / 100 m / 5 m hexes (k = 20); only L0 is built now.
@@ -113,6 +113,12 @@ Reference: <https://www.redblobgames.com/grids/hexagons/>
 - Presentation layer consumes domain models
 - Code must pass black, mypy (strict), and pylint (10.00) cleanly
 - Prefer the simplest design that meets the goal; keep ADRs and design docs well under ~5 pages
+
+## Rendering Notes
+
+- 1 scene unit = 1 km; world (x_km, y_km) → Ursina (x, 0, z). Camera looks straight down, north up.
+- Every layer draws without configuration (gradients for `num`, generated stable colours for enum values and ids); `display.toml` styles override.
+- `apps/saskan_grid/assets/` is Ursina's asset folder, set in `main.py` before `Ursina()` is created.
 
 ## Known Harmless Startup Noise
 

@@ -1,0 +1,54 @@
+# Saskan Grid display configuration (DD-006).
+# Colours are "#rrggbb" or "#rrggbbaa".
+
+[view]
+layer = "landform"      # layer shown at start; must be in the dataset
+day = 0                 # day shown at start
+day_step = 100          # days per key press
+legend_max = 12         # most polity / district entries in the legend
+fit_margin = 1.1        # space around the map when the camera fits it (1 = none)
+
+[keys]
+# Ursina key names; modifiers are written "shift+tab", "control+x".
+next_layer = "tab"
+previous_layer = "shift+tab"
+day_forward = "]"
+day_back = "["
+
+[colors]
+background = "#2b2b2b"
+outline = "#1a1a1a"
+no_data = "#555555"
+outline_thickness = 1.5   # pixels
+
+# Optional colours by layer, overriding generated ones.
+#   num layers:       low and high, the ends of the gradient
+#   enum layers:      a colour per value
+#   ref / refs layers: a colour per catalog id (quote ids: "province.kahilaqor"),
+#                     and "none" for ref layers
+# Values and ids with no colour here get a stable generated colour.
+
+[layers.surface]
+land = "#a8c686"
+water = "#4a7fb5"
+mixed = "#8fb3a8"
+
+[layers.landform]
+plains = "#c8d99a"
+hills = "#a9b97a"
+mountains = "#8c7a6b"
+plateau = "#b8a27a"
+valley = "#9fc98a"
+basin = "#7fae8f"
+desert = "#e3cf9a"
+
+[layers.elevation_m]
+low = "#3f7f4f"
+high = "#f0ece0"
+
+[layers.water_fraction]
+low = "#c8d99a"
+high = "#2f5f9f"
+
+[layers.polity]
+none = "#6b6b6b"
