@@ -87,6 +87,7 @@ Import report and source provenance (ADR-007)
 User documentation
 Code cleanup
 Performance review
+Distance measuring: "as the crow flies" km between two points, shown as a line with a label; started by a left-button drag (a drag past a few pixels measures, a click still selects) or by a measure-mode key if a drag proves awkward
 
 ## Later
 
