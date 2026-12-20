@@ -12,9 +12,9 @@ This repository (`ursina_lab`) holds **Saskan Grid** (`apps/saskan_grid`, packag
 
 Development follows a numbered sequence of detailed designs, DD-NNN (see `docs/dd/roadmap.md`):
 
-- **Done**: DD-001 (scaffolding), DD-002 (domain hex math), DD-003 (flat-top `Direction` names, `HexCoord(q, r, s)`, edge/corner addressing, `GridSpec` and hex ↔ km layout, grid config in TOML), DD-004 (TOML property registry, `num`/`enum` layers, time validity, sources, dataset loading with JSON Schema and meaning checks, 12x12 test bed), DD-005 (polity catalog land → region → province with memberships, district catalog, `ref`/`refs` kinds, `polity`/`claims`/`districts` layers, `polity_at`/`districts_at` queries), DD-006 (grid rendering: one tile mesh coloured by any layer on any day, outline mesh, HUD with legend, Tab / Shift+Tab and `]` / `[` keys, English glossary, `display.toml`, Ursina asset folder), DD-007 (derived borders: `domain/services/borders.py`, dashed and loose lines, claim hatching, `b` toggle, Ctrl+W quit)
-- **Next**: DD-008 (tile selection and inspection)
-- `presentation/`: pure modules (`scene.py`, `coloring.py`, `hud_content.py`, `frame.py`, `view_state.py`, `style.py`; no Ursina imports, fully tested) and thin Ursina modules (`entities/`, `camera/`, `controllers/`; checked by running the app, not unit-tested).
+- **Done**: DD-001 (scaffolding), DD-002 (domain hex math), DD-003 (flat-top `Direction` names, `HexCoord(q, r, s)`, edge/corner addressing, `GridSpec` and hex ↔ km layout, grid config in TOML), DD-004 (TOML property registry, `num`/`enum` layers, time validity, sources, dataset loading with JSON Schema and meaning checks, 12x12 test bed), DD-005 (polity catalog land → region → province with memberships, district catalog, `ref`/`refs` kinds, `polity`/`claims`/`districts` layers, `polity_at`/`districts_at` queries), DD-006 (grid rendering: one tile mesh coloured by any layer on any day, outline mesh, HUD with legend, Tab / Shift+Tab and `]` / `[` keys, English glossary, `display.toml`, Ursina asset folder), DD-007 (derived borders: `domain/services/borders.py`, dashed and loose lines, claim hatching, `b` toggle, Ctrl+W quit), DD-008 (tile selection and inspection: `picking.py` mouse ray onto the map plane, `SelectionView` hover/selection outlines, `InspectorPanel` from `inspector_content.py`, shared value text in `labels.py`, Escape clears)
+- **Next**: DD-009 (camera controls)
+- `presentation/`: pure modules (`scene.py`, `coloring.py`, `labels.py`, `hud_content.py`, `inspector_content.py`, `picking.py`, `frame.py`, `view_state.py`, `style.py`; no Ursina imports, fully tested) and thin Ursina modules (`entities/`, `camera/`, `controllers/`; checked by running the app, not unit-tested).
 - `infrastructure/config/` holds `grid.toml`, `app.toml` (map data, `[ursina]` asset folder, `[i18n]` language) and `display.toml` (starting view, keys, colours, layer styles) with their loaders; `infrastructure/map_data.py` loads the configured map (registry, dataset, glossary).
 
 ## Environment
@@ -118,7 +118,8 @@ Reference: <https://www.redblobgames.com/grids/hexagons/>
 
 - 1 scene unit = 1 km; world (x_km, y_km) → Ursina (x, 0, z). Camera looks straight down, north up.
 - Every layer draws without configuration (gradients for `num`, generated stable colours for enum values and ids); `display.toml` styles override.
-- Lines (outline, borders, hatching) are drawn with no depth test, ordered by slot in Panda3D's "fixed" bin; this relies on the map being flat.
+- Lines (outline, borders, hatching) and selection marks are drawn with no depth test, ordered by slot in Panda3D's "fixed" bin (outline 0, selection fill 1, borders from 2, hover 50, selection 51); this relies on the map being flat.
+- Mouse picking casts the camera-lens ray onto the y = 0 plane (`camera.lens.extrude`, then `picking.pick`); there are no colliders.
 - `apps/saskan_grid/assets/` is Ursina's asset folder, set in `main.py` before `Ursina()` is created.
 
 ## Known Harmless Startup Noise

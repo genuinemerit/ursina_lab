@@ -56,11 +56,11 @@ Province, region and land borders drawn on edges where the resolved polity chang
 Line weight by level; soft edges for `loose` polities; hatching for claimed tiles
 Add-on: Ctrl+W quits the app (a `quit` key in `display.toml`, default `"control+w"`)
 
-## DD-008: Tile Selection & Inspection
+## DD-008: Tile Selection & Inspection — done
 
-Mouse picking
-Highlight selected tile (glowing border + raise)
-Overlay showing the tile's layer values for the current day
+Mouse picking (a ray onto the map plane; no colliders)
+Hover outline; selected tile outlined and lightly filled (no raise or glow); Escape or a click off the map clears
+Inspector panel: the tile's land, region and province and every layer's value on the current day, with source and dates
 
 ## DD-009: Camera Controls
 

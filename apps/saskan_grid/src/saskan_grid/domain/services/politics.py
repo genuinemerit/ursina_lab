@@ -14,6 +14,7 @@ from saskan_grid.domain.models.layer import Layer
 from saskan_grid.domain.models.polity import Polity, PolityCatalog, PolityLevel
 from saskan_grid.domain.models.registry import NONE, LayerValue
 from saskan_grid.domain.models.time import Day
+from saskan_grid.domain.services.timeline import record_on_day
 
 POLITY_LAYER = "polity"
 DISTRICTS_LAYER = "districts"
@@ -24,10 +25,8 @@ _RANK = {PolityLevel.PROVINCE: 0, PolityLevel.REGION: 1, PolityLevel.LAND: 2}
 
 def value_on_day(layer: Layer, tile: HexCoord, day: Day) -> LayerValue | None:
     """Return the tile's value in the layer on the day, or None if it has none."""
-    for record in layer.records:
-        if tile in record.tiles and record.validity.contains(day):
-            return record.value
-    return None
+    record = record_on_day(layer, tile, day)
+    return None if record is None else record.value
 
 
 def name_on_day(entry: Polity | District, day: Day) -> str | None:

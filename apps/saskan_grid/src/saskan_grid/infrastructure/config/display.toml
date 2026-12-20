@@ -8,6 +8,9 @@ day_step = 100          # days per key press
 legend_max = 12         # most polity / district entries in the legend
 fit_margin = 1.1        # space around the map when the camera fits it (1 = none)
 
+[window]
+show_fps = true         # frame-rate counter, top right (optional; default true)
+
 [keys]
 # Ursina key names; modifiers are written "shift+tab", "control+x".
 next_layer = "tab"
@@ -16,6 +19,7 @@ day_forward = "]"
 day_back = "["
 toggle_borders = "b"     # show / hide borders and claim hatching
 quit = "control+w"
+clear_selection = "escape"  # a click off the map also clears the selection
 
 [colors]
 background = "#2b2b2b"
@@ -49,6 +53,27 @@ gap_km = 4.0
 color = "#8b1a1ab0"
 thickness = 1.0
 spacing_km = 6.0
+
+# The selected tile (left click) and the tile under the mouse (DD-008).
+[selection]
+color = "#ffd84a"
+thickness = 4.0         # pixels
+fill = "#ffffff30"      # light wash over the selected tile
+
+[selection.hover]
+color = "#ffffffb0"
+thickness = 2.0
+
+# Inspector panel, top right, for the selected tile. Ursina UI units:
+# the window is 1 high and (aspect ratio) wide.
+[inspector]
+width = 0.62
+text_scale = 0.8
+# Positions read as km east and south of this world point: the north-west
+# corner of docs/references/Saskan_map.jpg (ADR-007 alignment), so every
+# tile on the map has a positive position.
+origin_x_km = -987.6
+origin_y_km = 740.7
 
 # Optional colours by layer, overriding generated ones.
 #   num layers:       low and high, the ends of the gradient

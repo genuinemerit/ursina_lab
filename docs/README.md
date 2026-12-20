@@ -9,7 +9,8 @@ For what Saskan Grid is and how its grid is designed, see the [project README](.
 - Done: polities (land → region → province) with memberships over time, districts, `ref` / `refs` layers, and queries for who holds a tile on day N (DD-005)
 - Done: grid rendering: the test bed drawn from above, coloured by any layer on any day, with keys to switch layer (Tab) and step days (`]` / `[`), a legend, and display text from an English glossary (DD-006)
 - Done: polity borders derived from the polity layer and memberships: land, region and province lines, soft lines for loose polities, hatching for claims; `b` toggles them, Ctrl+W quits (DD-007)
-- Next: tile selection and inspection (DD-008)
+- Done: tile selection and inspection: hover outline, click to select, and a panel listing the tile's polities and every layer's value, source and dates on the day shown; Escape clears (DD-008)
+- Next: camera controls (DD-009)
 
 ## Contents
 

@@ -16,6 +16,7 @@ from saskan_grid.domain.services.borders import borders_on_day, claimed_on_day
 from saskan_grid.domain.services.timeline import layer_on_day
 from saskan_grid.presentation.coloring import Colorer
 from saskan_grid.presentation.hud_content import HudContent, HudWriter
+from saskan_grid.presentation.inspector_content import InspectorWriter
 from saskan_grid.presentation.scene import MeshData, edge_mesh, hatch_mesh
 from saskan_grid.presentation.style import DisplaySettings, LineStyle, Rgba
 from saskan_grid.presentation.view_state import ViewState
@@ -60,11 +61,13 @@ class FrameBuilder:
         writer: HUD text writer; it holds the dataset and glossary.
         tiles: The tiles drawn, in mesh order.
         settings: Display settings.
+        inspector: Inspector panel writer for the selected tile (DD-008).
     """
 
     writer: HudWriter
     tiles: tuple[HexCoord, ...]
     settings: DisplaySettings
+    inspector: InspectorWriter
 
     def build(self, state: ViewState) -> Frame:
         """Return the colours and HUD text for the state's layer and day."""

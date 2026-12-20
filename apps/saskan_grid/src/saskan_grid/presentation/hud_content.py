@@ -7,17 +7,14 @@ values, the entry's name on the day for polities and districts, and ``ui.*``
 for the HUD's own words. Nothing here imports Ursina.
 """
 
-from collections.abc import Mapping
 from dataclasses import dataclass
 
 from saskan_grid.domain.models.dataset import Dataset
-from saskan_grid.domain.models.district import District
 from saskan_grid.domain.models.glossary import Glossary
-from saskan_grid.domain.models.polity import Polity
 from saskan_grid.domain.models.registry import NONE, ValueKind
 from saskan_grid.domain.models.time import Day
-from saskan_grid.domain.services.politics import name_on_day
-from saskan_grid.presentation.coloring import Colorer, LegendItem, legend_items
+from saskan_grid.presentation.coloring import Colorer, legend_items
+from saskan_grid.presentation.labels import Labeler
 from saskan_grid.presentation.style import Rgba
 
 SEPARATOR = "  ·  "
@@ -38,14 +35,6 @@ class HudContent:
     title: str
     subtitle: str
     legend: tuple[HudLine, ...]
-
-
-def _catalog(dataset: Dataset, name: str | None) -> Mapping[str, Polity | District]:
-    if name == "polities":
-        return dataset.polities.polities
-    if name == "districts":
-        return dataset.districts
-    return {}
 
 
 @dataclass(frozen=True, slots=True)
@@ -82,7 +71,11 @@ class HudWriter:
             )
         )
         items = legend_items(colorer)
-        lines = [HudLine(self._label(colorer, item, day), item.color) for item in items]
+        labeler = Labeler(self.dataset, glossary)
+        lines = [
+            HudLine(labeler.key_text(colorer.definition, item.key, day), item.color)
+            for item in items
+        ]
         is_ref = definition.kind in (ValueKind.REF, ValueKind.REFS)
         if is_ref:
             # "none" first, then by display name.
@@ -98,16 +91,3 @@ class HudWriter:
         if no_data is not None:
             lines.append(HudLine(glossary.text("ui.legend.no_data"), no_data))
         return HudContent(title, subtitle, tuple(lines))
-
-    def _label(self, colorer: Colorer, item: LegendItem, day: Day) -> str:
-        definition = colorer.definition
-        glossary = self.glossary
-        if isinstance(item.key, float):
-            return f"{item.key:g} {glossary.text(f'unit.{definition.unit}')}"
-        if definition.kind is ValueKind.ENUM:
-            return glossary.text(f"{definition.name}.{item.key}")
-        if item.key == NONE:
-            return glossary.text("ui.legend.none")
-        entry = _catalog(self.dataset, definition.catalog).get(item.key)
-        name = None if entry is None else name_on_day(entry, day)
-        return glossary.text(name or item.key)

@@ -12,8 +12,9 @@ from ursina import Entity, Mesh, color
 from saskan_grid.presentation.frame import LineGroup
 
 # Draw-order slot of the first group in Panda3D's "fixed" bin. The tile
-# outline uses slot 0 (Ursina's always_on_top); groups follow in order.
-FIRST_SLOT = 1
+# outline uses slot 0 (Ursina's always_on_top) and the selection fill slot 1
+# (see selection_view); groups follow in order.
+FIRST_SLOT = 2
 
 
 class BorderView(Entity):  # type: ignore[misc]

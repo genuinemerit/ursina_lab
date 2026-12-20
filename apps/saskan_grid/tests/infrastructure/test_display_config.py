@@ -11,6 +11,7 @@ from saskan_grid.domain.models import (
     Registry,
     Unit,
     ValueKind,
+    WorldPoint,
 )
 from saskan_grid.infrastructure.config import load_display_settings
 from saskan_grid.infrastructure.map_data import load_configured_map
@@ -58,6 +59,9 @@ day_step = 100
 legend_max = 12
 fit_margin = 1.1
 
+[window]
+show_fps = false
+
 [keys]
 next_layer = "tab"
 previous_layer = "shift+tab"
@@ -65,6 +69,7 @@ day_forward = "]"
 day_back = "["
 toggle_borders = "b"
 quit = "control+w"
+clear_selection = "escape"
 
 [colors]
 background = "#2b2b2b"
@@ -93,6 +98,21 @@ gap_km = 3.0
 color = "#7a1f1fb0"
 thickness = 1.0
 spacing_km = 6.0
+
+[selection]
+color = "#ffd84a"
+thickness = 4.0
+fill = "#ffffff30"
+
+[selection.hover]
+color = "#ffffffb0"
+thickness = 2.0
+
+[inspector]
+width = 0.6
+text_scale = 0.8
+origin_x_km = -987.6
+origin_y_km = 740.7
 
 [layers.landform]
 hills = "#a9b97a"
@@ -140,6 +160,25 @@ class TestDisplaySettings:
         assert settings.borders.land.dash is None
         assert settings.claims.spacing_km == 6.0
         assert settings.claims.line.color[3] == pytest.approx(0xB0 / 255)
+        assert not settings.view.show_fps
+        assert settings.keys.clear_selection == "escape"
+        assert settings.selection.outline.thickness == 4.0
+        assert settings.selection.fill[3] == pytest.approx(0x30 / 255)
+        assert settings.selection.hover.thickness == 2.0
+        assert settings.inspector.width == 0.6
+        assert settings.inspector.origin == WorldPoint(-987.6, 740.7)
+
+    def test_window_shape(self, tmp_path: Path) -> None:
+        """[window] must be a table."""
+        text = "window = 3\n" + DISPLAY.replace("[window]\nshow_fps = false\n", "")
+        with pytest.raises(ValueError, match=r"\[window\] must be a table"):
+            load(tmp_path, text)
+
+    def test_fps_default(self, tmp_path: Path) -> None:
+        """Without a [window] table the frame-rate counter is shown."""
+        assert load(
+            tmp_path, DISPLAY.replace("[window]\nshow_fps = false\n", "")
+        ).view.show_fps
 
     def test_packaged(self) -> None:
         """The shipped display.toml fits the test bed."""
@@ -196,6 +235,16 @@ class TestDisplaySettings:
             ),
             ("spacing_km = 6.0", "spacing_km = 0", "spacing_km must be positive"),
             ('quit = "control+w"', "quit = 3", r"\[keys\] quit"),
+            ("show_fps = false", "show_fps = 1", "show_fps must be true or false"),
+            ("[selection.hover]", "[selection.hovered]", r"no \[selection\.hover\]"),
+            ('fill = "#ffffff30"', 'fill = "white"', r"\[selection\] fill: "),
+            ("width = 0.6", "width = 0", "width must be positive"),
+            (
+                "origin_y_km = 740.7",
+                "origin_y = 740.7",
+                r"\[inspector\] is missing origin_y_km",
+            ),
+            ("[inspector]", "[inspect]", r"no \[inspector\] table"),
         ],
     )
     def test_errors(self, tmp_path: Path, old: str, new: str, message: str) -> None:

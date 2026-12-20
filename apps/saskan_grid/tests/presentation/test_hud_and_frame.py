@@ -10,6 +10,7 @@ from saskan_grid.infrastructure.map_data import ConfiguredMap, load_configured_m
 from saskan_grid.presentation.coloring import Colorer
 from saskan_grid.presentation.frame import FrameBuilder
 from saskan_grid.presentation.hud_content import HudLine, HudWriter
+from saskan_grid.presentation.inspector_content import InspectorWriter
 from saskan_grid.presentation.style import LayerStyle
 from saskan_grid.presentation.view_state import ViewState
 
@@ -28,7 +29,14 @@ def builder(world: ConfiguredMap, legend_max: int = 12) -> FrameBuilder:
     dataset = world.dataset
     tiles = tuple(hexes_in_extent(dataset.spec, dataset.extent))
     settings = load_display_settings(world.registry, dataset.layers)
-    return FrameBuilder(HudWriter(dataset, world.glossary, legend_max), tiles, settings)
+    return FrameBuilder(
+        HudWriter(dataset, world.glossary, legend_max),
+        tiles,
+        settings,
+        InspectorWriter(
+            dataset, world.glossary, world.layer_order, settings.inspector.origin
+        ),
+    )
 
 
 def state(world: ConfiguredMap, layer: str, day: int) -> ViewState:

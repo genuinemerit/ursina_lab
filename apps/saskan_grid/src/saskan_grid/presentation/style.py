@@ -9,6 +9,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from types import MappingProxyType
 
+from saskan_grid.domain.models.grid import WorldPoint
+
 # Red, green, blue, alpha, each from 0 to 1.
 Rgba = tuple[float, float, float, float]
 
@@ -67,6 +69,7 @@ class ViewSettings:
         day_step: Days per key press.
         legend_max: Most ref / refs entries in the legend.
         fit_margin: Space around the extent when the camera fits it (1 = none).
+        show_fps: Whether the frame-rate counter is shown (``[window]``).
     """
 
     layer: str
@@ -74,6 +77,7 @@ class ViewSettings:
     day_step: int
     legend_max: int
     fit_margin: float
+    show_fps: bool = True
 
 
 @dataclass(frozen=True, slots=True)
@@ -86,6 +90,7 @@ class KeySettings:
     day_back: str
     toggle_borders: str
     quit: str
+    clear_selection: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -141,6 +146,39 @@ class ClaimStyle:
 
 
 @dataclass(frozen=True, slots=True)
+class SelectionStyle:
+    """
+    How the hovered and selected tiles are marked (DD-008 D3).
+
+    Attributes:
+        outline: The selected tile's outline.
+        fill: A light fill over the selected tile.
+        hover: The outline of the tile under the mouse.
+    """
+
+    outline: LineStyle
+    fill: Rgba
+    hover: LineStyle
+
+
+@dataclass(frozen=True, slots=True)
+class InspectorSettings:
+    """
+    The inspector panel.
+
+    Attributes:
+        width: Panel width in Ursina UI units (the window is 1 high).
+        text_scale: Text scale.
+        origin: World point that positions are given from, east and south;
+            the north-west corner of the reference map, so they read positive.
+    """
+
+    width: float
+    text_scale: float
+    origin: WorldPoint
+
+
+@dataclass(frozen=True, slots=True)
 class DisplaySettings:
     """Everything ``display.toml`` configures."""
 
@@ -149,6 +187,8 @@ class DisplaySettings:
     palette: Palette
     borders: BorderSettings
     claims: ClaimStyle
+    selection: SelectionStyle
+    inspector: InspectorSettings
     styles: Mapping[str, LayerStyle] = field(default_factory=dict)
 
     def __post_init__(self) -> None:

@@ -35,7 +35,7 @@ from saskan_grid.domain.services.politics import (
     polity_at,
     value_on_day,
 )
-from saskan_grid.domain.services.timeline import layer_on_day
+from saskan_grid.domain.services.timeline import layer_on_day, record_on_day
 
 __all__ = [
     "CornerDirection",
@@ -61,6 +61,7 @@ __all__ = [
     "opposite",
     "parents_on_day",
     "polity_at",
+    "record_on_day",
     "scale",
     "subtract",
     "tile_corners",

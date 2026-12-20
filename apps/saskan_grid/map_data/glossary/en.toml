@@ -10,6 +10,19 @@ hud.day = "Day {day}"
 legend.no_data = "No data"
 legend.none = "Unclaimed"
 legend.more = "+{count} more"
+inspector.title = "Tile [{q}, {r}]"
+inspector.position = "{east:.0f} km E, {south:.0f} km S"
+inspector.source = "{source}, {days}"
+inspector.always = "always"
+inspector.since = "since day {day}"
+inspector.until = "until day {day}"
+inspector.between = "days {start} to {end}"
+inspector.empty = "None"
+
+[polity_level]
+land = "Land"
+region = "Region"
+province = "Province"
 
 # --- Registry ---
 

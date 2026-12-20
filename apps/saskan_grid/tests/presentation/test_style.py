@@ -2,14 +2,17 @@
 
 import pytest
 
+from saskan_grid.domain.models import WorldPoint
 from saskan_grid.presentation.style import (
     BorderSettings,
     ClaimStyle,
     DisplaySettings,
+    InspectorSettings,
     KeySettings,
     LayerStyle,
     LineStyle,
     Palette,
+    SelectionStyle,
     ViewSettings,
     parse_color,
 )
@@ -48,10 +51,12 @@ class TestSettings:
         """Unknown layers get an empty style; mappings cannot change."""
         settings = DisplaySettings(
             ViewSettings("landform", 0, 100, 12, 1.1),
-            KeySettings("tab", "shift+tab", "]", "[", "b", "control+w"),
+            KeySettings("tab", "shift+tab", "]", "[", "b", "control+w", "escape"),
             Palette((0, 0, 0, 1), (0, 0, 0, 1), (0.5, 0.5, 0.5, 1), 1.0),
             BorderSettings(LINE, LINE, LINE, 0.5),
             ClaimStyle(LINE, 6.0),
+            SelectionStyle(LINE, (1, 1, 1, 0.2), LINE),
+            InspectorSettings(0.6, 0.8, WorldPoint(-987.6, 740.7)),
             {"landform": LayerStyle({"hills": (1, 0, 0, 1)})},
         )
         assert settings.style("surface") == LayerStyle()

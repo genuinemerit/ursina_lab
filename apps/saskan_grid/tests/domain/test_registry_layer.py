@@ -20,7 +20,7 @@ from saskan_grid.domain.models import (
     Validity,
     ValueKind,
 )
-from saskan_grid.domain.services import layer_on_day
+from saskan_grid.domain.services import layer_on_day, record_on_day
 
 A = HexCoord(0, 0, 0)
 B = HexCoord(1, -1, 0)
@@ -186,6 +186,15 @@ class TestLayer:
         assert layer_on_day(layer, 499) == {A: "hills", B: "hills"}
         assert layer_on_day(layer, 500) == {A: "hills", B: "plains"}
         assert layer_on_day(layer, 900) == {A: "hills"}
+
+    def test_record_on_day(self) -> None:
+        """A tile's record on a day is the one whose validity holds."""
+        before = LayerRecord((B,), "hills", SRC, Validity(valid_to=500))
+        after = LayerRecord((B,), "plains", SRC, Validity(valid_from=500))
+        layer = Layer(LANDFORM, "L0", (before, after))
+        assert record_on_day(layer, B, 499) is before
+        assert record_on_day(layer, B, 500) is after
+        assert record_on_day(layer, A, 500) is None
 
 
 class TestSourceAndDataset:

@@ -9,12 +9,18 @@ from saskan_grid.domain.services.layout import hexes_in_extent
 from saskan_grid.infrastructure.config import load_app_config, load_display_settings
 from saskan_grid.infrastructure.map_data import load_configured_map
 from saskan_grid.presentation.camera.top_down import place_top_down
-from saskan_grid.presentation.controllers.view_controller import ViewController
+from saskan_grid.presentation.controllers.view_controller import (
+    ViewController,
+    Views,
+)
 from saskan_grid.presentation.entities.border_view import BorderView
 from saskan_grid.presentation.entities.grid_view import GridView
 from saskan_grid.presentation.entities.hud import Hud
+from saskan_grid.presentation.entities.inspector_panel import InspectorPanel
+from saskan_grid.presentation.entities.selection_view import SelectionView
 from saskan_grid.presentation.frame import FrameBuilder
 from saskan_grid.presentation.hud_content import HudWriter
+from saskan_grid.presentation.inspector_content import InspectorWriter
 from saskan_grid.presentation.view_state import ViewState
 
 
@@ -47,16 +53,27 @@ def main() -> None:
     set_asset_folder(app_config.asset_folder)
     app = Ursina(title="Saskan Grid", borderless=False, fullscreen=False)
     window.exit_button.visible = False
-    window.fps_counter.enabled = True
+    view = settings.view
+    window.fps_counter.enabled = view.show_fps
     window.color = color.rgba(*settings.palette.background)
 
-    view = settings.view
     place_top_down(dataset.spec, dataset.extent, view.fit_margin)
     ViewController(
         FrameBuilder(
-            HudWriter(dataset, world.glossary, view.legend_max), tuple(tiles), settings
+            HudWriter(dataset, world.glossary, view.legend_max),
+            tuple(tiles),
+            settings,
+            InspectorWriter(
+                dataset, world.glossary, world.layer_order, settings.inspector.origin
+            ),
         ),
-        (GridView(dataset.spec, tiles, settings.palette), Hud(), BorderView()),
+        Views(
+            GridView(dataset.spec, tiles, settings.palette),
+            Hud(),
+            BorderView(),
+            SelectionView(dataset.spec, settings.selection),
+            InspectorPanel(settings.inspector, leave_fps_room=view.show_fps),
+        ),
         settings.keys,
         ViewState.start(world.layer_order, view.layer, view.day, view.day_step),
     )

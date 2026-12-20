@@ -7,9 +7,11 @@ starting layer against the dataset's layers.
 """
 
 from collections.abc import Collection
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
+from saskan_grid.domain.models.grid import WorldPoint
 from saskan_grid.domain.models.registry import NONE, LayerDef, Registry, ValueKind
 from saskan_grid.domain.models.tag import tag
 from saskan_grid.infrastructure.config.toml_config import number, read_config, text
@@ -17,11 +19,13 @@ from saskan_grid.presentation.style import (
     BorderSettings,
     ClaimStyle,
     DisplaySettings,
+    InspectorSettings,
     KeySettings,
     LayerStyle,
     LineStyle,
     Palette,
     Rgba,
+    SelectionStyle,
     ViewSettings,
     parse_color,
 )
@@ -46,10 +50,19 @@ def load_display_settings(
     """
     source, data = read_config(DEFAULT_CONFIG_NAME, path)
     view = _view(_table(data, "view", source), dataset_layers, source)
+    window = data.get("window", {})
+    if not isinstance(window, dict):
+        raise ValueError(f"{source}: [window] must be a table")
+    show_fps = window.get("show_fps", True)
+    if not isinstance(show_fps, bool):
+        raise ValueError(f"{source}: [window] show_fps must be true or false")
+    view = replace(view, show_fps=show_fps)
     keys = _table(data, "keys", source)
     colors = _table(data, "colors", source)
     borders = _table(data, "borders", source)
     claims = _table(data, "claims", source)
+    selection = _table(data, "selection", source)
+    inspector = _table(data, "inspector", source)
     layers = data.get("layers", {})
     if not isinstance(layers, dict):
         raise ValueError(f"{source}: [layers] must be a table")
@@ -65,6 +78,7 @@ def load_display_settings(
                     "day_back",
                     "toggle_borders",
                     "quit",
+                    "clear_selection",
                 )
             )
         ),
@@ -78,6 +92,23 @@ def load_display_settings(
         claims=ClaimStyle(
             line=_line(claims, "claims", source),
             spacing_km=_positive(claims, "spacing_km", "claims", source),
+        ),
+        selection=SelectionStyle(
+            outline=_line(selection, "selection", source),
+            fill=_color(selection, "fill", "selection", source),
+            hover=_line(
+                _table(selection, "hover", source, "selection."),
+                "selection.hover",
+                source,
+            ),
+        ),
+        inspector=InspectorSettings(
+            width=_positive(inspector, "width", "inspector", source),
+            text_scale=_positive(inspector, "text_scale", "inspector", source),
+            origin=WorldPoint(
+                number(inspector, "origin_x_km", "inspector", source),
+                number(inspector, "origin_y_km", "inspector", source),
+            ),
         ),
         styles={
             name: _style(name, table, registry, source)
