@@ -51,3 +51,34 @@ class TestViewState:
         """Fields are checked."""
         with pytest.raises(ValueError, match=message):
             ViewState(layers, index, 0, step)
+
+
+class TestTileOpacity:
+    """Stepping the tile opacity (DD-010 D6)."""
+
+    def test_cycle(self) -> None:
+        """Opacities step in order and wrap; the first is used at start."""
+        state = ViewState.start(LAYERS, "surface", 0, 100)
+        assert state.tile_opacity == 1.0
+        assert state.next_tile_opacity().tile_opacity == 1.0
+        stepped = state.with_tile_opacities([1.0, 0.5, 0.0])
+        assert stepped.next_tile_opacity().tile_opacity == 0.5
+        assert stepped.next_tile_opacity().next_tile_opacity().tile_opacity == 0.0
+        assert (
+            stepped.next_tile_opacity().with_tile_opacities([0.3]).tile_opacity == 0.3
+        )
+        wrapped = stepped.next_tile_opacity().next_tile_opacity().next_tile_opacity()
+        assert wrapped.tile_opacity == 1.0
+
+    @pytest.mark.parametrize(
+        ("steps", "index", "message"),
+        [
+            ((), 0, "no tile opacity steps"),
+            ((1.0, 1.5), 0, r"must be in \[0, 1\]"),
+            ((1.0,), 1, "opacity index 1 is out of range"),
+        ],
+    )
+    def test_invalid(self, steps: tuple[float, ...], index: int, message: str) -> None:
+        """Steps and index are checked."""
+        with pytest.raises(ValueError, match=message):
+            ViewState(LAYERS, 0, 0, 1, steps, index)

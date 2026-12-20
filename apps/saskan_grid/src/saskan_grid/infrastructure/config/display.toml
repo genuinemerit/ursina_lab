@@ -31,6 +31,7 @@ rotate_right = "e"
 tilt_up = "r"            # tilt toward the horizon
 tilt_down = "f"          # back toward straight down
 reset_view = "home"      # whole map, straight down, north up
+cycle_tile_opacity = "u" # step tile opacity, to see the underlay image
 toggle_borders = "b"     # show / hide borders and claim hatching
 clear_selection = "escape"  # a click off the map also clears the selection
 toggle_help = "h"
@@ -79,6 +80,12 @@ fill = "#ffffff30"      # light wash over the selected tile
 color = "#ffffffb0"
 thickness = 2.0
 
+# The reference image under the map, if the dataset names one (DD-010).
+# The cycle key steps the tiles through these opacities; the first is used
+# at start.
+[underlay]
+tile_opacity_steps = [1.0, 0.6, 0.3, 0.0]
+
 # Camera movement (DD-009). Mouse: wheel zooms toward the cursor, right-drag
 # pans, middle-drag rotates (sideways) and tilts (up and down).
 [camera]
@@ -97,10 +104,10 @@ drag_rotate_deg = 180.0  # middle-drag, degrees per window height of movement
 width = 0.62
 text_scale = 0.8
 # Positions read as km east and south of this world point: the north-west
-# corner of docs/references/Saskan_map.jpg (ADR-007 alignment), so every
+# corner of map_data/references/Saskan_map.jpg (ADR-007 alignment), so every
 # tile on the map has a positive position.
-origin_x_km = -987.6
-origin_y_km = 740.7
+origin_x_km = -984.6
+origin_y_km = 738.5
 
 # Optional colours by layer, overriding generated ones.
 #   num layers:       low and high, the ends of the gradient

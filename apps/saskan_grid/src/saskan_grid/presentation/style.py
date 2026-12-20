@@ -72,6 +72,8 @@ class ViewSettings:
         fit_margin: Space around the extent when the camera fits it (1 = none).
         show_fps: Whether the frame-rate counter is shown (``[window]``).
         show_help: Whether the help panel starts shown (DD-009 D11).
+        tile_opacity_steps: Tile opacities the cycle key steps through, from
+            ``[underlay]`` (DD-010 D6); the first is used at start.
     """
 
     layer: str
@@ -81,6 +83,7 @@ class ViewSettings:
     fit_margin: float
     show_fps: bool = True
     show_help: bool = True
+    tile_opacity_steps: tuple[float, ...] = (1.0,)
 
 
 class Action(StrEnum):
@@ -105,6 +108,7 @@ class Action(StrEnum):
     TILT_UP = "tilt_up"
     TILT_DOWN = "tilt_down"
     RESET_VIEW = "reset_view"
+    CYCLE_TILE_OPACITY = "cycle_tile_opacity"
     TOGGLE_BORDERS = "toggle_borders"
     CLEAR_SELECTION = "clear_selection"
     TOGGLE_HELP = "toggle_help"

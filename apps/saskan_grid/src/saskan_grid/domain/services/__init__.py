@@ -1,6 +1,11 @@
 """Domain services - hex math, places and layout."""
 
 from saskan_grid.domain.models.direction import CornerDirection, Direction
+from saskan_grid.domain.services.alignment import (
+    image_extent,
+    pixel_to_world,
+    world_to_pixel,
+)
 from saskan_grid.domain.services.hex_math import (
     DIRECTION_VECTORS,
     add,
@@ -38,6 +43,9 @@ from saskan_grid.domain.services.politics import (
 from saskan_grid.domain.services.timeline import layer_on_day, record_on_day
 
 __all__ = [
+    "image_extent",
+    "pixel_to_world",
+    "world_to_pixel",
     "CornerDirection",
     "Direction",
     "DIRECTION_VECTORS",

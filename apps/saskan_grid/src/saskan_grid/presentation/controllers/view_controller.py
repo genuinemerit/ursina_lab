@@ -62,6 +62,7 @@ class ViewController(Entity):  # type: ignore[misc]
             Action.PREVIOUS_LAYER: ViewState.previous_layer,
             Action.DAY_FORWARD: ViewState.day_forward,
             Action.DAY_BACK: ViewState.day_back,
+            Action.CYCLE_TILE_OPACITY: ViewState.next_tile_opacity,
         }
         self.refresh(day_changed=True)
 

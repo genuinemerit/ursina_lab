@@ -1,6 +1,7 @@
 #:schema ../../src/saskan_grid/data/schemas/dataset.schema.json
 level = "L0"
 notes = "12 x 12 test bed near the world origin, for development. Not canon."
+underlay = "source.saskan_map"   # image drawn under the map (DD-010)
 
 # 12 columns x 12 hexes = 144 hexes (hex centre inside).
 [extent]

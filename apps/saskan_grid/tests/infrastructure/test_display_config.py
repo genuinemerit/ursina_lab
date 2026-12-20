@@ -79,6 +79,7 @@ rotate_right = "e"
 tilt_up = "r"
 tilt_down = "f"
 reset_view = "home"
+cycle_tile_opacity = "u"
 toggle_borders = "b"
 clear_selection = "escape"
 toggle_help = "h"
@@ -111,6 +112,9 @@ gap_km = 3.0
 color = "#7a1f1fb0"
 thickness = 1.0
 spacing_km = 6.0
+
+[underlay]
+tile_opacity_steps = [1.0, 0.5, 0]
 
 [camera]
 zoom_step = 1.2
@@ -188,6 +192,7 @@ class TestDisplaySettings:
         assert settings.keys.action("up arrow") is Action.PAN_UP
         assert not settings.view.show_help
         assert settings.camera.max_tilt_deg == 60.0
+        assert settings.view.tile_opacity_steps == (1.0, 0.5, 0.0)
         assert settings.selection.outline.thickness == 4.0
         assert settings.selection.fill[3] == pytest.approx(0x30 / 255)
         assert settings.selection.hover.thickness == 2.0
@@ -283,6 +288,11 @@ class TestDisplaySettings:
                 r"\[view\] show_help must be true or false",
             ),
             ("[camera]", "[cam]", r"no \[camera\] table"),
+            ("[underlay]", "[under]", r"no \[underlay\] table"),
+            ("[1.0, 0.5, 0]", "[]", "tile_opacity_steps must be a list"),
+            ("[1.0, 0.5, 0]", "[1.0, 1.5]", "tile_opacity_steps must be a list"),
+            ("[1.0, 0.5, 0]", "[1.0, true]", "tile_opacity_steps must be a list"),
+            ("[1.0, 0.5, 0]", '"1.0"', "tile_opacity_steps must be a list"),
             ("zoom_step = 1.2", "zoom_step = 1.0", "zoom_step must be greater than 1"),
             (
                 "max_distance = 2.0",

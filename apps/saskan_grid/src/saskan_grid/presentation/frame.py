@@ -75,15 +75,21 @@ class FrameBuilder:
         values = layer_on_day(layer, state.day)
         colorer = Colorer(layer.definition, values, self.settings.style(state.layer))
         no_data = self.settings.palette.no_data
-        colors: list[Rgba] = []
-        missing = False
-        for tile in self.tiles:
-            value = values.get(tile)
-            color = None if value is None else colorer.value_color(value)
-            missing = missing or color is None
-            colors.append(no_data if color is None else color)
-        hud = self.writer.content(colorer, state.day, no_data if missing else None)
-        return Frame(tuple(colors), hud)
+        colors = [
+            None if value is None else colorer.value_color(value)
+            for value in (values.get(tile) for tile in self.tiles)
+        ]
+        missing = any(color is None for color in colors)
+        hud = self.writer.content(
+            colorer, state.day, no_data if missing else None, state.tile_opacity
+        )
+        return Frame(
+            tuple(
+                _faded(no_data if color is None else color, state.tile_opacity)
+                for color in colors
+            ),
+            hud,
+        )
 
     def overlay(self, day: Day) -> tuple[LineGroup, ...]:
         """
@@ -127,6 +133,11 @@ class FrameBuilder:
         if loose:
             return _group(f"{level}_loose", mesh, style, settings.loose_alpha)
         return _group(str(level), mesh, style)
+
+
+def _faded(color: Rgba, opacity: float) -> Rgba:
+    red, green, blue, alpha = color
+    return (red, green, blue, alpha * opacity)
 
 
 def _edge_key(edge: Edge) -> tuple[int, int, int]:

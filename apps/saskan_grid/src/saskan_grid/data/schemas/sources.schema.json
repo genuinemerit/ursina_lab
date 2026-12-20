@@ -35,6 +35,46 @@
           },
           "notes": {
             "type": "string"
+          },
+          "image": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Alignment of an image source to the world frame (ADR-007 \u00a74)",
+            "required": [
+              "file",
+              "width_px",
+              "height_px",
+              "km_per_px",
+              "origin_px"
+            ],
+            "properties": {
+              "file": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Image file, relative to the map data root"
+              },
+              "width_px": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "height_px": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "km_per_px": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "origin_px": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Pixel [column, row] at the world origin"
+              }
+            }
           }
         }
       }

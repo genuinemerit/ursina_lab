@@ -11,7 +11,7 @@ from dataclasses import dataclass
 
 from saskan_grid.domain.models.dataset import Dataset
 from saskan_grid.domain.models.glossary import Glossary
-from saskan_grid.domain.models.registry import NONE, ValueKind
+from saskan_grid.domain.models.registry import NONE, LayerDef, ValueKind
 from saskan_grid.domain.models.time import Day
 from saskan_grid.presentation.coloring import Colorer, legend_items
 from saskan_grid.presentation.labels import Labeler
@@ -52,7 +52,20 @@ class HudWriter:
     glossary: Glossary
     legend_max: int
 
-    def content(self, colorer: Colorer, day: Day, no_data: Rgba | None) -> HudContent:
+    def _subtitle(self, definition: LayerDef, day: Day, tile_opacity: float) -> str:
+        text = self.glossary.text
+        parts = [text(f"category.{definition.category}"), text("ui.hud.day", day=day)]
+        if tile_opacity < 1.0:
+            parts.append(text("ui.hud.tile_opacity", percent=round(tile_opacity * 100)))
+        return SEPARATOR.join(parts)
+
+    def content(
+        self,
+        colorer: Colorer,
+        day: Day,
+        no_data: Rgba | None,
+        tile_opacity: float = 1.0,
+    ) -> HudContent:
         """
         Return the HUD text for a layer on a day.
 
@@ -60,16 +73,12 @@ class HudWriter:
             colorer: The layer, its values on the day, and their colours.
             day: The day shown.
             no_data: The no-data colour, or None if every tile has a value.
+            tile_opacity: Tile opacity, noted in the subtitle when below 1.
         """
         definition = colorer.definition
         glossary = self.glossary
         title = glossary.text(f"layer.{definition.name}.name")
-        subtitle = SEPARATOR.join(
-            (
-                glossary.text(f"category.{definition.category}"),
-                glossary.text("ui.hud.day", day=day),
-            )
-        )
+        subtitle = self._subtitle(definition, day, tile_opacity)
         items = legend_items(colorer)
         labeler = Labeler(self.dataset, glossary)
         lines = [

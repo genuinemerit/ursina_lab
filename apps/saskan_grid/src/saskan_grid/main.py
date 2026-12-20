@@ -7,6 +7,8 @@ from ursina import Ursina, application, camera, color, window
 
 from saskan_grid.domain.models.dataset import Dataset
 from saskan_grid.domain.models.glossary import Glossary
+from saskan_grid.domain.models.grid import Extent
+from saskan_grid.domain.services.alignment import image_extent
 from saskan_grid.domain.services.layout import hexes_in_extent
 from saskan_grid.infrastructure.config import load_app_config, load_display_settings
 from saskan_grid.infrastructure.map_data import load_configured_map
@@ -23,11 +25,12 @@ from saskan_grid.presentation.entities.hud import Hud
 from saskan_grid.presentation.entities.inspector_panel import InspectorPanel
 from saskan_grid.presentation.entities.north_arrow import NorthArrow
 from saskan_grid.presentation.entities.selection_view import SelectionView
+from saskan_grid.presentation.entities.underlay_view import UnderlayView
 from saskan_grid.presentation.frame import FrameBuilder
 from saskan_grid.presentation.help_content import HelpWriter
 from saskan_grid.presentation.hud_content import HudWriter
 from saskan_grid.presentation.inspector_content import InspectorWriter
-from saskan_grid.presentation.scene import padded
+from saskan_grid.presentation.scene import padded, union
 from saskan_grid.presentation.style import DisplaySettings
 from saskan_grid.presentation.view_state import ViewState
 
@@ -50,22 +53,37 @@ def set_asset_folder(folder: Path) -> None:
     getModelPath().append_path(str(folder))
 
 
+def show_underlay(dataset: Dataset, map_data_root: Path) -> Extent | None:
+    """Draw the dataset's underlay image, if any; return the extent it covers."""
+    image = dataset.underlay_image
+    if image is None:
+        return None
+    extent = image_extent(image)
+    UnderlayView(map_data_root / image.file, extent)
+    return extent
+
+
 def start_camera(
-    dataset: Dataset, settings: DisplaySettings, glossary: Glossary
+    dataset: Dataset,
+    settings: DisplaySettings,
+    glossary: Glossary,
+    underlay: Extent | None,
 ) -> CameraController:
     """
-    Fit the whole map in view, straight down, and hand the camera to its controller.
+    Fit the dataset in view, straight down, and hand the camera to its controller.
 
     The extent bounds hex centres, so it is padded by one circumradius to fit
-    whole hexes; the camera's target stays inside that padded area.
+    whole hexes. The camera may roam that area and the underlay's (DD-010 D7);
+    its farthest distance is measured from the view that fits both.
     """
     area = padded(dataset.extent, dataset.spec.circumradius_km)
-    start = CameraState.fitted(
-        area, camera.fov, window.aspect_ratio, settings.view.fit_margin
-    )
+    roam = area if underlay is None else union(area, underlay)
+    margin = settings.view.fit_margin
+    start = CameraState.fitted(area, camera.fov, window.aspect_ratio, margin)
+    whole = CameraState.fitted(roam, camera.fov, window.aspect_ratio, margin)
     return CameraController(
         start,
-        camera_limits(settings.camera, start, area),
+        camera_limits(settings.camera, whole, roam),
         settings,
         NorthArrow(glossary.text("ui.north")),
     )
@@ -86,7 +104,8 @@ def main() -> None:
     window.fps_counter.enabled = view.show_fps
     window.color = color.rgba(*settings.palette.background)
 
-    start_camera(dataset, settings, world.glossary)
+    underlay = show_underlay(dataset, app_config.map_data_root)
+    start_camera(dataset, settings, world.glossary, underlay)
     ViewController(
         FrameBuilder(
             HudWriter(dataset, world.glossary, view.legend_max),
@@ -107,7 +126,9 @@ def main() -> None:
             ),
         ),
         settings.keys,
-        ViewState.start(world.layer_order, view.layer, view.day, view.day_step),
+        ViewState.start(
+            world.layer_order, view.layer, view.day, view.day_step
+        ).with_tile_opacities(view.tile_opacity_steps),
     )
     app.run()
 

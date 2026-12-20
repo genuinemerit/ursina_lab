@@ -11,14 +11,15 @@ For what Saskan Grid is and how its grid is designed, see the [project README](.
 - Done: polity borders derived from the polity layer and memberships: land, region and province lines, soft lines for loose polities, hatching for claims; `b` toggles them, Ctrl+W quits (DD-007)
 - Done: tile selection and inspection: hover outline, click to select, and a panel listing the tile's polities and every layer's value, source and dates on the day shown; Escape clears (DD-008)
 - Done: camera controls: zoom toward the cursor, pan by dragging or arrow keys, rotate and tilt around the screen centre, reset; a north arrow, and a help panel of all keys (`h`) (DD-009)
-- Next: reference underlay and land/water import (DD-010)
+- Done: reference underlay: the Inkarnate map drawn under the grid, aligned by its source entry (scale re-measured: 0.641 km/px); `u` steps the tile opacity; the camera can roam the whole map (DD-010)
+- Next: land/water import into a scratch dataset (DD-011)
 
 ## Contents
 
 - [Roadmap](dd/roadmap.md) - The sequence of detailed designs (DDs)
 - [Detailed designs](dd/) - One document per DD: plan, decisions, outcome
 - [Architecture decision records](adr/) - Design decisions, listed below
-- [References](references/) - Saskan map (image and labelled PDF), technical links, tooling notes
+- [References](references/) - labelled Saskan map (PDF), technical links, tooling notes; the map image itself is map data, in `apps/saskan_grid/map_data/references/`
 - [User guide](user/) - Coming later
 
 ## Architecture decision records

@@ -1,6 +1,6 @@
 # Saskan Grid grid configuration.
 # Distances are km in the world frame
-# (x east, y north, origin at the centre of docs/references/Saskan_map.jpg).
+# (x east, y north, origin at the centre of map_data/references/Saskan_map.jpg).
 
 [levels.L0]
 # Hex size, flat side to flat side.
@@ -9,7 +9,7 @@
 across_flats_km = 40.0
 
 # Rectangle of hexes that exist at this level (hex centre inside).
-# The map is about 1,975 x 1,481 km; this adds a 120 km margin on each side.
+# The map is about 1,969 x 1,477 km; this adds about 120 km on each side.
 # Enlarging it never changes existing hex coordinates.
 [levels.L0.extent]
 min_x_km = -1108.0

@@ -67,13 +67,17 @@ Inspector panel: the tile's land, region and province and every layer's value on
 Zoom toward the cursor (wheel, `=` / `-`); pan by right-drag or arrow keys; rotate and tilt around the screen centre (middle-drag, `q` / `e` / `r` / `f`); `home` resets
 North arrow while rotated; help panel listing every key and mouse command (`h` toggles)
 
-## DD-010: Reference Underlay & Land/Water Import
+## DD-010: Reference Underlay — done
 
-Inkarnate map as an aligned underlay with adjustable transparency (ADR-007)
-Land/water importer producing `surface` and `water_fraction` at L0
-Import report and source provenance
+Inkarnate map as an aligned underlay, alignment stored with its source (ADR-007)
+Tile opacity steps so the map shows through; camera may roam the whole image
 
-## DD-011: Polish & Documentation
+## DD-011: Land/Water Import
+
+Land/water importer producing `surface` and `water_fraction` at L0, into a scratch dataset covering the whole map
+Import report and source provenance (ADR-007)
+
+## DD-012: Polish & Documentation
 
 User documentation
 Code cleanup

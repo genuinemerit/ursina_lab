@@ -30,7 +30,7 @@ Any spatial source is first **aligned to the world km frame** (ADR-006 §1) usin
 
 ## Initial importers
 
-### Inkarnate map (`docs/references/Saskan_map.jpg`, 3072 × 2304 px)
+### Inkarnate map (`apps/saskan_grid/map_data/references/Saskan_map.jpg`, 3072 × 2304 px)
 
 The image is painted art, not data, so it supports different uses with different reliability:
 
@@ -42,11 +42,11 @@ The image is painted art, not data, so it supports different uses with different
 | Terrain types | Colour sampling, suggestions only | Low; review by hand |
 | Settlements, borders, rivers | Traced by hand on the underlay, or as vector lines through a vector importer | By hand |
 
-**Alignment:** the scale bar gives 250 km ≈ 389 px (≈ 0.643 km/px), so the image covers about 1,975 × 1,480 km. The image centre is the world origin (ADR-006 §1):
+**Alignment:** the scale bar gives 250 km = 390 px (0.641 km/px; corrected in DD-010, see the amendment), so the image covers about 1,969 × 1,477 km. The image centre is the world origin (ADR-006 §1):
 
 ```text
-x_km = (px - 1536) * 0.643
-y_km = (1152 - py) * 0.643
+x_km = (px - 1536) * 0.641
+y_km = (1152 - py) * 0.641
 ```
 
 Each L0 hex (40 km) spans about 62 px, enough for sampling at L0 only. Finer levels are authored or generated.
@@ -67,3 +67,14 @@ A more elaborate method (e.g. using image lightness as a shaping term) is added 
 - **Positive**: The underlay and control-point tools are useful for hand authoring as well as importing.
 - **Negative**: Each new source type needs its own importer and tests.
 - **Negative**: Bitmap extraction remains approximate; review by hand is part of the workflow.
+
+## Amendment (20-Dec-2026): Where the alignment is stored; scale corrected (DD-010)
+
+**Decision:**
+
+- An image source's alignment is part of its **source entry**: an `image` table with `file` (relative to the map data root), `width_px`, `height_px`, `km_per_px` and `origin_px` (the pixel at the world origin). Datasets name the image drawn under them with `underlay` in `dataset.toml`. The underlay and the importers read the same entry.
+- The Inkarnate map moved to `apps/saskan_grid/map_data/references/`, since the app reads it as data; the labelled PDF stays in `docs/references/`.
+- The scale bar was re-measured at full resolution: its end ticks are 390 px apart (centres at columns 2592 and 2982), so **0.641 km/px**, not 0.643. The difference is about 3 km at the image edges.
+
+**Reason:** ADR-007 §4 asks for the alignment to be stored with the source and done once; the earlier reading was taken by eye.
+

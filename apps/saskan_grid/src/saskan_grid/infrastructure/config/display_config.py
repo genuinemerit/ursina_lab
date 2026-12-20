@@ -59,6 +59,7 @@ def load_display_settings(
         view,
         show_fps=_flag(window, "show_fps", "window", source),
         show_help=_flag(_table(data, "view", source), "show_help", "view", source),
+        tile_opacity_steps=_opacity_steps(_table(data, "underlay", source), source),
     )
     keys = _table(data, "keys", source)
     colors = _table(data, "colors", source)
@@ -204,6 +205,25 @@ def _camera(table: dict[str, Any], source: str) -> CameraSettings:
     if settings.max_tilt_deg >= 90:
         raise ValueError(f"{source}: [camera] max_tilt_deg must be below 90")
     return settings
+
+
+def _opacity_steps(table: dict[str, Any], source: str) -> tuple[float, ...]:
+    steps = table.get("tile_opacity_steps")
+    if (
+        not isinstance(steps, list)
+        or not steps
+        or not all(
+            isinstance(step, (int, float))
+            and not isinstance(step, bool)
+            and 0 <= step <= 1
+            for step in steps
+        )
+    ):
+        raise ValueError(
+            f"{source}: [underlay] tile_opacity_steps must be a list of "
+            "numbers from 0 to 1"
+        )
+    return tuple(float(step) for step in steps)
 
 
 def _flag(table: dict[str, Any], name: str, table_name: str, source: str) -> bool:

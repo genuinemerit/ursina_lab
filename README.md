@@ -4,7 +4,7 @@ Saskan Grid is a prototype for putting the Saskan Lands on a map: a hexagonal gr
 
 The prototype is about **where things are**. Relationship-heavy lore (how peoples relate, histories, what each people calls the others) belongs to a separate lore-graph prototype; the two share stable ids so they can be joined later.
 
-**Status:** the grid geometry is done and tested, and map data loads from TOML: a property registry, layers with history over time, and a small test-bed map, and polities and districts can be queried for any day. The app draws the test-bed map from above, coloured by any layer on any day, with a legend in English and polity borders derived for the day shown. Clicking a tile shows what it holds on that day, and the view can be zoomed, panned, rotated and tilted. The reference map underlay comes next. See the [documentation](docs/README.md) and [roadmap](docs/dd/roadmap.md).
+**Status:** the grid geometry is done and tested, and map data loads from TOML: a property registry, layers with history over time, and a small test-bed map, and polities and districts can be queried for any day. The app draws the test-bed map from above, coloured by any layer on any day, with a legend in English and polity borders derived for the day shown. Clicking a tile shows what it holds on that day, and the view can be zoomed, panned, rotated and tilted. The Inkarnate map can be shown under the grid, aligned to it. Importing land and water from it comes next. See the [documentation](docs/README.md) and [roadmap](docs/dd/roadmap.md).
 
 ## Grid design
 
@@ -15,7 +15,7 @@ The prototype is about **where things are**. Relationship-heavy lore (how people
 
 ### A world measured in kilometres
 
-- Every level of the grid sits in one **world frame**: x east, y north, in km, with the origin at the centre of the [Saskan map](docs/references/Saskan_map.jpg). Kilometres are for map maths only, never for the game's own lore.
+- Every level of the grid sits in one **world frame**: x east, y north, in km, with the origin at the centre of the [Saskan map](apps/saskan_grid/map_data/references/Saskan_map.jpg). Kilometres are for map maths only, never for the game's own lore.
 - The hex size and the area covered are **configuration** (`grid.toml`), not constants. The realm level uses 40 km hexes over the mapped lands plus a 120 km margin: about 2,700 hexes. Enlarging the area never renumbers existing hexes.
 - Data is stored in **real units** (m, km, km², people, km/day, fractions), never per hex. "Three hexes from the capital" is computed for display, never stored, so data stays valid if the hex size changes.
 

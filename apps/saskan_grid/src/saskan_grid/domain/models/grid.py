@@ -2,8 +2,9 @@
 Grid levels and the world km frame (ADR-006).
 
 The world frame is fixed: x east, y north, in km, with the origin at the
-centre of ``docs/references/Saskan_map.jpg``. Every level uses flat-top hexes
-centred on that origin, so a level is described by its name and hex size only.
+centre of the Saskan map (``map_data/references/Saskan_map.jpg``). Every level
+uses flat-top hexes centred on that origin, so a level is described by its name
+and hex size only.
 Hex sizes and extents are configuration; see ``infrastructure/config``.
 """
 

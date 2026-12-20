@@ -196,6 +196,16 @@ def extent_centre(extent: Extent) -> Vec3:
     )
 
 
+def union(first: Extent, second: Extent) -> Extent:
+    """Return the smallest extent holding both."""
+    return Extent(
+        min(first.min_x_km, second.min_x_km),
+        min(first.min_y_km, second.min_y_km),
+        max(first.max_x_km, second.max_x_km),
+        max(first.max_y_km, second.max_y_km),
+    )
+
+
 def padded(extent: Extent, padding_km: float) -> Extent:
     """Return the extent grown by padding_km on every side."""
     return Extent(

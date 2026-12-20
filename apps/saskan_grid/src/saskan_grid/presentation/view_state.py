@@ -1,5 +1,6 @@
 """
-What the map shows: one layer on one day (DD-006 D7).
+What the map shows: one layer on one day, at one tile opacity (DD-006 D7,
+DD-010 D6).
 
 Each step returns a new state; layers wrap around at either end. Nothing here
 imports Ursina.
@@ -21,16 +22,20 @@ class ViewState:
         index: Position of the shown layer in layers.
         day: Day shown.
         day_step: Days per step.
+        opacity_steps: Tile opacities to cycle through, each from 0 to 1.
+        opacity_index: Position of the current opacity in opacity_steps.
 
     Raises:
-        ValueError: If layers is empty, index is out of range, or day_step
-            is not positive.
+        ValueError: If layers or opacity_steps is empty, an index is out of
+            range, day_step is not positive, or an opacity is outside [0, 1].
     """
 
     layers: tuple[str, ...]
     index: int
     day: Day
     day_step: int
+    opacity_steps: tuple[float, ...] = (1.0,)
+    opacity_index: int = 0
 
     def __post_init__(self) -> None:
         """Check the fields."""
@@ -40,6 +45,12 @@ class ViewState:
             raise ValueError(f"layer index {self.index} is out of range")
         if self.day_step <= 0:
             raise ValueError(f"day_step must be positive, got {self.day_step}")
+        if not self.opacity_steps:
+            raise ValueError("there are no tile opacity steps")
+        if not all(0.0 <= step <= 1.0 for step in self.opacity_steps):
+            raise ValueError(f"tile opacities must be in [0, 1]: {self.opacity_steps}")
+        if not 0 <= self.opacity_index < len(self.opacity_steps):
+            raise ValueError(f"opacity index {self.opacity_index} is out of range")
 
     @classmethod
     def start(
@@ -62,6 +73,21 @@ class ViewState:
     def layer(self) -> str:
         """The layer shown."""
         return self.layers[self.index]
+
+    @property
+    def tile_opacity(self) -> float:
+        """The current tile opacity, from 0 to 1."""
+        return self.opacity_steps[self.opacity_index]
+
+    def with_tile_opacities(self, steps: Sequence[float]) -> "ViewState":
+        """Return the state cycling through these opacities, at the first."""
+        return replace(self, opacity_steps=tuple(steps), opacity_index=0)
+
+    def next_tile_opacity(self) -> "ViewState":
+        """Step to the next tile opacity, wrapping to the first."""
+        return replace(
+            self, opacity_index=(self.opacity_index + 1) % len(self.opacity_steps)
+        )
 
     def next_layer(self) -> "ViewState":
         """Show the next layer, wrapping to the first."""

@@ -4,7 +4,7 @@ Load the property registry and map datasets from TOML.
 A dataset is a folder::
 
     <dataset>/
-    ├── dataset.toml      grid level, extent, notes
+    ├── dataset.toml      grid level, extent, notes, underlay
     ├── sources.toml      source catalog
     ├── polities.toml     polity catalog and memberships (optional)
     ├── districts.toml    district catalog (optional)
@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Any
 
 from saskan_grid.data.repositories.toml_files import read_toml
-from saskan_grid.domain.models.catalog import Source
+from saskan_grid.domain.models.catalog import ImageAlignment, Source
 from saskan_grid.domain.models.dataset import Dataset
 from saskan_grid.domain.models.district import District
 from saskan_grid.domain.models.grid import Extent, GridSpec
@@ -107,7 +107,7 @@ def load_dataset(
     except ValueError as exc:
         raise ValueError(f"{dataset_path}: {exc}") from exc
 
-    sources = _load_sources(folder / SOURCES_FILE)
+    sources = _load_sources(folder / SOURCES_FILE, folder.parent)
     polities = _load_polities(folder / POLITIES_FILE)
     districts = _load_districts(folder / DISTRICTS_FILE)
     catalogs = {
@@ -124,7 +124,21 @@ def load_dataset(
         polities=polities,
         districts=districts,
         notes=header.get("notes", ""),
+        underlay=_underlay(header.get("underlay"), sources, dataset_path),
     )
+
+
+def _underlay(
+    underlay: str | None, sources: Mapping[str, Source], path: Path
+) -> str | None:
+    """Check the underlay here, so the error names dataset.toml."""
+    if underlay is not None:
+        source = sources.get(underlay)
+        if source is None:
+            raise ValueError(f"{path}: underlay {underlay!r} is not a source")
+        if source.image is None:
+            raise ValueError(f"{path}: underlay {underlay!r} has no image")
+    return underlay
 
 
 def _load_layers(
@@ -153,7 +167,8 @@ def _layer_def(name: str, table: dict[str, Any]) -> LayerDef:
     )
 
 
-def _load_sources(path: Path) -> dict[str, Source]:
+def _load_sources(path: Path, root: Path) -> dict[str, Source]:
+    """Load the source catalog; image files are relative to the root."""
     data = read_toml(path, "sources")
     sources: dict[str, Source] = {}
     for index, entry in enumerate(data["sources"], start=1):
@@ -166,10 +181,26 @@ def _load_sources(path: Path) -> dict[str, Source]:
                 name=entry["name"],
                 date=datetime.date.fromisoformat(entry["date"]),
                 notes=entry.get("notes", ""),
+                image=_image(entry.get("image"), root),
             )
         except ValueError as exc:
             raise ValueError(f"{where}: {exc}") from exc
     return sources
+
+
+def _image(table: dict[str, Any] | None, root: Path) -> ImageAlignment | None:
+    if table is None:
+        return None
+    if not (root / table["file"]).is_file():
+        raise ValueError(f"image file {table['file']!r} not found under {root}")
+    column, row = table["origin_px"]
+    return ImageAlignment(
+        file=table["file"],
+        width_px=table["width_px"],
+        height_px=table["height_px"],
+        km_per_px=table["km_per_px"],
+        origin_px=(column, row),
+    )
 
 
 def _validity(entry: dict[str, Any]) -> Validity:

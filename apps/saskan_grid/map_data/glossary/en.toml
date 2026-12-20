@@ -7,6 +7,7 @@
 
 [ui]
 hud.day = "Day {day}"
+hud.tile_opacity = "Tiles {percent}%"
 legend.no_data = "No data"
 legend.none = "Unclaimed"
 legend.more = "+{count} more"
@@ -29,6 +30,7 @@ help.zoom = "Zoom in / out"
 help.rotate = "Rotate left / right"
 help.tilt = "Tilt up / down"
 help.reset_view = "Reset view"
+help.cycle_tile_opacity = "Tile opacity (see the map)"
 help.toggle_borders = "Borders on / off"
 help.clear_selection = "Clear selection"
 help.toggle_help = "Keys on / off"
@@ -56,6 +58,7 @@ e = "E"
 r = "R"
 f = "F"
 h = "H"
+u = "U"
 b = "B"
 w = "W"
 left_click = "Left click"
@@ -148,3 +151,4 @@ cultural = "Cultural area"
 
 [source]
 testbed.name = "Test bed"
+saskan_map.name = "Saskan map (Inkarnate)"

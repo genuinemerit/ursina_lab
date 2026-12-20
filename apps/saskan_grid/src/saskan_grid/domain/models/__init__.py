@@ -1,6 +1,6 @@
 """Domain models - hex coordinates, grid layout, layers and catalog entries."""
 
-from saskan_grid.domain.models.catalog import Source
+from saskan_grid.domain.models.catalog import ImageAlignment, Source
 from saskan_grid.domain.models.dataset import Dataset
 from saskan_grid.domain.models.district import District
 from saskan_grid.domain.models.direction import CornerDirection, Direction
@@ -52,6 +52,7 @@ __all__ = [
     "Glossary",
     "GridSpec",
     "HexCoord",
+    "ImageAlignment",
     "is_tag_segment",
     "Layer",
     "LayerDef",

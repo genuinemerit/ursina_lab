@@ -42,6 +42,11 @@
           "type": "number"
         }
       }
+    },
+    "underlay": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$",
+      "description": "Id of an image source drawn under the map (DD-010)"
     }
   }
 }

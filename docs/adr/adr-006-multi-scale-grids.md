@@ -17,7 +17,7 @@ Approaches considered:
 ### 1. World frame in kilometres
 
 - All levels share one continuous frame: **x east, y north, in km**. Km are used for map math and movement rates only, never in game lore.
-- The **world origin is fixed once and never moved**. Initial choice: the centre of `docs/references/Saskan_map.jpg`.
+- The **world origin is fixed once and never moved**. Initial choice: the centre of `apps/saskan_grid/map_data/references/Saskan_map.jpg`.
 - Coordinates may be negative, so the world can grow in any direction without renumbering.
 - The presentation layer maps world (x, y) to Ursina (x, z), and elevation to Ursina y.
 
@@ -63,7 +63,7 @@ A grid level is described by a `GridSpec`: level and hex size (across flats). Al
 - Layer files and APIs name their grid level, e.g. `grid = "L0"`.
 - Every property uses real units and declares its aggregation rule (ADR-005 §2).
 - Named features are catalog entries; any procedural detail is seeded.
-- **L0 extent**: a rectangle in km covering the current map (about 1,975 × 1,480 km) plus a **margin of about 120 km (3 hexes)** on each side. That is about 64 × 43 ≈ 2,750 hexes. Expansion, expected mainly to the S, SE and SW, enlarges the rectangle; existing coordinates never change.
+- **L0 extent**: a rectangle in km covering the current map (about 1,970 × 1,480 km) plus a **margin of about 120 km (3 hexes)** on each side. That is about 64 × 43 ≈ 2,750 hexes. Expansion, expected mainly to the S, SE and SW, enlarges the rectangle; existing coordinates never change.
 
 ## Consequences
 

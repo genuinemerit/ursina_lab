@@ -25,6 +25,7 @@ KEY_LINES: tuple[tuple[tuple[Action, ...], str], ...] = (
     ((Action.ROTATE_LEFT, Action.ROTATE_RIGHT), "ui.help.rotate"),
     ((Action.TILT_UP, Action.TILT_DOWN), "ui.help.tilt"),
     ((Action.RESET_VIEW,), "ui.help.reset_view"),
+    ((Action.CYCLE_TILE_OPACITY,), "ui.help.cycle_tile_opacity"),
     ((Action.TOGGLE_BORDERS,), "ui.help.toggle_borders"),
     ((Action.CLEAR_SELECTION,), "ui.help.clear_selection"),
     ((Action.TOGGLE_HELP,), "ui.help.toggle_help"),

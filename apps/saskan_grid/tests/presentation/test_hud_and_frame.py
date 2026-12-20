@@ -58,6 +58,17 @@ class TestFrames:
         assert texts[:3] == ["Plains", "Hills", "Mountains"]
         assert texts[-1] == "No data"
 
+    def test_tile_opacity(self, world: ConfiguredMap) -> None:
+        """Faded tiles keep their colour, lose alpha; the HUD says so."""
+        frames = builder(world)
+        base = state(world, "landform", 0)
+        full = frames.build(base)
+        faded = frames.build(base.with_tile_opacities([0.6]))
+        assert faded.colors[0][:3] == full.colors[0][:3]
+        assert faded.colors[0][3] == pytest.approx(full.colors[0][3] * 0.6)
+        assert faded.hud.subtitle == "Geographic  ·  Day 0  ·  Tiles 60%"
+        assert faded.hud.legend == full.hud.legend
+
     def test_marsh_drains(self, world: ConfiguredMap) -> None:
         """The marsh's colour changes between day 499 and day 500."""
         frames = builder(world)

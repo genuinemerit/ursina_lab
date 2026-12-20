@@ -7,6 +7,7 @@ Ursina. Recolouring rewrites the tile mesh's vertex colours.
 
 from collections.abc import Sequence
 
+from panda3d.core import TransparencyAttrib
 from ursina import Entity, Mesh, color
 
 from saskan_grid.domain.models.grid import GridSpec
@@ -38,6 +39,8 @@ class GridView(Entity):  # type: ignore[misc]
         self.tiles = Entity(
             parent=self, model=self._mesh, shader="unlit_shader", double_sided=True
         )
+        # Tile colours carry the tile opacity as alpha (DD-010 D6).
+        self.tiles.set_transparency(TransparencyAttrib.M_alpha)
         lines = outline_mesh(spec, tiles)
         self.outline = Entity(
             parent=self,

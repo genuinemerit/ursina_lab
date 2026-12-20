@@ -12,6 +12,7 @@ from saskan_grid.presentation.scene import (
     extent_centre,
     outline_mesh,
     padded,
+    union,
     scene_point,
     tile_mesh,
 )
@@ -106,6 +107,10 @@ class TestCamera:
     def test_padded(self) -> None:
         """Padding grows every side."""
         assert padded(Extent(0.0, 0.0, 1.0, 1.0), 2.0) == Extent(-2.0, -2.0, 3.0, 3.0)
+
+    def test_union(self) -> None:
+        """The union holds both extents."""
+        assert union(Extent(0, 0, 1, 1), Extent(-2, 0.5, 0.5, 3)) == Extent(-2, 0, 1, 3)
 
     def test_wide_extent(self) -> None:
         """A wide extent is fitted by width: half width / tan(fov / 2)."""
