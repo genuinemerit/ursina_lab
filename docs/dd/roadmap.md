@@ -77,7 +77,7 @@ Tile opacity steps so the map shows through; camera may roam the whole image
 A scratch dataset covering the whole reference map (about 2,100 L0 tiles), empty layers ready for imports
 The app opens on it; `--dataset testbed` opens the test bed
 
-## DD-012: Land/Water Import
+## DD-012: Land/Water Import — done
 
 Land/water importer producing `surface` and `water_fraction` at L0, into the scratch dataset (DD-011)
 Import report and source provenance (ADR-007)

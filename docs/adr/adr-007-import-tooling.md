@@ -78,3 +78,14 @@ A more elaborate method (e.g. using image lightness as a shaping term) is added 
 
 **Reason:** ADR-007 §4 asks for the alignment to be stored with the source and done once; the earlier reading was taken by eye.
 
+## Amendment (20-Dec-2026): Import settings and reports (DD-012)
+
+**Decision:**
+
+- An importer's settings live in `infrastructure/config/import_<name>.toml`, like other configuration (e.g. `import_land_water.toml`: water colour, mask filter sizes, surface thresholds).
+- The import report (Markdown) and any review images go in the dataset's `imports/` folder and are committed with the data they describe.
+- Importers write layer files in the hand-written style: records grouped by value, tiles sorted and wrapped, a header comment naming the import. The new files are reloaded through the normal loader before the import counts as done; if that fails the old files are restored.
+- The land/water method is as above: water by colour, then a closing and an opening filter, then the water share per hex.
+
+**Reason:** settings are tuned between runs and belong with the other configuration; reports are part of the review and travel with the data; readable files keep hand editing possible after an import.
+

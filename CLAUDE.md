@@ -12,10 +12,10 @@ This repository (`ursina_lab`) holds **Saskan Grid** (`apps/saskan_grid`, packag
 
 Development follows a numbered sequence of detailed designs, DD-NNN (see `docs/dd/roadmap.md`):
 
-- **Done**: DD-001 (scaffolding), DD-002 (domain hex math), DD-003 (flat-top `Direction` names, `HexCoord(q, r, s)`, edge/corner addressing, `GridSpec` and hex ↔ km layout, grid config in TOML), DD-004 (TOML property registry, `num`/`enum` layers, time validity, sources, dataset loading with JSON Schema and meaning checks, 12x12 test bed), DD-005 (polity catalog land → region → province with memberships, district catalog, `ref`/`refs` kinds, `polity`/`claims`/`districts` layers, `polity_at`/`districts_at` queries), DD-006 (grid rendering: one tile mesh coloured by any layer on any day, outline mesh, HUD with legend, Tab / Shift+Tab and `]` / `[` keys, English glossary, `display.toml`, Ursina asset folder), DD-007 (derived borders: `domain/services/borders.py`, dashed and loose lines, claim hatching, `b` toggle, Ctrl+W quit), DD-008 (tile selection and inspection: `picking.py` mouse ray onto the map plane, `SelectionView` hover/selection outlines, `InspectorPanel` from `inspector_content.py`, shared value text in `labels.py`, Escape clears), DD-009 (camera controls: pure `camera_state.py` orbit state, `CameraController`, `apply_camera`/`mouse_ray` in `camera/map_camera.py`, north arrow, help panel from `help_content.py`, `Action`-keyed `KeySettings`), DD-010 (reference underlay: `ImageAlignment` on source entries, `domain/services/alignment.py`, `Dataset.underlay`, `UnderlayView`, tile opacity steps on `u`, camera roams the image), DD-011 (full-map `scratch` dataset of about 2,100 tiles with empty `surface` / `water_fraction` layers; `--dataset` override; tests load `testbed` explicitly)
-- **Next**: DD-012 (land/water import into the scratch dataset)
+- **Done**: DD-001 (scaffolding), DD-002 (domain hex math), DD-003 (flat-top `Direction` names, `HexCoord(q, r, s)`, edge/corner addressing, `GridSpec` and hex ↔ km layout, grid config in TOML), DD-004 (TOML property registry, `num`/`enum` layers, time validity, sources, dataset loading with JSON Schema and meaning checks, 12x12 test bed), DD-005 (polity catalog land → region → province with memberships, district catalog, `ref`/`refs` kinds, `polity`/`claims`/`districts` layers, `polity_at`/`districts_at` queries), DD-006 (grid rendering: one tile mesh coloured by any layer on any day, outline mesh, HUD with legend, Tab / Shift+Tab and `]` / `[` keys, English glossary, `display.toml`, Ursina asset folder), DD-007 (derived borders: `domain/services/borders.py`, dashed and loose lines, claim hatching, `b` toggle, Ctrl+W quit), DD-008 (tile selection and inspection: `picking.py` mouse ray onto the map plane, `SelectionView` hover/selection outlines, `InspectorPanel` from `inspector_content.py`, shared value text in `labels.py`, Escape clears), DD-009 (camera controls: pure `camera_state.py` orbit state, `CameraController`, `apply_camera`/`mouse_ray` in `camera/map_camera.py`, north arrow, help panel from `help_content.py`, `Action`-keyed `KeySettings`), DD-010 (reference underlay: `ImageAlignment` on source entries, `domain/services/alignment.py`, `Dataset.underlay`, `UnderlayView`, tile opacity steps on `u`, camera roams the image), DD-011 (full-map `scratch` dataset of about 2,100 tiles with `surface` / `water_fraction` layers; `--dataset` override; tests load `testbed` explicitly), DD-012 (land/water import: `infrastructure/importers/` (`land_water.py` mask and per-tile water share, `layer_writer.py` readable layer TOML, `report.py`, `run_land_water.py` command), settings in `import_land_water.toml`, report and preview in `map_data/scratch/imports/`; re-imports replace only the image source's records)
+- **Next**: DD-013 (polish and documentation, distance measuring)
 - `presentation/`: pure modules (`scene.py`, `coloring.py`, `labels.py`, `hud_content.py`, `inspector_content.py`, `help_content.py`, `picking.py`, `camera_state.py`, `frame.py`, `view_state.py`, `style.py`; no Ursina imports, fully tested) and thin Ursina modules (`entities/`, `camera/`, `controllers/`; checked by running the app, not unit-tested).
-- `infrastructure/config/` holds `grid.toml`, `app.toml` (map data, `[ursina]` asset folder, `[i18n]` language) and `display.toml` (starting view, keys, colours, camera, layer styles) with their loaders; `infrastructure/map_data.py` loads the configured map (registry, dataset, glossary).
+- `infrastructure/config/` holds `grid.toml`, `import_land_water.toml` (importer settings), `app.toml` (map data, `[ursina]` asset folder, `[i18n]` language) and `display.toml` (starting view, keys, colours, camera, layer styles) with their loaders; `infrastructure/map_data.py` loads the configured map (registry, dataset, glossary).
 
 ## Environment
 
@@ -32,6 +32,9 @@ poetry install
 # Run the app (or: tools/run/run_saskan_grid, from any folder; runs poetry install if needed)
 poetry run saskan-grid
 poetry run saskan-grid --dataset testbed   # another dataset folder than app.toml names
+
+# Import land and water from the underlay image into a dataset (DD-012)
+poetry run saskan-import-land-water [--dataset scratch] [--dry-run]
 
 # Run all tests (coverage settings live in pyproject.toml)
 poetry run pytest
@@ -52,7 +55,7 @@ source poetry_activate                  # wraps `poetry env activate`
 
 - `apps/saskan_grid/src/saskan_grid/` - App code, in src layout
 - `apps/saskan_grid/tests/` - Tests, mirroring the layer layout
-- `apps/saskan_grid/map_data/` - Map data (project content, not code): `registry.toml` (layer definitions), `glossary/<language>.toml` (display text by tag) and one folder per dataset (`dataset.toml`, `sources.toml`, optional `polities.toml` and `districts.toml`, `layers/<layer>.toml`). `references/` holds reference images (the Inkarnate map `Saskan_map.jpg`), aligned through their source entries. `app.toml` names the active dataset (currently `scratch`, the full-map dataset; `testbed` is the 12 x 12 test bed that tests use, always loaded by name). Each file has a `#:schema` comment pointing at `src/saskan_grid/data/schemas/`
+- `apps/saskan_grid/map_data/` - Map data (project content, not code): `registry.toml` (layer definitions), `glossary/<language>.toml` (display text by tag) and one folder per dataset (`dataset.toml`, `sources.toml`, optional `polities.toml` and `districts.toml`, `layers/<layer>.toml`, `imports/` for import reports and previews). `references/` holds reference images (the Inkarnate map `Saskan_map.jpg`), aligned through their source entries. `app.toml` names the active dataset (currently `scratch`, the full-map dataset; `testbed` is the 12 x 12 test bed that tests use, always loaded by name). Each file has a `#:schema` comment pointing at `src/saskan_grid/data/schemas/`
 - `docs/` - All documentation; none inside `apps/`:
   - `docs/README.md` (index and status)
   - `docs/dd/` - detailed designs: `roadmap.md` (the DD sequence) and `dd-NNN-*.md`
@@ -101,6 +104,7 @@ Reference: <https://www.redblobgames.com/grids/hexagons/>
 
 - `ursina` 8.x - 3D rendering engine (on Panda3D 1.10.16)
 - `jsonschema` - DTO validation
+- `pillow` - image reading and filtering for importers
 - Dev: `pytest` 9, `pytest-cov`, `hypothesis`, `black`, `mypy` (strict), `pylint` 4
 
 ## Conventions

@@ -1,0 +1,31 @@
+# Land/water import settings (DD-012). Run with:
+#   poetry run saskan-import-land-water [--dataset scratch] [--dry-run]
+
+# Which colours on the map are water, in HSV. Sampled on the Inkarnate map:
+# water is blue-grey (hue 185-200, saturation 70-80, value 75-110); land is
+# tan, brown or olive (hue 30-50, saturation 100-110, value 135-165).
+[water_colour]
+hue_min_deg = 160.0
+hue_max_deg = 240.0
+saturation_min = 20      # 0-255; below this, grey ink or white text
+saturation_max = 255
+value_min = 30           # 0-255; below this, black ink
+value_max = 140
+
+# Cleaning the mask, in image pixels (odd numbers). Gaps up to fill_px are
+# filled first (labels over the sea stay water); then water thinner than
+# min_width_px is dropped (rivers and coloured border lines).
+[mask]
+fill_px = 7
+min_width_px = 9
+
+# From the share of water pixels in a hex to tile values.
+[surface]
+fraction_step = 0.05     # water_fraction is rounded to a multiple of this
+land_below = 0.1         # below: land
+water_from = 0.9         # at or above: water; between: mixed
+
+# The review image written next to the report.
+[preview]
+width_px = 1024          # never enlarged
+colours = 64             # palette size; keeps the committed PNG small

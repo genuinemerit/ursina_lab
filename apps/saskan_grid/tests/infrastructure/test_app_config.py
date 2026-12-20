@@ -256,7 +256,7 @@ class TestScratch:
     """The full-map scratch dataset (DD-011)."""
 
     def test_scratch(self) -> None:
-        """It covers the reference image, about 2,100 tiles, with empty layers."""
+        """It covers the reference image, about 2,100 tiles, imported (DD-012)."""
         world = load_configured_map()
         dataset = world.dataset
         image = dataset.underlay_image
@@ -267,6 +267,8 @@ class TestScratch:
         tiles = list(hexes_in_extent(dataset.spec, dataset.extent))
         assert 2000 < len(tiles) < 2200
         assert world.layer_order == ("water_fraction", "surface")
-        assert all(not layer.records for layer in dataset.layers.values())
+        for layer in dataset.layers.values():
+            imported = {tile for record in layer.records for tile in record.tiles}
+            assert len(imported) == len(tiles)
         settings = load_display_settings(world.registry, dataset.layers)
         assert settings.view.layer == "water_fraction"
