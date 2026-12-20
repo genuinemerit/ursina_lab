@@ -15,7 +15,7 @@ Measure "as the crow flies" between two points on the map: **drag with the left 
 - the measurement **stays on screen** after the button is released, until the next measurement or Escape;
 - distances are straight lines in the world frame (the map is flat), from the exact points under the mouse, not tile centres.
 
-Other small map tools found before this DD is implemented may join it.
+**Collecting tiles by clicking** joins this DD (from DD-013): mark tiles on the map and get them as a `tiles = [...]` list to paste into a layer file. It is not designed yet; its decisions are added here before this DD is approved. Other small map tools found before then may join too.
 
 ## Decisions
 

@@ -1,6 +1,5 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "dataset.schema.json",
   "title": "Saskan Grid dataset",
   "description": "Grid level and extent of one map dataset.",
   "type": "object",

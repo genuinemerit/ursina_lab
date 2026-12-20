@@ -169,7 +169,9 @@ class TestNames:
 
     def test_overlap(self) -> None:
         """Names may not overlap in time."""
-        with pytest.raises(ValueError, match=r"name 2 \[400, \) overlaps name 1"):
+        with pytest.raises(
+            ValueError, match=r"name 2 \(valid_from 400\) overlaps name 1"
+        ):
             check_names(
                 (
                     NameRecord("province.a.name", Validity(valid_to=500)),

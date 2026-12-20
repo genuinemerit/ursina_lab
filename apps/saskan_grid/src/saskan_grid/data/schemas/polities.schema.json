@@ -1,6 +1,5 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "polities.schema.json",
   "title": "Saskan Grid polity catalog",
   "description": "Lands, regions and provinces, and the membership links between them (ADR-008 \u00a71, DD-005).",
   "type": "object",

@@ -1,6 +1,5 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "sources.schema.json",
   "title": "Saskan Grid source catalog",
   "description": "Where map data came from (ADR-007 \u00a73).",
   "type": "object",

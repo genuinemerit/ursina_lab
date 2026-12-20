@@ -1,6 +1,5 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "layer.schema.json",
   "title": "Saskan Grid layer file",
   "description": "Records of one layer (ADR-005). Tiles are [q, r] pairs; s = -q - r.",
   "type": "object",

@@ -14,7 +14,8 @@ For what Saskan Grid is and how its grid is designed, see the [project README](.
 - Done: reference underlay: the Inkarnate map drawn under the grid, aligned by its source entry (scale re-measured: 0.641 km/px); `u` steps the tile opacity; the camera can roam the whole map (DD-010)
 - Done: full-map scratch dataset: about 2,100 L0 tiles over the whole reference map, empty layers ready for imports; the app opens on it, and `--dataset testbed` opens the test bed (DD-011)
 - Done: land/water import: `saskan-import-land-water` reads the Inkarnate map and fills the scratch dataset's `surface` and `water_fraction` for every tile, keeps hand edits from other sources, and writes a review report and preview (DD-012)
-- Next: a guide and tools for authoring datasets (DD-013); then grid levels, a first step down to 2 km hexes (DD-014), and distance measuring (DD-015)
+- Done: dataset authoring guide and tools: [The Idiot's Guide to Saskan Grid Data](user/data-guide.md); `saskan-check-data` loads every dataset without the 3D app and reports a summary, the first problem, or missing glossary text; VS Code checks data files as you type (DD-013)
+- Next: grid levels, a first step down to 2 km hexes (DD-014), and distance measuring with tile collecting (DD-015)
 
 ## Contents
 
@@ -22,7 +23,7 @@ For what Saskan Grid is and how its grid is designed, see the [project README](.
 - [Detailed designs](dd/) - One document per DD: plan, decisions, outcome
 - [Architecture decision records](adr/) - Design decisions, listed below
 - [References](references/) - labelled Saskan map (PDF), technical links, tooling notes; the map image itself is map data, in `apps/saskan_grid/map_data/references/`
-- [User guide](user/) - Coming later
+- [Data guide](user/data-guide.md) - The Idiot's Guide to Saskan Grid Data: what the map data files are, how to change and check them, how to extend the data model
 
 ## Architecture decision records
 

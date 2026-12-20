@@ -1,6 +1,5 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "districts.schema.json",
   "title": "Saskan Grid district catalog",
   "description": "Named areas outside the polity hierarchy (DD-005).",
   "type": "object",

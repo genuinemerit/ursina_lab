@@ -67,10 +67,22 @@ class Validity:
         return starts_ok and ends_ok
 
     def __str__(self) -> str:
-        """Show the interval as [from, to), with blanks for unbounded."""
-        start = "" if self.valid_from is None else str(self.valid_from)
-        end = "" if self.valid_to is None else str(self.valid_to)
-        return f"[{start}, {end})"
+        """
+        Show the interval as written in data files, for error messages.
+
+        Example:
+            >>> print(Validity(1, 5), Validity(1), Validity(None, 5), Validity())
+            (valid_from 1, valid_to 5) (valid_from 1) (valid_to 5) (always)
+        """
+        parts = [
+            f"{field} {day}"
+            for field, day in (
+                ("valid_from", self.valid_from),
+                ("valid_to", self.valid_to),
+            )
+            if day is not None
+        ]
+        return f"({', '.join(parts)})" if parts else "(always)"
 
 
 ALWAYS = Validity()

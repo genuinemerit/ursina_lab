@@ -111,6 +111,8 @@ class TestValidity:
             assert a.overlaps(b)
 
     def test_str(self) -> None:
-        """Intervals print as [from, to)."""
-        assert str(Validity(1, 5)) == "[1, 5)"
-        assert str(ALWAYS) == "[, )"
+        """Intervals print with the field names used in data files."""
+        assert str(Validity(1, 5)) == "(valid_from 1, valid_to 5)"
+        assert str(Validity(1)) == "(valid_from 1)"
+        assert str(Validity(None, 5)) == "(valid_to 5)"
+        assert str(ALWAYS) == "(always)"

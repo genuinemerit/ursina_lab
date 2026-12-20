@@ -16,6 +16,7 @@ dependencies = [
 [project.scripts]
 saskan-grid = "saskan_grid.main:main"
 saskan-import-land-water = "saskan_grid.infrastructure.importers.run_land_water:main"
+saskan-check-data = "saskan_grid.infrastructure.run_check_data:main"
 
 [tool.poetry]
 packages = [

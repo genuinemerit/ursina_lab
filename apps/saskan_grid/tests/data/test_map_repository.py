@@ -528,7 +528,7 @@ class TestPolitical:
             ),
             (
                 {"polities": POLITIES.replace("valid_from = 500", "valid_from = 400")},
-                r"polities\.toml: polity 2: .*name 2 \[400, \) overlaps",
+                r"polities\.toml: polity 2: .*name 2 \(valid_from 400\) overlaps",
             ),
             (
                 {
@@ -580,7 +580,7 @@ class TestPolitical:
             (
                 {"layers": {"polity": POLITY_LAYER.replace("valid_to = 2000\n", "")}},
                 r"polity\.toml: record 1: "
-                r"record \[, \) lies outside province\.kahilaqor",
+                r"record \(always\) lies outside province\.kahilaqor",
             ),
             (
                 {"layers": {"polity": POLITY_LAYER.replace('"none"', '"Kahilaqor"')}},
@@ -595,7 +595,7 @@ class TestPolitical:
                     }
                 },
                 r"districts\.toml: record 1: "
-                r"record \[5, \) lies outside district\.test",
+                r"record \(valid_from 5\) lies outside district\.test",
             ),
             (
                 {

@@ -1,6 +1,5 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "registry.schema.json",
   "title": "Saskan Grid property registry",
   "description": "Layer definitions (ADR-005 \u00a77; ref and refs from DD-005). One table per layer under [layers].",
   "type": "object",

@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# check_data -- check Saskan Grid map data from anywhere (DD-013).
+#
+# Usage:
+#   tools/dev/check_data                    # every dataset folder
+#   tools/dev/check_data --dataset testbed  # one dataset
+#
+# Finds the project from this script's own location, installs the Poetry
+# environment if it is missing or out of date, then runs saskan-check-data.
+# A dataset is any folder in the map data root (map_data/ by default, set
+# in app.toml) that holds a dataset.toml. Exit code 0 if every dataset loads,
+# 1 otherwise. Any arguments are passed through.
+
+set -euo pipefail
+
+project_root="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../.." && pwd)"
+cd "$project_root"
+
+if ! command -v poetry >/dev/null 2>&1; then
+  echo "check_data: poetry not found in PATH; install Poetry 2.x first." >&2
+  exit 1
+fi
+
+# The saskan-check-data command exists only once the project is installed.
+if ! poetry run which saskan-check-data >/dev/null 2>&1; then
+  echo "check_data: setting up the Python environment (poetry install)..."
+  poetry install
+fi
+
+exec poetry run saskan-check-data "$@"

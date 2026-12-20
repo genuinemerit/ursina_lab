@@ -36,7 +36,7 @@ class LayerRecord:
         seen: set[HexCoord] = set()
         for tile in self.tiles:
             if tile in seen:
-                raise ValueError(f"tile {tile} is listed twice")
+                raise ValueError(f"tile [{tile.q}, {tile.r}] is listed twice")
             seen.add(tile)
         tag(self.source)
 
@@ -71,7 +71,8 @@ class Layer:
                     other = self.records[earlier]
                     if record.validity.overlaps(other.validity):
                         raise ValueError(
-                            f"record {index + 1}: layer {name}: tile {tile} "
+                            f"record {index + 1}: layer {name}: "
+                            f"tile [{tile.q}, {tile.r}] "
                             f"{record.validity} overlaps record {earlier + 1} "
                             f"{other.validity}"
                         )

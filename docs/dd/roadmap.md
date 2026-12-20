@@ -82,9 +82,10 @@ The app opens on it; `--dataset testbed` opens the test bed
 Land/water importer producing `surface` and `water_fraction` at L0, into the scratch dataset (DD-011)
 Import report and source provenance (ADR-007)
 
-## DD-013: Dataset Authoring Guide & Tools
+## DD-013: Dataset Authoring Guide & Tools — done
 
-A guide to crafting and modifying datasets by hand, and tooling to help (scope to be discussed)
+An "Idiot's Guide" to the map data (`docs/user/data-guide.md`): what lives where, how each part is meant to work, record types, finding tiles, making and checking a change, extending the data model, help from scripts and AI
+A `saskan-check-data` command (loads datasets without the 3D app; summary, first error, missing glossary tags); data files checked in VS Code as you type
 
 ## DD-014: Grid Levels — First Step Down (L1)
 
@@ -98,6 +99,7 @@ Page Down descends into the selected tile's patch, Page Up ascends back to L0 (c
 
 "As the crow flies" km between two points: a left-button drag (past a few pixels) measures, a click still selects
 A line with a km and tile-count label that stays until the next measurement or Escape
+Collecting tiles by clicking, to paste as a tile list into a layer file
 Room for other small map tools found before it is implemented
 
 ## Later
