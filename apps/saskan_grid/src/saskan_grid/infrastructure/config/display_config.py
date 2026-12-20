@@ -14,9 +14,12 @@ from saskan_grid.domain.models.registry import NONE, LayerDef, Registry, ValueKi
 from saskan_grid.domain.models.tag import tag
 from saskan_grid.infrastructure.config.toml_config import number, read_config, text
 from saskan_grid.presentation.style import (
+    BorderSettings,
+    ClaimStyle,
     DisplaySettings,
     KeySettings,
     LayerStyle,
+    LineStyle,
     Palette,
     Rgba,
     ViewSettings,
@@ -45,6 +48,8 @@ def load_display_settings(
     view = _view(_table(data, "view", source), dataset_layers, source)
     keys = _table(data, "keys", source)
     colors = _table(data, "colors", source)
+    borders = _table(data, "borders", source)
+    claims = _table(data, "claims", source)
     layers = data.get("layers", {})
     if not isinstance(layers, dict):
         raise ValueError(f"{source}: [layers] must be a table")
@@ -53,7 +58,14 @@ def load_display_settings(
         keys=KeySettings(
             *(
                 text(keys, name, "keys", source)
-                for name in ("next_layer", "previous_layer", "day_forward", "day_back")
+                for name in (
+                    "next_layer",
+                    "previous_layer",
+                    "day_forward",
+                    "day_back",
+                    "toggle_borders",
+                    "quit",
+                )
             )
         ),
         palette=Palette(
@@ -62,6 +74,11 @@ def load_display_settings(
             no_data=_color(colors, "no_data", "colors", source),
             outline_thickness=_positive(colors, "outline_thickness", "colors", source),
         ),
+        borders=_borders(borders, source),
+        claims=ClaimStyle(
+            line=_line(claims, "claims", source),
+            spacing_km=_positive(claims, "spacing_km", "claims", source),
+        ),
         styles={
             name: _style(name, table, registry, source)
             for name, table in layers.items()
@@ -69,10 +86,12 @@ def load_display_settings(
     )
 
 
-def _table(data: dict[str, Any], name: str, source: str) -> dict[str, Any]:
+def _table(
+    data: dict[str, Any], name: str, source: str, prefix: str = ""
+) -> dict[str, Any]:
     table = data.get(name)
     if not isinstance(table, dict):
-        raise ValueError(f"{source}: no [{name}] table")
+        raise ValueError(f"{source}: no [{prefix}{name}] table")
     return table
 
 
@@ -91,6 +110,42 @@ def _positive(table: dict[str, Any], name: str, table_name: str, source: str) ->
     if value <= 0:
         raise ValueError(f"{source}: [{table_name}] {name} must be positive")
     return value
+
+
+def _line(table: dict[str, Any], where: str, source: str) -> LineStyle:
+    """Read color, thickness and an optional dash_km / gap_km pair."""
+    has_dash, has_gap = "dash_km" in table, "gap_km" in table
+    if has_dash != has_gap:
+        raise ValueError(f"{source}: [{where}] needs dash_km and gap_km together")
+    dash = None
+    if has_dash:
+        dash = (
+            _positive(table, "dash_km", where, source),
+            _positive(table, "gap_km", where, source),
+        )
+    return LineStyle(
+        color=_color(table, "color", where, source),
+        thickness=_positive(table, "thickness", where, source),
+        dash=dash,
+    )
+
+
+def _borders(table: dict[str, Any], source: str) -> BorderSettings:
+    lines = {
+        level: _line(
+            _table(table, level, source, "borders."), f"borders.{level}", source
+        )
+        for level in ("land", "region", "province")
+    }
+    loose_alpha = number(table, "loose_alpha", "borders", source)
+    if not 0 < loose_alpha <= 1:
+        raise ValueError(f"{source}: [borders] loose_alpha must be in (0, 1]")
+    return BorderSettings(
+        land=lines["land"],
+        region=lines["region"],
+        province=lines["province"],
+        loose_alpha=loose_alpha,
+    )
 
 
 def _view(

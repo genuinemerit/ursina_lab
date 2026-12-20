@@ -3,13 +3,19 @@
 import pytest
 
 from saskan_grid.presentation.style import (
+    BorderSettings,
+    ClaimStyle,
     DisplaySettings,
     KeySettings,
     LayerStyle,
+    LineStyle,
     Palette,
     ViewSettings,
     parse_color,
 )
+
+
+LINE = LineStyle((0.0, 0.0, 0.0, 1.0), 1.0)
 
 
 class TestParseColor:
@@ -42,8 +48,10 @@ class TestSettings:
         """Unknown layers get an empty style; mappings cannot change."""
         settings = DisplaySettings(
             ViewSettings("landform", 0, 100, 12, 1.1),
-            KeySettings("tab", "shift+tab", "]", "["),
+            KeySettings("tab", "shift+tab", "]", "[", "b", "control+w"),
             Palette((0, 0, 0, 1), (0, 0, 0, 1), (0.5, 0.5, 0.5, 1), 1.0),
+            BorderSettings(LINE, LINE, LINE, 0.5),
+            ClaimStyle(LINE, 6.0),
             {"landform": LayerStyle({"hills": (1, 0, 0, 1)})},
         )
         assert settings.style("surface") == LayerStyle()

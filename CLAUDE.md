@@ -12,8 +12,8 @@ This repository (`ursina_lab`) holds **Saskan Grid** (`apps/saskan_grid`, packag
 
 Development follows a numbered sequence of detailed designs, DD-NNN (see `docs/dd/roadmap.md`):
 
-- **Done**: DD-001 (scaffolding), DD-002 (domain hex math), DD-003 (flat-top `Direction` names, `HexCoord(q, r, s)`, edge/corner addressing, `GridSpec` and hex ↔ km layout, grid config in TOML), DD-004 (TOML property registry, `num`/`enum` layers, time validity, sources, dataset loading with JSON Schema and meaning checks, 12x12 test bed), DD-005 (polity catalog land → region → province with memberships, district catalog, `ref`/`refs` kinds, `polity`/`claims`/`districts` layers, `polity_at`/`districts_at` queries), DD-006 (grid rendering: one tile mesh coloured by any layer on any day, outline mesh, HUD with legend, Tab / Shift+Tab and `]` / `[` keys, English glossary, `display.toml`, Ursina asset folder)
-- **Next**: DD-007 (derived polity borders)
+- **Done**: DD-001 (scaffolding), DD-002 (domain hex math), DD-003 (flat-top `Direction` names, `HexCoord(q, r, s)`, edge/corner addressing, `GridSpec` and hex ↔ km layout, grid config in TOML), DD-004 (TOML property registry, `num`/`enum` layers, time validity, sources, dataset loading with JSON Schema and meaning checks, 12x12 test bed), DD-005 (polity catalog land → region → province with memberships, district catalog, `ref`/`refs` kinds, `polity`/`claims`/`districts` layers, `polity_at`/`districts_at` queries), DD-006 (grid rendering: one tile mesh coloured by any layer on any day, outline mesh, HUD with legend, Tab / Shift+Tab and `]` / `[` keys, English glossary, `display.toml`, Ursina asset folder), DD-007 (derived borders: `domain/services/borders.py`, dashed and loose lines, claim hatching, `b` toggle, Ctrl+W quit)
+- **Next**: DD-008 (tile selection and inspection)
 - `presentation/`: pure modules (`scene.py`, `coloring.py`, `hud_content.py`, `frame.py`, `view_state.py`, `style.py`; no Ursina imports, fully tested) and thin Ursina modules (`entities/`, `camera/`, `controllers/`; checked by running the app, not unit-tested).
 - `infrastructure/config/` holds `grid.toml`, `app.toml` (map data, `[ursina]` asset folder, `[i18n]` language) and `display.toml` (starting view, keys, colours, layer styles) with their loaders; `infrastructure/map_data.py` loads the configured map (registry, dataset, glossary).
 
@@ -91,7 +91,7 @@ Reference: <https://www.redblobgames.com/grids/hexagons/>
 - Places are tiles, edges (each hex owns N, NE, SE) and corners (each hex owns E, W). Rivers run on edges; roads run through tiles; coastlines and drawn shapes are derived, not stored.
 - World frame: km, x east, y north, fixed origin at the centre of `docs/references/Saskan_map.jpg`. Levels L0–L3 are 40 km / 2 km / 100 m / 5 m hexes (k = 20); only L0 is built now.
 - Each external source type gets its own importer in `infrastructure/importers/`; project data is the master copy after import.
-- Polities: one catalog with levels land (e.g. Saskantinon, Komikol) → region → province, joined by time-limited membership links (a province links to a region or directly to a land). The `polity` layer holds the most specific polity known for a tile (`"none"` = known unclaimed); borders are derived.
+- Polities: one catalog with levels land (e.g. Saskantinon, Komikol) → region → province, joined by time-limited membership links (a province links to a region or directly to a land). The `polity` layer holds the most specific polity known for a tile (`"none"` = known unclaimed). Borders are derived: an edge's border is the highest level at which its two tiles differ; none along coasts or unmapped tiles; loose if either side is loose.
 - Districts: named areas outside the polity hierarchy (hinterlands, cultural or historical areas, official or not) in their own catalog; the `districts` layer (category `cultural`) lets a tile be in several.
 - People: named settlements carry population; tiles hold `rural_density`, `settlement_pattern` and `composition` (a mix over population groups), each with a `marine_` counterpart for undersea peoples. Populations are mostly computed from rules (polity defaults × terrain modifiers, tile overrides); unnamed villages are generated, not hand-entered.
 - Perspectives (deferred): the base map is canon; optional `viewpoint`-tagged overlays of political records and names come from the lore-graph prototype. The map displays them and never reasons about perception.
@@ -118,6 +118,7 @@ Reference: <https://www.redblobgames.com/grids/hexagons/>
 
 - 1 scene unit = 1 km; world (x_km, y_km) → Ursina (x, 0, z). Camera looks straight down, north up.
 - Every layer draws without configuration (gradients for `num`, generated stable colours for enum values and ids); `display.toml` styles override.
+- Lines (outline, borders, hatching) are drawn with no depth test, ordered by slot in Panda3D's "fixed" bin; this relies on the map being flat.
 - `apps/saskan_grid/assets/` is Ursina's asset folder, set in `main.py` before `Ursina()` is created.
 
 ## Known Harmless Startup Noise

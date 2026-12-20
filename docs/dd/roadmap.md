@@ -50,10 +50,11 @@ English glossary: display text looked up by i18n tag
 `display.toml` for colours, keys and starting view
 Set Ursina's `application.asset_folder` to a project folder (it defaults to `.venv/bin` under `poetry run`)
 
-## DD-007: Derived Polity Borders
+## DD-007: Derived Polity Borders — done
 
 Province, region and land borders drawn on edges where the resolved polity changes between neighbouring tiles (ADR-008 §1)
 Line weight by level; soft edges for `loose` polities; hatching for claimed tiles
+Add-on: Ctrl+W quits the app (a `quit` key in `display.toml`, default `"control+w"`)
 
 ## DD-008: Tile Selection & Inspection
 

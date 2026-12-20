@@ -154,3 +154,13 @@ The base map is **canon**: the de facto situation as the author knows it. A **pe
 - Polities and districts carry **names over time** (one or more name tags with validity, not overlapping) instead of a single `name`.
 - **`viewpoint` (§9) is deferred**: no field is added until the lore-graph importer exists. The design of §9 is otherwise unchanged.
 - Precedence in §5 reads: tile override > province > region > land > global default.
+
+## Amendment (20-Dec-2026): How borders are derived and drawn (DD-007)
+
+**Decision:**
+
+- An edge between two tiles carries a border at the **highest level at which their resolved polities differ** (land, then region, then province), comparing the sets of polities at each level. Unclaimed tiles (`"none"`) have nothing at any level, so they meet any polity at a land border.
+- Borders are drawn only between two tiles that **both have a `polity` value**. There is no political line along coasts or against unmapped tiles; coastlines are geography, derived from `surface`.
+- A border is **loose** if the polity on either side at its level is `loose`; "soft edges" are drawn as the same line at lower opacity.
+- Claimed tiles are **hatched** with one colour; who claims what is shown by the tile inspector.
+

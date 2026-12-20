@@ -63,12 +63,36 @@ next_layer = "tab"
 previous_layer = "shift+tab"
 day_forward = "]"
 day_back = "["
+toggle_borders = "b"
+quit = "control+w"
 
 [colors]
 background = "#2b2b2b"
 outline = "#1a1a1a80"
 no_data = "#555555"
 outline_thickness = 1.5
+
+[borders]
+loose_alpha = 0.5
+
+[borders.land]
+color = "#7a1f1f"
+thickness = 4.0
+
+[borders.region]
+color = "#2a2a2a"
+thickness = 2.5
+
+[borders.province]
+color = "#2a2a2a"
+thickness = 1.5
+dash_km = 5.0
+gap_km = 3.0
+
+[claims]
+color = "#7a1f1fb0"
+thickness = 1.0
+spacing_km = 6.0
 
 [layers.landform]
 hills = "#a9b97a"
@@ -111,6 +135,11 @@ class TestDisplaySettings:
         )
         assert settings.style("elevation_m").high == (1.0, 1.0, 1.0, 1.0)
         assert not settings.style("surface").colors
+        assert settings.keys.quit == "control+w"
+        assert settings.borders.province.dash == (5.0, 3.0)
+        assert settings.borders.land.dash is None
+        assert settings.claims.spacing_km == 6.0
+        assert settings.claims.line.color[3] == pytest.approx(0xB0 / 255)
 
     def test_packaged(self) -> None:
         """The shipped display.toml fits the test bed."""
@@ -151,6 +180,22 @@ class TestDisplaySettings:
                 "'none' is not a polities id",
             ),
             ('none = "#6b6b6b"', 'none = "red"', r"\[layers\.polity\] none: colour"),
+            ("[claims]", "[claim]", r"no \[claims\] table"),
+            ("[borders.region]", "[borders.regions]", r"no \[borders\.region\] table"),
+            ("gap_km = 3.0\n", "", r"\[borders\.province\] needs dash_km and gap_km"),
+            ("dash_km = 5.0", "dash_km = -5.0", "dash_km must be positive"),
+            (
+                "loose_alpha = 0.5",
+                "loose_alpha = 0",
+                r"loose_alpha must be in \(0, 1\]",
+            ),
+            (
+                "loose_alpha = 0.5",
+                "loose_alpha = 1.5",
+                r"loose_alpha must be in \(0, 1\]",
+            ),
+            ("spacing_km = 6.0", "spacing_km = 0", "spacing_km must be positive"),
+            ('quit = "control+w"', "quit = 3", r"\[keys\] quit"),
         ],
     )
     def test_errors(self, tmp_path: Path, old: str, new: str, message: str) -> None:

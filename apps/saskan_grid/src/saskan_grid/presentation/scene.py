@@ -7,7 +7,7 @@ north is up the screen and east is right. Nothing here imports Ursina.
 """
 
 import math
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from saskan_grid.domain.models.grid import Extent, GridSpec, WorldPoint
@@ -20,6 +20,10 @@ Vec3 = tuple[float, float, float]
 
 # Vertices per tile in the tile mesh: the centre, then six corners.
 VERTICES_PER_TILE = 7
+
+# Hatch lines shorter than this (a line touching a hex at one corner) are
+# dropped.
+_MIN_LENGTH_KM = 1e-6
 
 
 def scene_point(point: WorldPoint, height: float = 0.0) -> Vec3:
@@ -83,6 +87,103 @@ def outline_mesh(
                 start, end = edge_corners(edge)
                 segments.append((index_of(start), index_of(end)))
     return MeshData(tuple(vertices), tuple(segments))
+
+
+def _edge_ends(spec: GridSpec, edge: Edge) -> tuple[WorldPoint, WorldPoint]:
+    start, end = edge_corners(edge)
+    return corner_to_world(spec, start), corner_to_world(spec, end)
+
+
+def _lerp(start: WorldPoint, end: WorldPoint, fraction: float) -> WorldPoint:
+    return WorldPoint(
+        start.x_km + (end.x_km - start.x_km) * fraction,
+        start.y_km + (end.y_km - start.y_km) * fraction,
+    )
+
+
+def edge_mesh(
+    spec: GridSpec,
+    edges: Iterable[Edge],
+    dash: tuple[float, float] | None = None,
+) -> MeshData:
+    """
+    Return line segments along edges, solid or dashed.
+
+    Args:
+        spec: The grid level.
+        edges: The edges to draw.
+        dash: (dash_km, gap_km) for a dashed line, restarting at each edge's
+            first corner; None for solid.
+    """
+    vertices: list[Vec3] = []
+    segments: list[tuple[int, ...]] = []
+    for edge in edges:
+        start, end = _edge_ends(spec, edge)
+        if dash is None:
+            pieces = [(0.0, 1.0)]
+        else:
+            length = math.dist((start.x_km, start.y_km), (end.x_km, end.y_km))
+            pieces = _dashes(length, dash)
+        for low, high in pieces:
+            segments.append((len(vertices), len(vertices) + 1))
+            vertices.append(scene_point(_lerp(start, end, low)))
+            vertices.append(scene_point(_lerp(start, end, high)))
+    return MeshData(tuple(vertices), tuple(segments))
+
+
+def _dashes(length: float, dash: tuple[float, float]) -> list[tuple[float, float]]:
+    """Return the dashes along a line of the given length, as fractions."""
+    dash_km, gap_km = dash
+    pieces: list[tuple[float, float]] = []
+    position = 0.0
+    while position < length:
+        pieces.append((position / length, min(position + dash_km, length) / length))
+        position += dash_km + gap_km
+    return pieces
+
+
+def hatch_mesh(
+    spec: GridSpec, tiles: Iterable[HexCoord], spacing_km: float
+) -> MeshData:
+    """
+    Return 45° hatch lines over the tiles, cut to each hex.
+
+    All lines belong to one family, ``x_km - y_km = k * spacing_km``, so a line
+    crossing two neighbouring tiles meets itself at their shared edge.
+    """
+    vertices: list[Vec3] = []
+    segments: list[tuple[int, ...]] = []
+    for tile in tiles:
+        corners = [corner_to_world(spec, corner) for corner in tile_corners(tile)]
+        offsets = [point.x_km - point.y_km for point in corners]
+        first = math.ceil(min(offsets) / spacing_km)
+        last = math.floor(max(offsets) / spacing_km)
+        for step in range(first, last + 1):
+            line = _clip(corners, offsets, step * spacing_km)
+            if line is not None:
+                segments.append((len(vertices), len(vertices) + 1))
+                vertices.extend(scene_point(point) for point in line)
+    return MeshData(tuple(vertices), tuple(segments))
+
+
+def _clip(
+    corners: Sequence[WorldPoint], offsets: Sequence[float], offset: float
+) -> tuple[WorldPoint, WorldPoint] | None:
+    """Return where the line x - y = offset crosses a convex polygon."""
+    crossings: list[WorldPoint] = []
+    for index, start in enumerate(corners):
+        following = (index + 1) % len(corners)
+        low, high = offsets[index], offsets[following]
+        if low != high and min(low, high) <= offset <= max(low, high):
+            fraction = (offset - low) / (high - low)
+            crossings.append(_lerp(start, corners[following], fraction))
+    # The offset lies within the polygon's range, so there are always at least
+    # two crossings; a line through one corner gives two equal points.
+    crossings.sort(key=lambda point: point.x_km + point.y_km)
+    start, end = crossings[0], crossings[-1]
+    if math.dist((start.x_km, start.y_km), (end.x_km, end.y_km)) < _MIN_LENGTH_KM:
+        return None
+    return start, end
 
 
 def extent_centre(extent: Extent) -> Vec3:

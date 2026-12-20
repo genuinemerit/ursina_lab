@@ -14,12 +14,41 @@ next_layer = "tab"
 previous_layer = "shift+tab"
 day_forward = "]"
 day_back = "["
+toggle_borders = "b"     # show / hide borders and claim hatching
+quit = "control+w"
 
 [colors]
 background = "#2b2b2b"
-outline = "#1a1a1a"
+outline = "#00000040"
 no_data = "#555555"
-outline_thickness = 1.5   # pixels
+outline_thickness = 1.0   # pixels; faint, so borders stand out
+
+# Political borders, drawn over every layer (DD-007). A border's level is the
+# highest level at which the two tiles differ. Any line may be dashed by
+# giving dash_km and gap_km together.
+
+[borders]
+loose_alpha = 0.5       # opacity factor where a loose polity is on either side
+
+[borders.land]
+color = "#8b1a1a"
+thickness = 5.0         # pixels
+
+[borders.region]
+color = "#141414"
+thickness = 3.0
+
+[borders.province]
+color = "#141414"
+thickness = 2.0
+dash_km = 6.0
+gap_km = 4.0
+
+# Hatching over claimed tiles: 45° lines, spacing_km apart.
+[claims]
+color = "#8b1a1ab0"
+thickness = 1.0
+spacing_km = 6.0
 
 # Optional colours by layer, overriding generated ones.
 #   num layers:       low and high, the ends of the gradient

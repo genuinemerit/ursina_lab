@@ -4,7 +4,7 @@ Saskan Grid is a prototype for putting the Saskan Lands on a map: a hexagonal gr
 
 The prototype is about **where things are**. Relationship-heavy lore (how peoples relate, histories, what each people calls the others) belongs to a separate lore-graph prototype; the two share stable ids so they can be joined later.
 
-**Status:** the grid geometry is done and tested, and map data loads from TOML: a property registry, layers with history over time, and a small test-bed map, and polities and districts can be queried for any day. The app draws the test-bed map from above, coloured by any layer on any day, with a legend in English. Polity borders come next. See the [documentation](docs/README.md) and [roadmap](docs/dd/roadmap.md).
+**Status:** the grid geometry is done and tested, and map data loads from TOML: a property registry, layers with history over time, and a small test-bed map, and polities and districts can be queried for any day. The app draws the test-bed map from above, coloured by any layer on any day, with a legend in English and polity borders derived for the day shown. Tile selection comes next. See the [documentation](docs/README.md) and [roadmap](docs/dd/roadmap.md).
 
 ## Grid design
 

@@ -84,6 +84,8 @@ class KeySettings:
     previous_layer: str
     day_forward: str
     day_back: str
+    toggle_borders: str
+    quit: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -97,12 +99,56 @@ class Palette:
 
 
 @dataclass(frozen=True, slots=True)
+class LineStyle:
+    """
+    How one kind of line is drawn.
+
+    Attributes:
+        color: Line colour.
+        thickness: Width in pixels.
+        dash: (dash_km, gap_km) for a dashed line, or None for solid.
+    """
+
+    color: Rgba
+    thickness: float
+    dash: tuple[float, float] | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class BorderSettings:
+    """
+    Border lines by level (DD-007).
+
+    Attributes:
+        land: Land (frontier) borders.
+        region: Region borders.
+        province: Province borders.
+        loose_alpha: Opacity factor for borders of loose polities.
+    """
+
+    land: LineStyle
+    region: LineStyle
+    province: LineStyle
+    loose_alpha: float
+
+
+@dataclass(frozen=True, slots=True)
+class ClaimStyle:
+    """Hatching over claimed tiles: line style and spacing in km."""
+
+    line: LineStyle
+    spacing_km: float
+
+
+@dataclass(frozen=True, slots=True)
 class DisplaySettings:
     """Everything ``display.toml`` configures."""
 
     view: ViewSettings
     keys: KeySettings
     palette: Palette
+    borders: BorderSettings
+    claims: ClaimStyle
     styles: Mapping[str, LayerStyle] = field(default_factory=dict)
 
     def __post_init__(self) -> None:

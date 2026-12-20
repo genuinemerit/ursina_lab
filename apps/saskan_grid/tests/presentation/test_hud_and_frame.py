@@ -4,6 +4,7 @@ import pytest
 
 from saskan_grid.domain.models import Glossary, HexCoord
 from saskan_grid.domain.services import hexes_in_extent
+from saskan_grid.domain.services.borders import borders_on_day
 from saskan_grid.infrastructure.config import load_display_settings
 from saskan_grid.infrastructure.map_data import ConfiguredMap, load_configured_map
 from saskan_grid.presentation.coloring import Colorer
@@ -140,3 +141,44 @@ class TestHudWriter:
             Colorer(other, {HexCoord(0, 0, 0): "place.a"}, LayerStyle()), 0, None
         )
         assert hud.legend[0].text == "place.a"
+
+
+class TestOverlay:
+    """Border overlay groups for a day."""
+
+    def test_day_999(self, world: ConfiguredMap) -> None:
+        """No hatching; province, region and land groups in draw order."""
+        groups = builder(world).overlay(999)
+        names = [group.name for group in groups]
+        assert names == [
+            "province",
+            "region_loose",
+            "land_loose",
+            "land",
+        ]
+
+    def test_day_1000(self, world: ConfiguredMap) -> None:
+        """Hatching first once Kahilaqor is claimed."""
+        groups = builder(world).overlay(1000)
+        assert groups[0].name == "claims"
+        assert groups[0].mesh.indices
+
+    def test_styles_applied(self, world: ConfiguredMap) -> None:
+        """Colours, loose opacity, thickness and dashes come from settings."""
+        frames = builder(world)
+        borders = frames.settings.borders
+        by_name = {group.name: group for group in frames.overlay(999)}
+        assert by_name["land"].color == borders.land.color
+        assert by_name["land"].thickness == borders.land.thickness
+        loose = by_name["land_loose"].color
+        assert loose[3] == pytest.approx(borders.land.color[3] * borders.loose_alpha)
+        # Province edges are 23.09 km: dashes 6 km, gaps 4 km give 3 per edge.
+        edges = borders_on_day(world.dataset, frames.tiles, 999)
+        province_edges = sum(1 for b in edges.values() if b.level == "province")
+        assert len(by_name["province"].mesh.indices) == 3 * province_edges
+        region_edges = sum(1 for b in edges.values() if b.level == "region")
+        assert len(by_name["region_loose"].mesh.indices) == region_edges
+
+    def test_stable(self, world: ConfiguredMap) -> None:
+        """The same day gives the same meshes."""
+        assert builder(world).overlay(1000) == builder(world).overlay(1000)

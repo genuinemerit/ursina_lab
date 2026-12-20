@@ -10,6 +10,7 @@ from saskan_grid.infrastructure.config import load_app_config, load_display_sett
 from saskan_grid.infrastructure.map_data import load_configured_map
 from saskan_grid.presentation.camera.top_down import place_top_down
 from saskan_grid.presentation.controllers.view_controller import ViewController
+from saskan_grid.presentation.entities.border_view import BorderView
 from saskan_grid.presentation.entities.grid_view import GridView
 from saskan_grid.presentation.entities.hud import Hud
 from saskan_grid.presentation.frame import FrameBuilder
@@ -55,7 +56,7 @@ def main() -> None:
         FrameBuilder(
             HudWriter(dataset, world.glossary, view.legend_max), tuple(tiles), settings
         ),
-        (GridView(dataset.spec, tiles, settings.palette), Hud()),
+        (GridView(dataset.spec, tiles, settings.palette), Hud(), BorderView()),
         settings.keys,
         ViewState.start(world.layer_order, view.layer, view.day, view.day_step),
     )

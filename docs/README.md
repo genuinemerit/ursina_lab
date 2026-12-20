@@ -8,7 +8,8 @@ For what Saskan Grid is and how its grid is designed, see the [project README](.
 - Done: property registry, layers and time; a 12 x 12 test-bed dataset loaded from TOML and checked against JSON Schemas (DD-004)
 - Done: polities (land → region → province) with memberships over time, districts, `ref` / `refs` layers, and queries for who holds a tile on day N (DD-005)
 - Done: grid rendering: the test bed drawn from above, coloured by any layer on any day, with keys to switch layer (Tab) and step days (`]` / `[`), a legend, and display text from an English glossary (DD-006)
-- Next: derived polity borders (DD-007)
+- Done: polity borders derived from the polity layer and memberships: land, region and province lines, soft lines for loose polities, hatching for claims; `b` toggles them, Ctrl+W quits (DD-007)
+- Next: tile selection and inspection (DD-008)
 
 ## Contents
 
@@ -27,7 +28,7 @@ For what Saskan Grid is and how its grid is designed, see the [project README](.
 - [ADR-005](adr/adr-005-map-data-model.md) - Map data model: layers, catalogs, places, time (amended: `ref` / `refs` kinds, `cultural` category; display text in a glossary)
 - [ADR-006](adr/adr-006-multi-scale-grids.md) - Multi-scale grids
 - [ADR-007](adr/adr-007-import-tooling.md) - Import tooling for external map sources
-- [ADR-008](adr/adr-008-people-and-polities.md) - People and polities on the map (amended: lands, the `polity` layer, districts)
+- [ADR-008](adr/adr-008-people-and-polities.md) - People and polities on the map (amended: lands, the `polity` layer, districts; how borders are derived)
 
 ## Working on the code
 
