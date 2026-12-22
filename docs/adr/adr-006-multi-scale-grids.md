@@ -72,3 +72,11 @@ A grid level is described by a `GridSpec`: level and hex size (across flats). Al
 - **Negative**: Parent outlines are jagged at child level, and the number of children per parent varies slightly.
 - **Negative**: Lines must be rebuilt per level, which needs a deterministic curve algorithm in the domain.
 - **Deferred**: Level-switching and blending in the renderer, and authoring tools for L1–L3.
+
+## Amendment: first step down (DD-014, 22-Dec-2026)
+
+- **Refinement rule** (§5): until `generate` exists, a property's parent → child rule follows from its aggregation rule: `sum` → `split` (÷ k²), everything else → `inherit`. No registry field is added yet.
+- **Patches in memory** (§4): an L1 patch is derived from its L0 tile when viewed and kept for the session. Storing patches, importing at L1 and finer-level overrides are still to come.
+- **Exact ties** (§3): parent lookup uses floating-point rounding, so a child centre exactly on a parent edge is not yet assigned to the edge's owner. Each child still has exactly one parent.
+- **Renderer** (Consequences, deferred): level switching is by key (Page Down / Page Up) with the coarser level drawn faded around the patch.
+

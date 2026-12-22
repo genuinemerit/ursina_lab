@@ -52,6 +52,8 @@ rotate_right = "e"
 tilt_up = "r"
 tilt_down = "f"
 reset_view = "home"
+descend = "page down"
+ascend = "page up"
 cycle_tile_opacity = "u"
 toggle_borders = "b"
 clear_selection = "escape"
@@ -107,6 +109,15 @@ fill = "#ffffff30"
 [selection.hover]
 color = "#ffffffb0"
 thickness = 2.0
+
+[levels]
+context_opacity = 0.35
+view_widths = 3.0
+min_distance_km = 5.0
+
+[levels.parent_outline]
+color = "#ffffffe6"
+thickness = 3.0
 
 [inspector]
 width = 0.6
@@ -171,6 +182,12 @@ class TestDisplaySettings:
         assert settings.selection.hover.thickness == 2.0
         assert settings.inspector.width == 0.6
         assert settings.inspector.origin == WorldPoint(-987.6, 740.7)
+        assert settings.keys[Action.DESCEND] == "page down"
+        assert settings.keys[Action.ASCEND] == "page up"
+        assert settings.levels.context_opacity == 0.35
+        assert settings.levels.view_widths == 3.0
+        assert settings.levels.min_distance_km == 5.0
+        assert settings.levels.parent_outline.thickness == 3.0
 
     def test_window_shape(self, tmp_path: Path) -> None:
         """[window] must be a table."""
@@ -269,6 +286,22 @@ class TestDisplaySettings:
                 r"\[view\] show_help must be true or false",
             ),
             ("[camera]", "[cam]", r"no \[camera\] table"),
+            (
+                "[levels]\ncontext_opacity = 0.35\n",
+                "[levels]\n",
+                r"\[levels\] is missing context_opacity",
+            ),
+            (
+                "context_opacity = 0.35",
+                "context_opacity = 1.5",
+                r"\[levels\] context_opacity must be from 0 to 1",
+            ),
+            ("view_widths = 3.0", "view_widths = 0", r"\[levels\] view_widths"),
+            (
+                "[levels.parent_outline]",
+                "[levels.outline]",
+                r"no \[levels\.parent_outline\] table",
+            ),
             ("[underlay]", "[under]", r"no \[underlay\] table"),
             ("[1.0, 0.5, 0]", "[]", "tile_opacity_steps must be a list"),
             ("[1.0, 0.5, 0]", "[1.0, 1.5]", "tile_opacity_steps must be a list"),

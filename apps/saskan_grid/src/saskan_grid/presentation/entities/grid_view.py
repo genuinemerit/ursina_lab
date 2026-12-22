@@ -58,6 +58,24 @@ class GridView(Entity):  # type: ignore[misc]
         # map distances (the camera is about 1,000 km up).
         self.outline.always_on_top = True
 
+    def as_context(self, on: bool) -> None:
+        """
+        Draw the grid as faded context under a patch, or as the map (DD-014 D6).
+
+        As context, tiles and outline go to Panda3D's "background" bin after
+        the underlay (slot 0) and write no depth, so the patch's tiles and
+        lines always draw over them. A height offset would be lost in depth
+        precision at map distances.
+        """
+        if on:
+            self.tiles.set_bin("background", 1)
+            self.tiles.set_depth_write(False)
+            self.outline.set_bin("background", 2)
+        else:
+            self.tiles.clear_bin()
+            self.tiles.set_depth_write(True)
+            self.outline.always_on_top = True
+
     def recolor(self, colors: Sequence[Rgba]) -> None:
         """Set one colour per tile, in the order the tiles were given."""
         if len(colors) != self._tile_count:

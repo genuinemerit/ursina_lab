@@ -87,7 +87,7 @@ Import report and source provenance (ADR-007)
 An "Idiot's Guide" to the map data (`docs/user/data-guide.md`): what lives where, how each part is meant to work, record types, finding tiles, making and checking a change, extending the data model, help from scripts and AI
 A `saskan-check-data` command (loads datasets without the 3D app; summary, first error, missing glossary tags); data files checked in VS Code as you type
 
-## DD-014: Grid Levels — First Step Down (L1)
+## DD-014: Grid Levels — First Step Down (L1) — done
 
 First working slice of multi-scale grids (ADR-006): L1 (2 km hexes) defined in `grid.toml`
 Parent ↔ child hex functions in the domain (parent of a hex, children of a hex, a patch)

@@ -108,6 +108,8 @@ class Action(StrEnum):
     TILT_UP = "tilt_up"
     TILT_DOWN = "tilt_down"
     RESET_VIEW = "reset_view"
+    DESCEND = "descend"
+    ASCEND = "ascend"
     CYCLE_TILE_OPACITY = "cycle_tile_opacity"
     TOGGLE_BORDERS = "toggle_borders"
     CLEAR_SELECTION = "clear_selection"
@@ -266,8 +268,27 @@ class CameraSettings:
 
 
 @dataclass(frozen=True, slots=True)
-class DisplaySettings:
-    """Everything ``display.toml`` configures."""
+class LevelSettings:
+    """
+    Moving between grid levels (DD-014 D6, D7).
+
+    Attributes:
+        context_opacity: Opacity of the coarser tiles drawn around a patch,
+            from 0 (hidden) to 1, multiplied with the tile opacity.
+        parent_outline: The outline of the tile a patch was entered from.
+        view_widths: How many parent tiles across fill the view on descending.
+        min_distance_km: Closest the camera comes while in a patch.
+    """
+
+    context_opacity: float
+    parent_outline: LineStyle
+    view_widths: float
+    min_distance_km: float
+
+
+@dataclass(frozen=True, slots=True)
+class DisplaySettings:  # pylint: disable=too-many-instance-attributes
+    """Everything ``display.toml`` configures: one field per section."""
 
     view: ViewSettings
     keys: KeySettings
@@ -276,6 +297,7 @@ class DisplaySettings:
     selection: SelectionStyle
     inspector: InspectorSettings
     camera: CameraSettings
+    levels: LevelSettings
     styles: Mapping[str, LayerStyle] = field(default_factory=dict)
 
     def __post_init__(self) -> None:

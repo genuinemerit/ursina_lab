@@ -11,6 +11,8 @@ from dataclasses import dataclass
 
 from saskan_grid.domain.models.dataset import Dataset
 from saskan_grid.domain.models.glossary import Glossary
+from saskan_grid.domain.models.grid import GridSpec
+from saskan_grid.domain.models.hex_coord import HexCoord
 from saskan_grid.domain.models.registry import NONE, LayerDef, ValueKind
 from saskan_grid.domain.models.time import Day
 from saskan_grid.presentation.coloring import Colorer, legend_items
@@ -46,17 +48,22 @@ class HudWriter:
         dataset: Where catalog entries are found.
         glossary: Display text by tag.
         legend_max: Most ref / refs entries before "+N more".
+        level: The grid level shown, ending the subtitle (DD-014 D8); see
+            ``level_note``.
     """
 
     dataset: Dataset
     glossary: Glossary
     legend_max: int
+    level: str = ""
 
     def _subtitle(self, definition: LayerDef, day: Day, tile_opacity: float) -> str:
         text = self.glossary.text
         parts = [text(f"category.{definition.category}"), text("ui.hud.day", day=day)]
         if tile_opacity < 1.0:
             parts.append(text("ui.hud.tile_opacity", percent=round(tile_opacity * 100)))
+        if self.level:
+            parts.append(self.level)
         return SEPARATOR.join(parts)
 
     def content(
@@ -100,3 +107,20 @@ class HudWriter:
         if no_data is not None:
             lines.append(HudLine(glossary.text("ui.legend.no_data"), no_data))
         return HudContent(title, subtitle, tuple(lines))
+
+
+def level_note(glossary: Glossary, spec: GridSpec, parent: HexCoord | None) -> str:
+    """
+    Return the HUD's level text, e.g. "L0 (40 km)" or "L1 (2 km) in [3, -2]".
+
+    Args:
+        glossary: Display text by tag (``ui.hud.level``, ``ui.hud.level_within``).
+        spec: The level shown.
+        parent: The tile a patch belongs to, or None for the whole map.
+    """
+    size = f"{spec.across_flats_km:g}"
+    if parent is None:
+        return glossary.text("ui.hud.level", level=spec.level, size=size)
+    return glossary.text(
+        "ui.hud.level_within", level=spec.level, size=size, q=parent.q, r=parent.r
+    )

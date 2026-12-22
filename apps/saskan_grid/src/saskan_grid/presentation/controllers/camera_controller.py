@@ -63,6 +63,20 @@ class CameraController(Entity):  # type: ignore[misc]
             self.state = self.start
         self.apply()
 
+    def switch(
+        self, start: CameraState, limits: CameraLimits, state: CameraState | None = None
+    ) -> None:
+        """
+        Move to another map area (DD-014 D7): a new reset view and limits, and
+        the camera at state, or at the new start if none is given.
+        """
+        self.start = start
+        self.limits = limits
+        self.state = start if state is None else state
+        self._grabbed = None
+        self._rotating = False
+        self.apply()
+
     def apply(self) -> None:
         """Place Ursina's camera and turn the north arrow."""
         apply_camera(self.state)

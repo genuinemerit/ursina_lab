@@ -16,3 +16,16 @@ min_x_km = -1108.0
 min_y_km = -861.0
 max_x_km = 1108.0
 max_y_km = 861.0
+
+[levels.L1]
+# 2 km hexes, 20 across one L0 hex (ADR-006 §2). Only patches, the L1
+# children of one L0 tile, are ever built (DD-014); the extent bounds the
+# level as a whole and matches L0's.
+# WARNING: as for L0, changing the size renumbers every L1 hex.
+across_flats_km = 2.0
+
+[levels.L1.extent]
+min_x_km = -1108.0
+min_y_km = -861.0
+max_x_km = 1108.0
+max_y_km = 861.0

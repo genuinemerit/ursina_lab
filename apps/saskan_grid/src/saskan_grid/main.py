@@ -1,7 +1,7 @@
 """Saskan Grid - application entry point: wires config, data and views."""
 
 import argparse
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
 from panda3d.core import getModelPath
@@ -9,13 +9,17 @@ from ursina import Ursina, application, camera, color, window
 
 from saskan_grid.domain.models.dataset import Dataset
 from saskan_grid.domain.models.glossary import Glossary
-from saskan_grid.domain.models.grid import Extent
+from saskan_grid.domain.models.grid import Extent, GridSpec
+from saskan_grid.domain.models.hex_coord import HexCoord
 from saskan_grid.domain.services.alignment import image_extent
 from saskan_grid.domain.services.layout import hexes_in_extent
+from saskan_grid.domain.services.levels import children_of, patch
 from saskan_grid.infrastructure.config import load_app_config, load_display_settings
-from saskan_grid.infrastructure.map_data import load_configured_map
+from saskan_grid.infrastructure.config.grid_config import load_grid_level
+from saskan_grid.infrastructure.map_data import ConfiguredMap, load_configured_map
 from saskan_grid.presentation.camera_state import CameraState, camera_limits
 from saskan_grid.presentation.controllers.camera_controller import CameraController
+from saskan_grid.presentation.controllers.level_switcher import Level, LevelSwitcher
 from saskan_grid.presentation.controllers.view_controller import (
     ViewController,
     Views,
@@ -26,11 +30,12 @@ from saskan_grid.presentation.entities.help_panel import HelpPanel
 from saskan_grid.presentation.entities.hud import Hud
 from saskan_grid.presentation.entities.inspector_panel import InspectorPanel
 from saskan_grid.presentation.entities.north_arrow import NorthArrow
+from saskan_grid.presentation.entities.parent_outline import ParentOutline
 from saskan_grid.presentation.entities.selection_view import SelectionView
 from saskan_grid.presentation.entities.underlay_view import UnderlayView
 from saskan_grid.presentation.frame import FrameBuilder
 from saskan_grid.presentation.help_content import HelpWriter
-from saskan_grid.presentation.hud_content import HudWriter
+from saskan_grid.presentation.hud_content import HudWriter, level_note
 from saskan_grid.presentation.inspector_content import InspectorWriter
 from saskan_grid.presentation.scene import padded, union
 from saskan_grid.presentation.style import DisplaySettings
@@ -91,6 +96,53 @@ def start_camera(
     )
 
 
+# The level below the whole map (DD-014 D1); its size is in grid.toml.
+PATCH_LEVEL = "L1"
+
+
+def build_level(
+    world: ConfiguredMap,
+    dataset: Dataset,
+    tiles: Sequence[HexCoord],
+    settings: DisplaySettings,
+    parent: HexCoord | None = None,
+) -> Level:
+    """Build the frames, grid and selection marks of one level's tiles."""
+    glossary = world.glossary
+    frames = FrameBuilder(
+        HudWriter(
+            dataset,
+            glossary,
+            settings.view.legend_max,
+            level_note(glossary, dataset.spec, parent),
+        ),
+        tuple(tiles),
+        settings,
+        InspectorWriter(
+            dataset, glossary, world.layer_order, settings.inspector.origin
+        ),
+    )
+    return Level(
+        frames,
+        GridView(dataset.spec, tiles, settings.palette),
+        SelectionView(dataset.spec, settings.selection),
+        frozenset(tiles),
+    )
+
+
+def patch_maker(
+    world: ConfiguredMap, settings: DisplaySettings, child_spec: GridSpec
+) -> Callable[[HexCoord], Level]:
+    """Return a builder for one tile's patch of finer tiles (DD-014 D4)."""
+
+    def make(parent: HexCoord) -> Level:
+        dataset = patch(world.dataset, parent, child_spec)
+        tiles = children_of(parent, world.dataset.spec, child_spec)
+        return build_level(world, dataset, tiles, settings, parent)
+
+    return make
+
+
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     """Read the command line: ``--dataset NAME`` overrides app.toml (DD-011 D4)."""
     parser = argparse.ArgumentParser(
@@ -121,21 +173,19 @@ def main() -> None:
     window.color = color.rgba(*settings.palette.background)
 
     underlay = show_underlay(dataset, app_config.map_data_root)
-    start_camera(dataset, settings, world.glossary, underlay)
+    camera_controller = start_camera(dataset, settings, world.glossary, underlay)
+    child_spec = load_grid_level(PATCH_LEVEL).spec
     ViewController(
-        FrameBuilder(
-            HudWriter(dataset, world.glossary, view.legend_max),
-            tuple(tiles),
+        LevelSwitcher(
+            build_level(world, dataset, tiles, settings),
+            patch_maker(world, settings, child_spec),
+            camera_controller,
+            ParentOutline(dataset.spec, settings.levels.parent_outline),
             settings,
-            InspectorWriter(
-                dataset, world.glossary, world.layer_order, settings.inspector.origin
-            ),
         ),
         Views(
-            GridView(dataset.spec, tiles, settings.palette),
             Hud(),
             BorderView(),
-            SelectionView(dataset.spec, settings.selection),
             InspectorPanel(settings.inspector, leave_fps_room=view.show_fps),
             HelpPanel(
                 HelpWriter(world.glossary).content(settings.keys), view.show_help

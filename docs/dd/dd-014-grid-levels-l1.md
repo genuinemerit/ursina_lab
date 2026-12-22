@@ -1,6 +1,6 @@
 # DD-014: Grid Levels — First Step Down (L1)
 
-**Status:** Approved — 20-Dec-2026 (implement after DD-013)
+**Status:** Done — 22-Dec-2026
 **Type:** Feature - Domain (levels, patches, refinement), Infrastructure (grid config), Presentation (level switching)
 **Branch:** `develop`
 **Design:** ADR-006 (multi-scale grids), ADR-005 §2 (aggregation rules), DD-008 (selection), DD-009 (camera)
@@ -47,14 +47,14 @@ Terminology: **zoom** is the camera (wheel, `=` / `-`); **level** is grid resolu
 
 ## Tasks
 
-- [ ] `[levels.L1]` in `grid.toml`; tests that L0 and L1 load and that k = 20.
-- [ ] `parent_of` / `children_of` with tests: the parent of (20q, 20r) is (q, r); every child's parent is the tile it came from; children of neighbouring parents do not overlap and leave no gaps (property tests with hypothesis); counts close to 400.
-- [ ] `refine_rule` and `patch`: inherit and split, records keep source and validity, values on a given day match the parent's (inherit) or parent ÷ k² (split); tests on the test bed.
-- [ ] Pure level state with tests (descend needs a selection; ascend restores camera and selection).
-- [ ] Settings, keys, help, HUD and inspector text, with tests.
-- [ ] Ursina wiring: views swapped on descend / ascend, faded L0 context, parent outline, camera framing; checked by running the app (screenshots in and out of a coastal patch and a test-bed polity patch).
-- [ ] black, mypy (strict), pylint 10.00; 100% coverage of the pure modules.
-- [ ] Docs: roadmap, CLAUDE.md, READMEs, ADR-006 note (D3, and that §4 storage is still deferred); this document → Done with an outcome section.
+- [x] `[levels.L1]` in `grid.toml`; tests that L0 and L1 load and that k = 20.
+- [x] `parent_of` / `children_of` with tests: the parent of (20q, 20r) is (q, r); every child's parent is the tile it came from; children of neighbouring parents do not overlap and leave no gaps (property tests with hypothesis); counts close to 400.
+- [x] `refine_rule` and `patch`: inherit and split, records keep source and validity, values on a given day match the parent's (inherit) or parent ÷ k² (split); tests on the test bed.
+- [x] Pure level state with tests (descend needs a selection; ascend restores camera and selection).
+- [x] Settings, keys, help, HUD and inspector text, with tests.
+- [x] Ursina wiring: views swapped on descend / ascend, faded L0 context, parent outline, camera framing; checked by running the app (screenshots in and out of a coastal patch and a test-bed polity patch).
+- [x] black, mypy (strict), pylint 10.00; 100% coverage of the pure modules.
+- [x] Docs: roadmap, CLAUDE.md, READMEs, data guide, ADR-006 note (D3, and that §4 storage is still deferred); this document → Done with an outcome section.
 
 ## Out of scope
 
@@ -69,3 +69,19 @@ Terminology: **zoom** is the camera (wheel, `=` / `-`); **level** is grid resolu
 - All tasks checked; full test suite passes; linters clean.
 - Page Down on a selected tile shows its L1 patch, about 400 hexes of 2 km, coloured by the same layer and day, with the surrounding L0 tiles faded; Page Up returns to L0 with the same view and that tile selected.
 - In a patch: hover, select, inspect, layer and day keys, tile opacity steps and the help panel all work at L1.
+
+## Outcome
+
+- 617 tests pass (596 before): level functions (hypothesis tests that every child's parent is its own tile, that neighbouring parents share no children and leave no gaps, and that the centre child sits on the parent's centre), refinement and patches, level state and patch framing, the HUD level note, context colours, settings and help. `levels.py`, `level_state.py` and the other pure modules are at 100% coverage. black, mypy (strict), pylint (10.00) and doctests are clean.
+- **Children per parent**: 391 to 402 (k² = 400). A patch builds in about 4 ms, and children are found in about 2.5 ms.
+- **Checked in the app** with a scripted run on a scratch coast tile [6, 4] and the test bed's Kahilaqor tile [0, -1]: Page Down shows the 402 (or 397) L1 tiles, framed three parent tiles wide, with the L0 tiles faded around them over the underlay and the parent outlined. The HUD reads "L1 (2 km) in [6, 4]". Selecting an L1 tile shows `Tile [120, 76]` and its km position in the inspector. Tile opacity and layer keys work in the patch. Page Up restores the earlier view with the parent selected. A second descend reuses the cached patch.
+
+Changes from the plan:
+
+- **D6, drawing order**: instead of drawing L1 slightly above the plane, the faded L0 grid moves to Panda3D's "background" bin (after the underlay, no depth write) while a patch is shown. The patch then always draws over it. A height offset would be lost in depth precision at map distances, as DD-006 found for the outline.
+- **D6, gaps**: the patch's zigzag edge leaves small notches of underlay where the children don't reach the parent's outline (the parent tile itself is transparent). This is the jagged parent outline ADR-006 expects. It reads well with the parent outline drawn over it.
+- **D8, HUD**: the level ends the subtitle on both levels: "L0 (40 km)" on the whole map, "L1 (2 km) in [q, r]" in a patch.
+- **D5, help**: "PgDn / PgUp: Descend into tile / ascend", after the day keys.
+- **Settings**: `[levels]` in `display.toml` holds `context_opacity`, `view_widths`, `min_distance_km` (5 km, so single L1 hexes can be looked at closely) and `[levels.parent_outline]`.
+- **Ties**: a child centre exactly on a parent edge goes to whichever parent floating-point rounding picks. Each child still has exactly one parent (tested), but not yet the owner ADR-006 §3 names. Exact ownership comes with stored patches.
+

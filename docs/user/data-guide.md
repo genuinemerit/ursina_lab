@@ -18,7 +18,7 @@ Contents:
 
 ## 1. The map in one page
 
-- **Tiles.** The map is a grid of flat-topped hexes. At the current level, **L0**, each hex is 40 km across. A tile is named by two numbers, `[q, r]` (section 5). Finer levels (2 km, 100 m, 5 m) come later; the same ideas apply to them.
+- **Tiles.** The map is a grid of flat-topped hexes. At the current level, **L0**, each hex is 40 km across. A tile is named by two numbers, `[q, r]` (section 5). Finer levels (2 km, 100 m, 5 m) come later; the same ideas apply to them. You can already look one level down: select a tile and press Page Down to see it as about 400 hexes of 2 km (**L1**), each holding the 40 km tile's values (totals such as people are shared out by area); Page Up returns. L1 values can't be stored or edited yet, so the inspector's L1 `[q, r]` are for looking only.
 - **Layers.** A layer is *one property over the whole grid*: elevation, landform, which polity holds a tile, and so on. A layer file is a list of **records**; each record says "these tiles have this value, on these days, according to this source".
 - **Catalogs.** Named things that layers point to: polities (lands, regions, provinces), districts, sources. A catalog entry has an **id** such as `province.kahilaqor`. Layers store the id, never the name.
 - **Names and text.** No display text is stored in the data. Every name is a **tag** (`province.kahilaqor.name`), and the **glossary** for a language gives the text ("Kahilaqor"). Change the glossary and the whole app speaks another language.
@@ -55,7 +55,7 @@ Settings outside `map_data/`, in `apps/saskan_grid/src/saskan_grid/infrastructur
 | ------------------------ | --------------------------------------------------------------------------------------- |
 | `app.toml`               | Which dataset the app opens, and the glossary language                                  |
 | `display.toml`           | Colours (also per layer value), keys, starting view, camera                             |
-| `grid.toml`              | Hex sizes per level. **Don't change** `across_flats_km`: every tile would be renumbered |
+| `grid.toml`              | Hex sizes per level (L0 40 km, L1 2 km). **Don't change** `across_flats_km`: every tile would be renumbered |
 | `import_land_water.toml` | How the land/water import reads colours from the map image                              |
 
 ## 3. How each part is meant to work
@@ -496,6 +496,7 @@ They are bad at inventing lore you haven't written, and at guessing tile coordin
 | Tile opacity (see the map) | `u`                       |
 | Borders on / off           | `b`                       |
 | Select a tile              | left click; Escape clears |
+| Descend into tile / ascend | Page Down / Page Up       |
 | Keys                       | `h`                       |
 
 Keys, colours and the day step can all be changed in `display.toml`.

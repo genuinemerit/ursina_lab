@@ -31,6 +31,8 @@ rotate_right = "e"
 tilt_up = "r"            # tilt toward the horizon
 tilt_down = "f"          # back toward straight down
 reset_view = "home"      # whole map, straight down, north up
+descend = "page down"    # into the selected tile's patch of finer hexes (DD-014)
+ascend = "page up"       # back to the whole map
 cycle_tile_opacity = "u" # step tile opacity, to see the underlay image
 toggle_borders = "b"     # show / hide borders and claim hatching
 clear_selection = "escape"  # a click off the map also clears the selection
@@ -97,6 +99,18 @@ max_tilt_deg = 60.0      # most tilt away from straight down (below 90)
 pan_speed = 0.8          # key panning, in camera distances per second
 rotate_speed_deg = 60.0  # key rotating and tilting, degrees per second
 drag_rotate_deg = 180.0  # middle-drag, degrees per window height of movement
+
+# Grid levels (DD-014). Page Down on a selected tile shows its patch of
+# finer hexes (L1, 2 km); the tiles around it stay on screen, faded.
+[levels]
+context_opacity = 0.35   # the surrounding tiles, 0 (hidden) to 1, times the tile opacity
+view_widths = 3.0        # parent tiles across the view on descending
+min_distance_km = 5.0    # closest camera approach while in a patch
+
+# Outline of the tile the patch was entered from.
+[levels.parent_outline]
+color = "#ffffffe6"
+thickness = 3.0
 
 # Inspector panel, top right, for the selected tile. Ursina UI units:
 # the window is 1 high and (aspect ratio) wide.

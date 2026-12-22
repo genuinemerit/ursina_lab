@@ -17,6 +17,7 @@ from saskan_grid.presentation.style import Action, KeySettings
 KEY_LINES: tuple[tuple[tuple[Action, ...], str], ...] = (
     ((Action.NEXT_LAYER, Action.PREVIOUS_LAYER), "ui.help.layer"),
     ((Action.DAY_FORWARD, Action.DAY_BACK), "ui.help.day"),
+    ((Action.DESCEND, Action.ASCEND), "ui.help.level"),
     (
         (Action.PAN_UP, Action.PAN_DOWN, Action.PAN_LEFT, Action.PAN_RIGHT),
         "ui.help.pan",

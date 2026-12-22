@@ -15,7 +15,8 @@ For what Saskan Grid is and how its grid is designed, see the [project README](.
 - Done: full-map scratch dataset: about 2,100 L0 tiles over the whole reference map, empty layers ready for imports; the app opens on it, and `--dataset testbed` opens the test bed (DD-011)
 - Done: land/water import: `saskan-import-land-water` reads the Inkarnate map and fills the scratch dataset's `surface` and `water_fraction` for every tile, keeps hand edits from other sources, and writes a review report and preview (DD-012)
 - Done: dataset authoring guide and tools: [The Idiot's Guide to Saskan Grid Data](user/data-guide.md); `saskan-check-data` loads every dataset without the 3D app and reports a summary, the first problem, or missing glossary text; VS Code checks data files as you type (DD-013)
-- Next: grid levels, a first step down to 2 km hexes (DD-014), and distance measuring with tile collecting (DD-015)
+- Done: grid levels, a first step down: Page Down on a selected tile shows its patch of about 400 hexes of 2 km (L1), with values handed down from the 40 km tile and the map around it faded; Page Up returns (DD-014)
+- Next: distance measuring and tile collecting (DD-015)
 
 ## Contents
 
@@ -32,7 +33,7 @@ For what Saskan Grid is and how its grid is designed, see the [project README](.
 - [ADR-003](adr/adr-003-use-flat-top-hex.md) - Flat-top hex orientation (amended: orientation belongs to the domain)
 - [ADR-004](adr/adr-004-jsonschema_dtos.md) - jsonschema with dataclasses (amended: TOML registry first)
 - [ADR-005](adr/adr-005-map-data-model.md) - Map data model: layers, catalogs, places, time (amended: `ref` / `refs` kinds, `cultural` category; display text in a glossary)
-- [ADR-006](adr/adr-006-multi-scale-grids.md) - Multi-scale grids
+- [ADR-006](adr/adr-006-multi-scale-grids.md) - Multi-scale grids (amended: first step down, refinement from aggregation)
 - [ADR-007](adr/adr-007-import-tooling.md) - Import tooling for external map sources
 - [ADR-008](adr/adr-008-people-and-polities.md) - People and polities on the map (amended: lands, the `polity` layer, districts; how borders are derived)
 

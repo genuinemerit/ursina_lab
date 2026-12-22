@@ -31,6 +31,7 @@ from saskan_grid.presentation.style import (
     InspectorSettings,
     KeySettings,
     LayerStyle,
+    LevelSettings,
     LineStyle,
     Palette,
     Rgba,
@@ -117,6 +118,7 @@ def load_display_settings(
             ),
         ),
         camera=_camera(camera, source),
+        levels=_levels(required_table(data, "levels", source), source),
         styles={
             name: _style(name, table, registry, source)
             for name, table in layers.items()
@@ -197,6 +199,22 @@ def _camera(table: dict[str, Any], source: str) -> CameraSettings:
     if settings.max_tilt_deg >= 90:
         raise ValueError(f"{source}: [camera] max_tilt_deg must be below 90")
     return settings
+
+
+def _levels(table: dict[str, Any], source: str) -> LevelSettings:
+    opacity = number(table, "context_opacity", "levels", source)
+    if not 0 <= opacity <= 1:
+        raise ValueError(f"{source}: [levels] context_opacity must be from 0 to 1")
+    return LevelSettings(
+        context_opacity=opacity,
+        parent_outline=_line(
+            required_table(table, "parent_outline", source, "levels."),
+            "levels.parent_outline",
+            source,
+        ),
+        view_widths=_positive(table, "view_widths", "levels", source),
+        min_distance_km=_positive(table, "min_distance_km", "levels", source),
+    )
 
 
 def _opacity_steps(table: dict[str, Any], source: str) -> tuple[float, ...]:

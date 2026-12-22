@@ -41,6 +41,13 @@ class TestPackagedConfig:
         level = load_grid_level("L0")
         assert len(hexes_in_extent(level.spec, level.extent)) == 2741
 
+    def test_l1(self) -> None:
+        """L1 is 2 km hexes, 20 across an L0 hex, over the same extent (DD-014 D1)."""
+        l0, l1 = load_grid_level("L0"), load_grid_level("L1")
+        assert l1.spec == GridSpec("L1", 2.0)
+        assert l1.extent == l0.extent
+        assert l0.spec.across_flats_km / l1.spec.across_flats_km == 20
+
     def test_unknown_level(self) -> None:
         """Levels not in the file are reported."""
         with pytest.raises(ValueError, match=r"packaged.*no \[levels\.L9\] table"):

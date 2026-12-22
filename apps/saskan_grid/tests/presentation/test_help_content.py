@@ -37,7 +37,8 @@ class TestHelp:
         lines = {line.action: line.keys for line in content.lines}
         assert lines["Next / previous layer"] == "Tab / Shift+Tab"
         assert lines["Day forward / back"] == "] / ["
-        assert content.lines[2].keys == "Up / Down / Left / Right"
+        assert lines["Descend into tile / ascend"] == "PgDn / PgUp"
+        assert content.lines[3].keys == "Up / Down / Left / Right"
         assert lines["Quit"] == "Ctrl+W"
         assert lines["Zoom in / out"] == "= / -"
         assert [line.keys for line in content.lines[-len(MOUSE_LINES) :]] == [

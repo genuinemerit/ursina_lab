@@ -6,6 +6,7 @@ The controller asks for a frame after every key press and for an overlay when
 the day changes. Nothing here imports Ursina.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from saskan_grid.domain.models.hex_coord import HexCoord
@@ -133,6 +134,24 @@ class FrameBuilder:
         if loose:
             return _group(f"{level}_loose", mesh, style, settings.loose_alpha)
         return _group(str(level), mesh, style)
+
+
+def context_colors(
+    colors: Sequence[Rgba],
+    tiles: Sequence[HexCoord],
+    parent: HexCoord,
+    opacity: float,
+) -> tuple[Rgba, ...]:
+    """
+    Return whole-map tile colours faded to frame a patch (DD-014 D6).
+
+    Every tile keeps its colour at ``opacity`` times its alpha; the parent
+    tile, which the patch covers, becomes fully transparent.
+    """
+    return tuple(
+        _faded(color, 0.0 if tile == parent else opacity)
+        for color, tile in zip(colors, tiles, strict=True)
+    )
 
 
 def _faded(color: Rgba, opacity: float) -> Rgba:
