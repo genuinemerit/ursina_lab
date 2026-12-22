@@ -112,9 +112,15 @@ A `zone` polity level for named areas outside the lands that are not lands (the 
 Water tiles may hold a polity (territorial waters); open sea has no record; lands may run past the map edge
 One underlay: the plain geographic map; borders, labels and icons are drawn from the data, and other images are import sources
 
+## DD-018: Geographic Underlay and Polity Border Import — done
+
+The plain geographic map becomes the one underlay, read with Pillow (WebP); ignore boxes on image sources keep the scale bar out of imports
+The land/water import re-run on the geo map, reporting tiles changed
+`saskan-import-polities`: border lines from the lands map against the underlay, seeded flood fills over land, the majority polity per tile, a review report; a hand-written polity catalog for `scratch`
+
 ## Later
 
-Polity border import from a clean lands layer (DD-017 D7): border lines found by colour, flood fill over land with the DD-012 water mask as a barrier, a seed table (polity id → pixel) in the importer's TOML, the majority of land pixels per L0 tile, and a report and preview listing low-purity tiles. Waits for the repaired lands map and the plain geographic map
+Regions and provinces from their own clean Inkarnate layers, with the DD-018 polity import
 Map labels from data: label text tags and anchor points (importers may help collect them), placement by zoom with collision, drawn in Ursina
 Map icons from data: own symbols or generated marks, never Inkarnate's
 

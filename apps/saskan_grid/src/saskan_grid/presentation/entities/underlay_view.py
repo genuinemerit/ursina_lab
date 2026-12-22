@@ -3,11 +3,13 @@ The reference image under the map (DD-010 D5).
 
 One textured quad over the image's world extent, at map level. It is drawn
 first (Panda3D's "background" bin) without writing depth, so tiles, lines
-and marks all draw over it.
+and marks all draw over it. The file is read with Pillow, so any format
+Pillow reads works, WebP included, which Panda3D cannot read (DD-018 D2).
 """
 
 from pathlib import Path
 
+from PIL import Image
 from ursina import Entity, Mesh, Texture
 
 from saskan_grid.domain.models.grid import Extent
@@ -31,9 +33,14 @@ class UnderlayView(Entity):  # type: ignore[misc]
                 triangles=[(0, 1, 2), (0, 2, 3)],
                 uvs=[(0, 0), (1, 0), (1, 1), (0, 1)],
             ),
-            texture=Texture(image),
+            texture=_texture(image),
             shader="unlit_shader",
             double_sided=True,
         )
         self.set_bin("background", 0)
         self.set_depth_write(False)
+
+
+def _texture(image: Path) -> Texture:
+    with Image.open(image) as opened:
+        return Texture(opened.convert("RGB"))

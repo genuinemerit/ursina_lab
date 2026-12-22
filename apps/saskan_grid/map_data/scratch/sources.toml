@@ -6,15 +6,32 @@
 [[sources]]
 id = "source.saskan_map"
 name = "source.saskan_map.name"
-date = "2026-12-17"
-notes = "Inkarnate map of the Saskan Lands (references/Saskan_map.jpg)."
+date = "2026-12-22"
+notes = "Inkarnate map of the Saskan Lands, geography only (references/Saskan_geo_only_map.webp). Same canvas as references/Saskan_map.jpg, the labelled map (DD-018)."
 
 [sources.image]
-file = "references/Saskan_map.jpg"   # relative to map_data/
+file = "references/Saskan_geo_only_map.webp"   # relative to map_data/
 width_px = 3072
 height_px = 2304
 km_per_px = 0.641
 origin_px = [1536, 1152]             # pixel [column, row] at the world origin
+ignore_px = [[2580, 1785, 2995, 1875]]   # the scale bar: importers skip it (DD-018 D3)
+
+# Land and zone borders over the geographic map, from a clean Inkarnate
+# layer; read by saskan-import-polities (DD-018). Same canvas and alignment.
+[[sources]]
+id = "source.saskan_lands"
+name = "source.saskan_lands.name"
+date = "2026-12-22"
+notes = "Inkarnate map of Saskantinon and its neighbours: land borders, zone borders at sea (dotted), land and zone labels (references/Saskantinon_and_neighbors.webp)."
+
+[sources.image]
+file = "references/Saskantinon_and_neighbors.webp"
+width_px = 3072
+height_px = 2304
+km_per_px = 0.641
+origin_px = [1536, 1152]
+ignore_px = [[2580, 1785, 2995, 1875]]   # the scale bar
 
 [[sources]]
 id = "source.scratch"

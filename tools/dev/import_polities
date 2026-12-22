@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# import_polities -- import polity areas from the lands map into a
+# dataset, from anywhere (DD-018).
+#
+# Usage:
+#   tools/dev/import_polities                     # into the dataset app.toml names
+#   tools/dev/import_polities --dataset scratch   # into another dataset
+#   tools/dev/import_polities --dry-run           # report only, change nothing
+#
+# Finds the project from this script's own location, installs the Poetry
+# environment if it is missing or out of date, then runs
+# saskan-import-polities. Any arguments are passed through.
+
+set -euo pipefail
+
+project_root="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../.." && pwd)"
+cd "$project_root"
+
+if ! command -v poetry >/dev/null 2>&1; then
+  echo "import_polities: poetry not found in PATH; install Poetry 2.x first." >&2
+  exit 1
+fi
+
+# The saskan-import-polities command exists only once the project is installed.
+if ! poetry run which saskan-import-polities >/dev/null 2>&1; then
+  echo "import_polities: setting up the Python environment (poetry install)..."
+  poetry install
+fi
+
+exec poetry run saskan-import-polities "$@"

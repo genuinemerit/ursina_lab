@@ -3,24 +3,28 @@ Land and water from a painted map (DD-012, ADR-007 "Inkarnate map").
 
 A pixel is water when its colour is the map's water colour (D1); the mask is
 cleaned with Pillow's rank filters (D2); each tile's ``water_fraction`` is the
-share of water pixels inside its hex (D3), rounded (D4), and its ``surface``
-follows from that (D5). Re-imports keep records from other sources (D7).
+share of water pixels inside its hex (D3), leaving out the image's ignore
+boxes (DD-018 D3), rounded (D4), and its ``surface`` follows from that (D5).
+Re-imports keep records from other sources (D7).
 """
 
-import math
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageStat
+from PIL import Image, ImageChops, ImageFilter
 
 from saskan_grid.domain.models.catalog import ImageAlignment
 from saskan_grid.domain.models.grid import GridSpec
 from saskan_grid.domain.models.hex_coord import HexCoord
 from saskan_grid.domain.models.layer import Layer, LayerRecord
 from saskan_grid.domain.models.registry import LayerValue
-from saskan_grid.domain.services.alignment import world_to_pixel
-from saskan_grid.domain.services.layout import corner_to_world
-from saskan_grid.domain.services.places import tile_corners
+from saskan_grid.infrastructure.importers.pixels import (
+    counted,
+    hex_corners,
+    hex_window,
+    kept_pixels,
+    value_counts,
+)
 from saskan_grid.infrastructure.importers.settings import (
     MaskSettings,
     SurfaceSettings,
@@ -81,36 +85,28 @@ def tile_fractions(
 ) -> dict[HexCoord, float]:
     """
     Return each tile's share of water pixels, over the part of its hex on the
-    image (D3). Tiles with no part on the image are left out.
+    image and outside the ignore boxes (D3). Tiles with no such part are left
+    out.
     """
+    keep = kept_pixels(alignment, mask.size)
     fractions: dict[HexCoord, float] = {}
     for tile in tiles:
-        corners = [
-            world_to_pixel(alignment, corner_to_world(spec, corner))
-            for corner in tile_corners(tile)
-        ]
-        share = water_share(mask, corners)
+        share = water_share(mask, hex_corners(alignment, spec, tile), keep)
         if share is not None:
             fractions[tile] = share
     return fractions
 
 
-def water_share(mask: Image.Image, corners: list[tuple[float, float]]) -> float | None:
-    """Return the water share inside a polygon's on-image part, if any."""
-    width, height = mask.size
-    left = max(0, math.floor(min(x for x, _ in corners)))
-    top = max(0, math.floor(min(y for _, y in corners)))
-    right = min(width, math.ceil(max(x for x, _ in corners)))
-    bottom = min(height, math.ceil(max(y for _, y in corners)))
-    if right <= left or bottom <= top:
+def water_share(
+    mask: Image.Image,
+    corners: list[tuple[float, float]],
+    keep: Image.Image | None = None,
+) -> float | None:
+    """Return the water share over a polygon's counted pixels, if any."""
+    window = hex_window(mask.size, corners, keep)
+    if window is None:
         return None
-    shape = Image.new("L", (right - left, bottom - top), 0)
-    ImageDraw.Draw(shape).polygon([(x - left, y - top) for x, y in corners], fill=255)
-    inside = ImageStat.Stat(shape).sum[0] / 255
-    if inside == 0:
-        return None
-    water = ImageStat.Stat(mask.crop((left, top, right, bottom)), shape).sum[0]
-    return float(water / 255 / inside)
+    return value_counts(mask, window)[WATER] / counted(window)
 
 
 def rounded(fraction: float, step: float) -> float:

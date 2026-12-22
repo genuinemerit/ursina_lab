@@ -28,6 +28,9 @@ DAY = datetime.date(2026, 12, 17)
         ({"km_per_px": 0.0}, "km_per_px must be positive"),
         ({"km_per_px": float("nan")}, "km_per_px must be positive"),
         ({"origin_px": (float("inf"), 0.0)}, "origin_px must be finite"),
+        ({"ignore_px": ((2, 2, 2, 5),)}, r"ignore box \[2, 2, 2, 5\] must be"),
+        ({"ignore_px": ((0, 0, 11, 5),)}, "inside the 10 x 10 image"),
+        ({"ignore_px": ((-1, 0, 5, 5),)}, "non-empty"),
     ],
 )
 def test_alignment_invalid(kwargs: dict[str, object], message: str) -> None:
@@ -41,6 +44,12 @@ def test_alignment_invalid(kwargs: dict[str, object], message: str) -> None:
     } | kwargs
     with pytest.raises(ValueError, match=message):
         ImageAlignment(**fields)  # type: ignore[arg-type]
+
+
+def test_ignore_boxes() -> None:
+    """Boxes inside the image, edges included, are kept (DD-018 D3)."""
+    image = ImageAlignment("a.jpg", 10, 10, 1.0, (5, 5), ((0, 0, 10, 10), (2, 3, 4, 5)))
+    assert image.ignore_px[1] == (2, 3, 4, 5)
 
 
 class TestPixels:

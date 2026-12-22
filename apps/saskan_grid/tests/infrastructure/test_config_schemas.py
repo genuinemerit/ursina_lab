@@ -13,7 +13,7 @@ from saskan_grid.infrastructure.config.toml_config import SCHEMA_PACKAGE, read_c
 from saskan_grid.presentation.style import Action
 
 CONFIG_PACKAGE = "saskan_grid.infrastructure.config"
-NAMES = ("app", "display", "grid", "import_land_water")
+NAMES = ("app", "display", "grid", "import_land_water", "import_polities")
 
 
 def schema(name: str) -> dict[str, Any]:

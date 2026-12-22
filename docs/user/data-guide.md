@@ -41,7 +41,7 @@ Everything is under `apps/saskan_grid/map_data/`. Each item is labelled:
 | ------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `registry.toml`                 | Settings                 | The list of layers that may exist, and what each one holds (number with unit, list of values, catalog ids).                                                                                                              |
 | `glossary/en.toml`              | Settings + lore data     | Display text by tag for English. The `[ui]`, `[key]`, `[unit]`, `[category]` sections are interface text (settings); place names (`[land]`, `[region]`, `[province]`, `[district]`) and layer value names are lore data. |
-| `references/`                   | Lore data                | Reference images, today the Inkarnate map `Saskan_map.jpg`. Pictures only; a source entry says how each is aligned.                                                                                                      |
+| `references/`                   | Lore data                | Reference images from Inkarnate: the geographic map (the underlay), the lands map (for the polity import) and the labelled map `Saskan_map.jpg`. Pictures only; a source entry says how each is aligned.                  |
 | `<dataset>/`                    | —                        | One folder per dataset: `scratch` (the whole map; the one the app opens) and `testbed` (12 × 12 hexes, used by the tests; not canon).                                                                                    |
 | `<dataset>/dataset.toml`        | Settings                 | The dataset's grid level, the area it covers, which image is drawn underneath, notes.                                                                                                                                    |
 | `<dataset>/sources.toml`        | Lore data                | Where data came from: hand entry, an image, a document.                                                                                                                                                                  |
@@ -58,6 +58,7 @@ Settings outside `map_data/`, in `apps/saskan_grid/src/saskan_grid/infrastructur
 | `display.toml`           | Colours (also per layer value), keys, starting view, camera                             |
 | `grid.toml`              | Hex sizes per level (L0 40 km, L1 2 km). **Don't change** `across_flats_km`: every tile would be renumbered |
 | `import_land_water.toml` | How the land/water import reads colours from the map image                              |
+| `import_polities.toml`   | How the polity import finds border lines, and where each land's or zone's area starts   |
 
 These files are checked the same way as the data files: VS Code underlines a mistake as you type, and the app stops at start-up with the file and the setting named. A misspelt setting is an error, not silently ignored.
 
@@ -111,12 +112,15 @@ An image becomes usable when a source entry aligns it to the world (km east and 
 
 ```toml
 [sources.image]
-file = "references/Saskan_map.jpg"   # relative to map_data/
+file = "references/Saskan_geo_only_map.webp"   # relative to map_data/
 width_px = 3072
 height_px = 2304
 km_per_px = 0.641                    # from the map's 250 km scale bar
 origin_px = [1536, 1152]             # pixel [column, row] at the world origin
+ignore_px = [[2580, 1785, 2995, 1875]]   # optional: boxes importers skip
 ```
+
+`ignore_px` lists boxes that are not geography, such as the scale bar: `[left, top, right, bottom]` in pixels, as an image editor shows them. Importers leave these pixels out. A tile that lies wholly inside a box gets no value from an import; give it one by hand. The app still shows the whole image. Any format Pillow reads works (JPEG, PNG, WebP).
 
 `dataset.toml` names which image source is drawn under the tiles (`underlay = "source.saskan_map"`); `u` in the app steps the tiles' opacity so the image shows through.
 
@@ -132,14 +136,24 @@ Exports at the same pixel size need no new alignment; a different size needs its
 
 ### 3.5 Imports
 
-An importer reads an outside source and writes layer files. Today there is one:
+An importer reads an outside source and writes layer files. There are two:
 
 ```bash
 poetry run saskan-import-land-water            # into the scratch dataset
-poetry run saskan-import-land-water --dry-run  # report only, change nothing
+poetry run saskan-import-polities              # into the scratch dataset
+# add --dry-run to either: report only, change nothing
 ```
 
-It reads the water colour of the map image and fills `surface` (land, water, mixed) and `water_fraction` (0–1) for every tile. It writes a report and a preview image to `<dataset>/imports/`.
+- **Land and water** reads the water colour of the underlay and fills `surface` (land, water, mixed) and `water_fraction` (0–1) for every tile. Its report says how many tiles changed since the last run.
+- **Polities** compares the lands map with the underlay: where the lands map is clearly darker, there is a border line. From each **seed** in `import_polities.toml`, it fills an area over land, stopping at lines, water and ignore boxes. Each tile gets the land or zone holding most of it in the `polity` layer. Open sea gets no record (4.3). The polities themselves are written by hand in `polities.toml`; the import never changes that file.
+
+Both write a report and a preview image to `<dataset>/imports/`. Read the polity report after each run:
+
+- **To review** lists tiles split between two areas, as `tiles = [...]` lines ready to paste. The tile went to the larger part; change it by hand if that is wrong.
+- **Filled from their neighbours** lists tiles under a big label, which the fill cannot enter. They took the land or zone all their neighbours share.
+- **Land no seed reached** lists land with no seed. Add a seed point (or a box, for islands), or give the tiles a polity by hand.
+
+A seed point that lies on a line, a label or water is an error. So is a point inside an area another seed has already filled: that means a border line has a gap.
 
 Rules every importer follows:
 
@@ -147,7 +161,7 @@ Rules every importer follows:
 - **After an import, the data files are the master copy.** The image is not read again until you re-run the import.
 - **The result is checked** by loading it; if it fails, the old files are restored.
 
-The import's colour settings are in `import_land_water.toml`, with comments.
+The settings are in `import_land_water.toml` and `import_polities.toml`, with comments.
 
 ### 3.6 Layers
 
@@ -417,6 +431,8 @@ Messages name the file, then the record (counted from 1) or the place in the fil
 | `layer 'terrain' must be in a file named terrain.toml`                        | `layer =` doesn't match the file name                                                                  | Rename one of them                                     |
 | `layer 'terrain' is not in the registry`                                      | Layer file for a layer the registry doesn't define                                                     | Add it to the registry (7.2)                           |
 | `record (valid_from 5) lies outside district.test (valid_to 4)`               | A record uses a catalog entry on days the entry doesn't exist                                          | Adjust `valid_from` / `valid_to` on one of them        |
+| `seed land.wesshewen at [1890, 30] lies on a border line, water or an ignore box` | A polity import seed point is on a line, a label or water                                         | Move the point a little into the area                  |
+| `seed land.komikol at [...] lies in the area already filled for land.saskantinon: a border line has a gap` | Two areas run together                                                  | Look at the preview for the gap; close it on the map, or raise `close_px` |
 
 ## 7. Extending the data model
 
@@ -512,7 +528,8 @@ They are bad at inventing lore you haven't written, and at guessing tile coordin
 | Check from any folder       | `tools/dev/check_data [--dataset NAME]`                            |
 | Run the app                 | `poetry run saskan-grid [--dataset NAME]`                          |
 | Import land and water       | `poetry run saskan-import-land-water [--dataset NAME] [--dry-run]` |
-| Import from any folder      | `tools/dev/import_land_water [--dataset NAME] [--dry-run]`         |
+| Import polities             | `poetry run saskan-import-polities [--dataset NAME] [--dry-run]`   |
+| Import from any folder      | `tools/dev/import_land_water`, `tools/dev/import_polities`         |
 | Run the app from any folder | `tools/run/run_saskan_grid [--dataset NAME]`                       |
 | See what changed            | `git diff`                                                         |
 
@@ -552,6 +569,7 @@ A new dataset: copy an existing folder, change `dataset.toml` (extent, notes), e
 | **ref / refs** | A layer whose value is one catalog id (`ref`) or a list of them (`refs`) |
 | **registry** | `registry.toml`: the list of layers that can exist, and what each may hold |
 | **schema** | A description of a file's shape that VS Code and the check command test against |
+| **seed** | A point (or box) where the polity import starts filling a land's or zone's area |
 | **source** | Where a record came from: a note, the painted map, an import |
 | **tag** | A dotted name for a piece of text, e.g. `province.kahilaqor.name`, looked up in the glossary |
 | **tile** | One hex, named `[q, r]` |

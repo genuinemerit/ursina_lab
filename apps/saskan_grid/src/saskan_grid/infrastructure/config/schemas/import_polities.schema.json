@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Saskan Grid polity border import settings",
+  "description": "import_polities.toml (DD-018).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "source",
+    "scale",
+    "lines",
+    "tiles",
+    "preview",
+    "seeds"
+  ],
+  "properties": {
+    "source": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$",
+      "description": "Source id of the lands map image"
+    },
+    "scale": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "description": "Working scale: 0.5 is half the image size each way"
+    },
+    "lines": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Border line detection",
+      "required": [
+        "darker_by",
+        "value_max",
+        "close_px",
+        "edge_px"
+      ],
+      "properties": {
+        "darker_by": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 255,
+          "description": "How much darker than the underlay a line pixel is"
+        },
+        "value_max": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Brightest a line pixel may be on the lands map"
+        },
+        "close_px": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Lines are thickened by this many pixels (odd)"
+        },
+        "edge_px": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Depth of the barrier frame round the image, in pixels"
+        }
+      }
+    },
+    "tiles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min_land_share",
+        "review_below"
+      ],
+      "properties": {
+        "min_land_share": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Share of a tile that must be in a polity's area for a record"
+        },
+        "review_below": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Tiles whose winner holds less than this share are listed for review"
+        }
+      }
+    },
+    "preview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width_px",
+        "colours"
+      ],
+      "properties": {
+        "width_px": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "colours": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 256
+        }
+      }
+    },
+    "seeds": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "polity"
+        ],
+        "properties": {
+          "polity": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$",
+            "description": "Polity catalog id"
+          },
+          "at_px": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "description": "Fill starts, pixel [column, row]"
+          },
+          "box_px": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "minItems": 4,
+              "maxItems": 4
+            },
+            "description": "Boxes [left, top, right, bottom]: unreached land in them joins the polity"
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "at_px"
+            ]
+          },
+          {
+            "required": [
+              "box_px"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -295,7 +295,8 @@ class TestConfiguredDataset:
 
 
 def test_scratch() -> None:
-    """It covers the reference image, about 2,100 tiles, imported (DD-012)."""
+    """It covers the reference image, about 2,100 tiles, imported (DD-012),
+    with polities on the land tiles (DD-018)."""
     world = load_configured_map()
     dataset = world.dataset
     image = dataset.underlay_image
@@ -305,9 +306,13 @@ def test_scratch() -> None:
     assert dataset.extent.max_y_km >= covered.max_y_km
     tiles = list(hexes_in_extent(dataset.spec, dataset.extent))
     assert 2000 < len(tiles) < 2200
-    assert world.layer_order == ("water_fraction", "surface")
-    for layer in dataset.layers.values():
+    assert world.layer_order == ("water_fraction", "surface", "polity")
+    for name in ("water_fraction", "surface"):
+        layer = dataset.layers[name]
         imported = {tile for record in layer.records for tile in record.tiles}
         assert len(imported) == len(tiles)
+    polity = dataset.layers["polity"]
+    held = {tile for record in polity.records for tile in record.tiles}
+    assert 1700 < len(held) < len(tiles)
     settings = load_display_settings(world.registry, dataset.layers)
     assert settings.view.layer == "water_fraction"

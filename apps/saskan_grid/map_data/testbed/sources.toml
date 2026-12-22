@@ -12,12 +12,13 @@ notes = "Hand-entered test data for development (DD-004)."
 [[sources]]
 id = "source.saskan_map"
 name = "source.saskan_map.name"
-date = "2026-12-17"
-notes = "Inkarnate map of the Saskan Lands (references/Saskan_map.jpg)."
+date = "2026-12-22"
+notes = "Inkarnate map of the Saskan Lands, geography only (references/Saskan_geo_only_map.webp). Same canvas as references/Saskan_map.jpg, the labelled map (DD-018)."
 
 [sources.image]
-file = "references/Saskan_map.jpg"   # relative to map_data/
+file = "references/Saskan_geo_only_map.webp"   # relative to map_data/
 width_px = 3072
 height_px = 2304
 km_per_px = 0.641
 origin_px = [1536, 1152]             # pixel [column, row] at the world origin
+ignore_px = [[2580, 1785, 2995, 1875]]   # the scale bar: importers skip it (DD-018 D3)

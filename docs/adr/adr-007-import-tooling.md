@@ -89,3 +89,13 @@ A more elaborate method (e.g. using image lightness as a shaping term) is added 
 
 **Reason:** settings are tuned between runs and belong with the other configuration; reports are part of the review and travel with the data; readable files keep hand editing possible after an import.
 
+## Amendment (22-Dec-2026): Ignore boxes, the geo underlay, polity areas (DD-018)
+
+**Decision:**
+
+- An image source may list **ignore boxes** (`ignore_px`): areas that are not geography, such as a scale bar. Every importer leaves those pixels out of a tile's count. The app still shows them.
+- The underlay is the plain geographic map (`Saskan_geo_only_map.webp`, same canvas and alignment as `Saskan_map.jpg`). Images are read with Pillow, so WebP works in the app too.
+- **Polity areas** come from a lands map drawn over the same canvas. Border lines are the pixels clearly darker than on the underlay. Areas are flood-filled over land from hand-placed seeds, stopping at lines, water, ignore boxes and a thin frame round the image. Each tile takes the majority area. Tiles under big labels take the polity all their neighbours share. The polity catalog stays hand-written.
+
+**Reason:** comparing two aligned exports is more reliable than reading colours alone; seeds keep the author in charge of which area is which, and the report lists every uncertain tile for review.
+

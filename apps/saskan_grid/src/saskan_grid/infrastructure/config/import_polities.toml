@@ -1,0 +1,69 @@
+#:schema schemas/import_polities.schema.json
+# Polity border import settings (DD-018). Run with:
+#   poetry run saskan-import-polities [--dataset scratch] [--dry-run]
+# Fills the dataset's polity layer from the lands map, compared with the
+# dataset's underlay (the geographic map). Water comes from the land/water
+# settings in import_land_water.toml. Pixel positions are in the source image
+# (3072 x 2304), as an image editor shows them.
+
+source = "source.saskan_lands"   # the lands map
+scale = 0.5                      # work at half size: about 1.3 km per pixel
+
+# Border lines: pixels clearly darker on the lands map than on the underlay.
+# Lines are dark grey-brown (value 60-110, lighter over pale ground).
+[lines]
+darker_by = 30           # 0-255
+value_max = 120          # 0-255
+close_px = 5             # thicken lines to seal small gaps (odd, image pixels)
+edge_px = 12             # lines end a few pixels short of the image edge
+
+[tiles]
+min_land_share = 0.05    # below this share of polity area: no record (open sea)
+review_below = 0.7       # list tiles whose winner holds less than this share
+
+[preview]
+width_px = 1024
+colours = 64
+
+# Where each area starts. at_px: a fill over land starts at each point, and
+# stops at lines, water and ignore boxes. box_px: [left, top, right, bottom];
+# land in the box that no fill reached joins the polity (island groups).
+# A point on a line, label or water is an error; so is a point inside an
+# area another seed already filled (a line has a gap).
+
+[[seeds]]
+polity = "land.saskantinon"
+at_px = [[1400, 1000]]
+
+[[seeds]]
+polity = "land.wesshewen"
+at_px = [[1350, 30], [1800, 24]]   # the second: the strip east of the Saskantinon line's end
+
+[[seeds]]
+polity = "zone.krunkinotto"
+at_px = [[60, 240]]
+
+[[seeds]]
+polity = "land.ilyushan"
+at_px = [[2700, 120]]
+
+[[seeds]]
+polity = "zone.cushan_wilds"
+at_px = [[2950, 750]]
+
+[[seeds]]
+polity = "land.aranzen"
+at_px = [[120, 1350], [165, 1950]]   # mainland, the island to the south
+
+[[seeds]]
+polity = "zone.forgh"
+at_px = [[2900, 1300]]
+
+[[seeds]]
+polity = "land.komikol"
+# West mainland, the island under the label (cut in two by it), east mainland.
+at_px = [[900, 2160], [1560, 2130], [1545, 1905], [2100, 2220]]
+
+[[seeds]]
+polity = "zone.remarii_islands"
+box_px = [[2650, 1900, 3072, 2304]]

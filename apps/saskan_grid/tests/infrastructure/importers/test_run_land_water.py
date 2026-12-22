@@ -4,21 +4,22 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+from PIL import Image
 
 from saskan_grid.data.repositories import load_dataset
 from saskan_grid.domain.models import Dataset, GridSpec, HexCoord, Registry
 from saskan_grid.domain.services.politics import value_on_day
 from saskan_grid.infrastructure import map_data
 from saskan_grid.infrastructure.config.app_config import AppConfig
+from saskan_grid.infrastructure.importers.files import IMPORTS_DIR
 from saskan_grid.infrastructure.importers.run_land_water import (
-    IMPORTS_DIR,
     PREVIEW_FILE,
     REPORT_FILE,
     main,
     run,
 )
 
-from .conftest import DATASET, SETTINGS
+from .conftest import DATASET, SETTINGS, half_map
 
 HAND = """layer = "surface"
 grid = "L0"
@@ -58,6 +59,35 @@ def test_reimport_identical(map_root: Path, registry: Registry) -> None:
     first = (folder / "layers" / "surface.toml").read_text("utf-8")
     run(folder, loader(folder, registry), SETTINGS)
     assert (folder / "layers" / "surface.toml").read_text("utf-8") == first
+
+
+def test_changed_since_last_import(map_root: Path, registry: Registry) -> None:
+    """A re-import counts the tiles whose surface changed (DD-018 D4)."""
+    folder = map_root / "test"
+    run(folder, loader(folder, registry), SETTINGS)
+    half_map().transpose(Image.Transpose.FLIP_LEFT_RIGHT).save(map_root / "map.png")
+    summary = run(folder, loader(folder, registry), SETTINGS)
+    assert summary.changed > 0
+    assert run(folder, loader(folder, registry), SETTINGS).changed == 0
+
+
+def test_ignore_box(map_root: Path, registry: Registry) -> None:
+    """Pixels in an ignore box are left out; a wholly ignored tile gets none."""
+    folder = map_root / "test"
+    sources = (folder / "sources.toml").read_text("utf-8")
+    (folder / "sources.toml").write_text(
+        sources.replace(
+            "origin_px = [100, 50]",
+            "origin_px = [100, 50]\nignore_px = [[0, 0, 100, 100]]",
+        ),
+        "utf-8",
+    )
+    summary = run(folder, loader(folder, registry), SETTINGS)
+    assert summary.image.ignore_px == ((0, 0, 100, 100),)
+    assert summary.off_image > 0
+    fractions = loader(folder, registry)().layers["water_fraction"]
+    assert value_on_day(fractions, HexCoord(0, 0, 0), 0) == 0.0
+    assert value_on_day(fractions, HexCoord(-2, 1, 1), 0) is None
 
 
 def test_hand_edit_kept(map_root: Path, registry: Registry) -> None:

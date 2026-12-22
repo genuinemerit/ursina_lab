@@ -1,5 +1,6 @@
 """
-Load the land/water import settings (``import_land_water.toml``, DD-012 D9).
+Load the importer settings: land/water (``import_land_water.toml``, DD-012
+D9) and polity borders (``import_polities.toml``, DD-018 D7).
 
 The packaged file (next to this module) is used unless another is given.
 """
@@ -11,7 +12,10 @@ from saskan_grid.infrastructure.config.toml_config import read_config
 from saskan_grid.infrastructure.importers.settings import (
     ColourBounds,
     LandWaterSettings,
+    LineSettings,
     MaskSettings,
+    PolitySettings,
+    Seed,
     SurfaceSettings,
 )
 
@@ -77,3 +81,61 @@ def _surface(table: dict[str, Any], source: str) -> SurfaceSettings:
     if settings.land_below > settings.water_from:
         raise ValueError(f"{source}: [surface] land_below must not exceed water_from")
     return settings
+
+
+POLITY_CONFIG_NAME = "import_polities.toml"
+
+
+def load_polity_settings(path: Path | None = None) -> PolitySettings:
+    """
+    Load the polity border import settings (DD-018 D7).
+
+    Shapes and ranges are checked by ``import_polities.schema.json``; here
+    only the odd line thickening and the order of each seed box's edges.
+
+    Raises:
+        ValueError: If the file cannot be read or a setting is missing or
+            invalid. The message names the file and the field.
+    """
+    source, data = read_config(POLITY_CONFIG_NAME, path)
+    lines, tiles, preview = data["lines"], data["tiles"], data["preview"]
+    if lines["close_px"] % 2 == 0:
+        raise ValueError(f"{source}: [lines] close_px must be odd")
+    return PolitySettings(
+        source=data["source"],
+        scale=float(data["scale"]),
+        lines=LineSettings(
+            darker_by=int(lines["darker_by"]),
+            value_max=int(lines["value_max"]),
+            close_px=int(lines["close_px"]),
+            edge_px=int(lines["edge_px"]),
+        ),
+        min_land_share=float(tiles["min_land_share"]),
+        review_below=float(tiles["review_below"]),
+        seeds=tuple(
+            _seed(entry, index, source)
+            for index, entry in enumerate(data["seeds"], start=1)
+        ),
+        preview_width_px=int(preview["width_px"]),
+        preview_colours=int(preview["colours"]),
+    )
+
+
+def _seed(entry: dict[str, Any], index: int, source: str) -> Seed:
+    """Return one seed, its boxes checked."""
+    boxes = tuple(
+        (left, top, right, bottom)
+        for left, top, right, bottom in entry.get("box_px", [])
+    )
+    for left, top, right, bottom in boxes:
+        if not (left < right and top < bottom):
+            raise ValueError(
+                f"{source}: seed {index} ({entry['polity']}) box "
+                f"{[left, top, right, bottom]} must have left < right and "
+                "top < bottom"
+            )
+    return Seed(
+        polity=entry["polity"],
+        at_px=tuple((x, y) for x, y in entry.get("at_px", [])),
+        box_px=boxes,
+    )

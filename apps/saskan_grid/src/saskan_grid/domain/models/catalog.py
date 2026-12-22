@@ -8,6 +8,9 @@ from dataclasses import dataclass
 
 from saskan_grid.domain.models.tag import tag
 
+# A pixel box: left, top, right, bottom; right and bottom are excluded.
+PixelBox = tuple[int, int, int, int]
+
 
 @dataclass(frozen=True, slots=True)
 class ImageAlignment:
@@ -23,10 +26,12 @@ class ImageAlignment:
         height_px: Image height in pixels.
         km_per_px: Scale.
         origin_px: The pixel (column, row) at the world origin.
+        ignore_px: Boxes that importers skip, such as a scale bar (DD-018 D3).
 
     Raises:
         ValueError: If the file is empty, a size or the scale is not positive,
-            or the origin is not a finite pixel position.
+            the origin is not a finite pixel position, or an ignore box is
+            empty or not inside the image.
     """
 
     file: str
@@ -34,6 +39,7 @@ class ImageAlignment:
     height_px: int
     km_per_px: float
     origin_px: tuple[float, float]
+    ignore_px: tuple[PixelBox, ...] = ()
 
     def __post_init__(self) -> None:
         """Validate the sizes and scale."""
@@ -47,6 +53,15 @@ class ImageAlignment:
             raise ValueError(f"km_per_px must be positive, got {self.km_per_px}")
         if not all(math.isfinite(value) for value in self.origin_px):
             raise ValueError(f"origin_px must be finite, got {self.origin_px}")
+        for left, top, right, bottom in self.ignore_px:
+            if not (
+                0 <= left < right <= self.width_px
+                and 0 <= top < bottom <= self.height_px
+            ):
+                raise ValueError(
+                    f"ignore box {[left, top, right, bottom]} must be non-empty "
+                    f"and inside the {self.width_px} x {self.height_px} image"
+                )
 
 
 @dataclass(frozen=True, slots=True)

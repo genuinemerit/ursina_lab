@@ -8,8 +8,6 @@ dataset folder. The new layer files are checked by reloading the dataset;
 if that fails, the old files are put back.
 """
 
-import argparse
-import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
@@ -21,6 +19,12 @@ from saskan_grid.domain.models.hex_coord import HexCoord
 from saskan_grid.domain.models.registry import LayerValue
 from saskan_grid.domain.services.layout import hexes_in_extent
 from saskan_grid.infrastructure.config.import_config import load_land_water_settings
+from saskan_grid.infrastructure.importers.files import (
+    IMPORTS_DIR,
+    replace_layers,
+    run_command,
+    write_report,
+)
 from saskan_grid.infrastructure.importers.land_water import (
     merge,
     rounded,
@@ -35,11 +39,9 @@ from saskan_grid.infrastructure.importers.report import (
     report_markdown,
 )
 from saskan_grid.infrastructure.importers.settings import LandWaterSettings
-from saskan_grid.infrastructure.map_data import dataset_folder, load_configured_dataset
 
 FRACTION_LAYER = "water_fraction"
 SURFACE_LAYER = "surface"
-IMPORTS_DIR = "imports"
 REPORT_FILE = "land_water.md"
 PREVIEW_FILE = "land_water_mask.png"
 
@@ -79,21 +81,41 @@ def run(
     summary = ImportSummary(
         dataset=folder.name,
         source=source,
-        image_file=alignment.file,
+        image=alignment,
         tiles=len(tiles),
         surfaces=surfaces,
-        off_image=len(tiles) - len(fractions),
         conflicts=conflicts,
         dry_run=dry_run,
+        changed=_changed(dataset, source, surfaces),
     )
     if not dry_run:
-        _replace(folder, files, load)
-    _write_report(
-        folder / IMPORTS_DIR,
-        report_markdown(summary, settings),
-        preview_image(image, mask, settings.preview_width_px, settings.preview_colours),
+        replace_layers(folder, files, load)
+    write_report(
+        folder,
+        {
+            REPORT_FILE: report_markdown(summary, settings),
+            PREVIEW_FILE: preview_image(
+                image, mask, settings.preview_width_px, settings.preview_colours
+            ),
+        },
     )
     return summary
+
+
+def _changed(dataset: Dataset, source: str, surfaces: dict[HexCoord, str]) -> int:
+    """Return how many tiles' surface differs from the source's last import."""
+    layer = dataset.layers.get(SURFACE_LAYER)
+    before = {
+        tile: record.value
+        for record in (layer.records if layer is not None else ())
+        if record.source == source
+        for tile in record.tiles
+    }
+    return sum(
+        1
+        for tile, value in surfaces.items()
+        if tile in before and before[tile] != value
+    )
 
 
 def _rounded_fractions(
@@ -101,12 +123,6 @@ def _rounded_fractions(
 ) -> dict[HexCoord, float]:
     step = settings.surface.fraction_step
     return {tile: rounded(fraction, step) for tile, fraction in fractions.items()}
-
-
-def _write_report(imports: Path, report: str, preview: Image.Image) -> None:
-    imports.mkdir(exist_ok=True)
-    (imports / REPORT_FILE).write_text(report, encoding="utf-8")
-    preview.save(imports / PREVIEW_FILE, optimize=True)
 
 
 def _underlay(
@@ -149,62 +165,19 @@ def _layer_files(
     return files, conflicts
 
 
-def _replace(folder: Path, files: dict[str, str], check: Callable[[], object]) -> None:
-    """Write the layer files, check them, and restore the old ones on failure."""
-    layers = folder / "layers"
-    old = {
-        name: (
-            (layers / f"{name}.toml").read_text(encoding="utf-8")
-            if (layers / f"{name}.toml").exists()
-            else None
-        )
-        for name in files
-    }
-    for name, content in files.items():
-        (layers / f"{name}.toml").write_text(content, encoding="utf-8")
-    try:
-        check()
-    except ValueError as exc:
-        for name, previous in old.items():
-            path = layers / f"{name}.toml"
-            if previous is None:
-                path.unlink()
-            else:
-                path.write_text(previous, encoding="utf-8")
-        raise ValueError(f"the imported layers did not load; restored: {exc}") from exc
-
-
-def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """Parse the command line."""
-    parser = argparse.ArgumentParser(
-        prog="saskan-import-land-water",
-        description="Import land and water from the dataset's underlay image.",
-    )
-    parser.add_argument(
-        "--dataset", help="dataset folder name (default: the one app.toml names)"
-    )
-    parser.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="write only the report and preview; change no layer file",
-    )
-    return parser.parse_args(argv)
-
-
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the import from the command line; return the exit status."""
-    args = parse_args(argv)
-    try:
-        folder = dataset_folder(dataset=args.dataset)
-        summary = run(
-            folder,
-            lambda: load_configured_dataset(dataset=args.dataset),
-            load_land_water_settings(),
-            args.dry_run,
-        )
-    except ValueError as exc:
-        print(f"saskan-import-land-water: {exc}", file=sys.stderr)
+    done = run_command(
+        "saskan-import-land-water",
+        "Import land and water from the dataset's underlay image.",
+        argv,
+        lambda folder, load, dry_run: run(
+            folder, load, load_land_water_settings(), dry_run
+        ),
+    )
+    if done is None:
         return 1
+    folder, summary = done
     imports = folder / IMPORTS_DIR
     print(f"{len(summary.surfaces)} tiles imported into {folder}")
     print(f"report: {imports / REPORT_FILE}")

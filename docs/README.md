@@ -19,7 +19,8 @@ For what Saskan Grid is and how its grid is designed, see the [project README](.
 - Done: distance measuring and tile collecting: a left drag measures km and tiles between two points; Shift+click or Shift+drag collects tiles, and C copies them as a `tiles = [...]` list to the clipboard, the terminal and `imports/collected_tiles.toml` (DD-015)
 - Done: config schemas: the four settings files are checked like the data files, as you type in VS Code and at start-up; a misspelt setting is an error (DD-016)
 - Done: zones and sea borders: a `zone` level for named areas outside the lands that are not lands (the Krunkinotto, Cushan Wilds), with its own line; territorial waters and open sea explained in the data guide; one underlay, the plain geographic map, with everything else drawn from the data (DD-017)
-- Next: the polity border import, once the repaired lands map and the plain geographic map are ready
+- Done: geographic underlay and polity border import: the plain geographic map is the one underlay (WebP); importers skip ignore boxes such as the scale bar; `saskan-import-polities` fills the scratch dataset's lands and zones from the lands map, with a report listing tiles to review (DD-018)
+- Next: to be chosen from the roadmap's Later list
 
 ## Contents
 

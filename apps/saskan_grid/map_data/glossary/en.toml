@@ -134,9 +134,15 @@ desert = "Desert"
 [land]
 saskantinon.name = "Saskan Lands"
 komikol.name = "Komikol Lands"
+wesshewen.name = "Wesshewen"
+ilyushan.name = "Ilyushan"
+aranzen.name = "Aranzen"
 
 [zone]
 krunkinotto.name = "The Krunkinotto"
+cushan_wilds.name = "Cushan Wilds"
+forgh.name = "The Forgh"
+remarii_islands.name = "Remarii Islands"
 
 [region]
 kahila_lands.name = "Kahila Lands"
@@ -170,5 +176,6 @@ cultural = "Cultural area"
 
 [source]
 testbed.name = "Test bed"
-saskan_map.name = "Saskan map (Inkarnate)"
+saskan_map.name = "Saskan geographic map (Inkarnate)"
+saskan_lands.name = "Saskantinon and neighbours (Inkarnate)"
 scratch.name = "Scratch"

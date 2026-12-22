@@ -72,6 +72,19 @@
                 "minItems": 2,
                 "maxItems": 2,
                 "description": "Pixel [column, row] at the world origin"
+              },
+              "ignore_px": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                },
+                "description": "Boxes importers skip, such as a scale bar: [left, top, right, bottom] in pixels, right and bottom excluded (DD-018)"
               }
             }
           }

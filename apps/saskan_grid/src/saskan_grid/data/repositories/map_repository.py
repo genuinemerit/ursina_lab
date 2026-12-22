@@ -200,6 +200,10 @@ def _image(table: dict[str, Any] | None, root: Path) -> ImageAlignment | None:
         height_px=table["height_px"],
         km_per_px=table["km_per_px"],
         origin_px=(column, row),
+        ignore_px=tuple(
+            (left, top, right, bottom)
+            for left, top, right, bottom in table.get("ignore_px", [])
+        ),
     )
 
 

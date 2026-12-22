@@ -1,0 +1,62 @@
+#:schema ../../src/saskan_grid/data/schemas/polities.schema.json
+# The lands and zones on the lands map (references/Saskantinon_and_neighbors.webp),
+# written by hand (DD-018 D6). saskan-import-polities fills the polity layer
+# from that map and never edits this file. Regions and provinces come later.
+
+# --- Lands ---
+
+[[polities]]
+id = "land.saskantinon"
+level = "land"
+boundary = "firm"
+names = [{ name = "land.saskantinon.name" }]
+
+[[polities]]
+id = "land.komikol"
+level = "land"
+boundary = "firm"
+names = [{ name = "land.komikol.name" }]
+
+[[polities]]
+id = "land.wesshewen"
+level = "land"
+boundary = "firm"
+names = [{ name = "land.wesshewen.name" }]
+
+[[polities]]
+id = "land.ilyushan"
+level = "land"
+boundary = "firm"
+names = [{ name = "land.ilyushan.name" }]
+
+[[polities]]
+id = "land.aranzen"
+level = "land"
+boundary = "firm"
+names = [{ name = "land.aranzen.name" }]
+
+# --- Zones: named areas outside the lands (DD-017) ---
+
+[[polities]]
+id = "zone.krunkinotto"
+level = "zone"
+boundary = "loose"
+names = [{ name = "zone.krunkinotto.name" }]
+
+[[polities]]
+id = "zone.cushan_wilds"
+level = "zone"
+boundary = "loose"
+names = [{ name = "zone.cushan_wilds.name" }]
+
+[[polities]]
+id = "zone.forgh"
+level = "zone"
+boundary = "loose"
+names = [{ name = "zone.forgh.name" }]
+
+[[polities]]
+id = "zone.remarii_islands"
+level = "zone"
+boundary = "loose"
+names = [{ name = "zone.remarii_islands.name" }]

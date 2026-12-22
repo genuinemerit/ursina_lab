@@ -11,7 +11,9 @@ from dataclasses import dataclass
 
 from PIL import Image
 
+from saskan_grid.domain.models.catalog import ImageAlignment
 from saskan_grid.domain.models.hex_coord import HexCoord
+from saskan_grid.infrastructure.importers.files import boxes_text
 from saskan_grid.infrastructure.importers.settings import LandWaterSettings
 
 WATER_TINT = (40, 110, 220)
@@ -27,23 +29,30 @@ class ImportSummary:
     Attributes:
         dataset: The dataset folder name.
         source: The image source id; imported records carry it.
-        image_file: The image file, relative to the map data root.
+        image: The image's alignment: its file, relative to the map data
+            root, and its ignore boxes, left out of every count.
         tiles: How many tiles the dataset extent holds.
-        surfaces: The imported surface value of each tile on the image.
-        off_image: Tiles with no part on the image, which got no record.
+        surfaces: The imported surface value of each tile with a counted part
+            on the image; the others (off it, or wholly ignored) got none.
         conflicts: Tiles left alone because another source holds them, by
             layer name.
         dry_run: True if no layer file was changed.
+        changed: Tiles whose surface differs from the source's last import.
     """
 
     dataset: str
     source: str
-    image_file: str
+    image: ImageAlignment
     tiles: int
     surfaces: Mapping[HexCoord, str]
-    off_image: int
     conflicts: Mapping[str, Sequence[HexCoord]]
     dry_run: bool
+    changed: int = 0
+
+    @property
+    def off_image(self) -> int:
+        """Tiles with no counted part on the image, which got no record."""
+        return self.tiles - len(self.surfaces)
 
 
 def report_markdown(summary: ImportSummary, settings: LandWaterSettings) -> str:
@@ -57,7 +66,8 @@ def report_markdown(summary: ImportSummary, settings: LandWaterSettings) -> str:
         "Written by `saskan-import-land-water` (DD-012)"
         + (" as a dry run: no layer file was changed." if summary.dry_run else "."),
         "",
-        f"- Image: `{summary.image_file}` (source `{summary.source}`)",
+        f"- Image: `{summary.image.file}` (source `{summary.source}`)",
+        f"- Ignored boxes (pixels): {boxes_text(summary.image.ignore_px)}",
         f"- Water colour: hue {colour.hue_min_deg:g}–{colour.hue_max_deg:g}°, "
         f"saturation {colour.saturation_min}–{colour.saturation_max}, "
         f"value {colour.value_min}–{colour.value_max}",
@@ -76,8 +86,11 @@ def report_markdown(summary: ImportSummary, settings: LandWaterSettings) -> str:
         f"| {name} | {counts.get(name, 0)} |" for name in ("land", "water", "mixed")
     ]
     lines += [
-        f"| off the image | {summary.off_image} |",
+        f"| off the image or ignored | {summary.off_image} |",
         f"| **total** | **{summary.tiles}** |",
+        "",
+        f"Surface changed since the last import from this source: "
+        f"{summary.changed} tile(s).",
         "",
         "## Conflicts",
         "",

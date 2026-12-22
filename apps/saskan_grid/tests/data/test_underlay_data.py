@@ -45,6 +45,29 @@ class TestUnderlayData:
         )
         assert dataset.sources["source.test"].image is None
 
+    def test_ignore_boxes(self, tmp_path: Path) -> None:
+        """Ignore boxes are read as tuples (DD-018 D3)."""
+        with_image(tmp_path)
+        sources = SOURCES + IMAGE_SOURCE + "ignore_px = [[1, 2, 30, 40]]\n"
+        dataset = load(tmp_path, sources=sources, dataset=WITH_UNDERLAY)
+        assert dataset.underlay_image is not None
+        assert dataset.underlay_image.ignore_px == ((1, 2, 30, 40),)
+
+    def test_bad_ignore_box(self, tmp_path: Path) -> None:
+        """A box needs four whole numbers (schema)."""
+        with_image(tmp_path)
+        with pytest.raises(ValueError, match=r"ignore_px\[0\]"):
+            load(tmp_path, sources=SOURCES + IMAGE_SOURCE + "ignore_px = [[1, 2]]\n")
+
+    def test_ignore_box_outside(self, tmp_path: Path) -> None:
+        """A box must lie inside the image (model)."""
+        with_image(tmp_path)
+        with pytest.raises(ValueError, match="inside the 100 x 50 image"):
+            load(
+                tmp_path,
+                sources=SOURCES + IMAGE_SOURCE + "ignore_px = [[0, 0, 101, 5]]\n",
+            )
+
     def test_no_underlay(self, tmp_path: Path) -> None:
         """Without an underlay key there is no underlay image."""
         assert load(tmp_path).underlay_image is None
