@@ -24,7 +24,7 @@ from saskan_grid.infrastructure.config import (
     load_app_config,
     load_display_settings,
 )
-from saskan_grid.infrastructure.config.app_config import APP_DIR
+from saskan_grid.infrastructure.config.app_config import APP_DIR, DEFAULT_CLIPBOARD
 from saskan_grid.infrastructure.map_data import (
     load_configured_dataset,
     load_configured_map,
@@ -82,6 +82,24 @@ class TestAppConfig:
         config = load_app_config(write(tmp_path, text))
         assert config.asset_folder == tmp_path
         assert config.glossary_path.name == "fr.toml"
+
+    def test_clipboard(self, tmp_path: Path) -> None:
+        """[clipboard] command defaults to xclip; another is honoured."""
+        base = '[map_data]\nroot = "r"\ndataset = "x"\n'
+        assert load_app_config(write(tmp_path, base)).clipboard == DEFAULT_CLIPBOARD
+        text = base + '[clipboard]\ncommand = ["wl-copy"]\n'
+        assert load_app_config(write(tmp_path, text)).clipboard == ("wl-copy",)
+        text = base + "[clipboard]\ncommand = []\n"
+        assert not load_app_config(write(tmp_path, text)).clipboard
+
+    @pytest.mark.parametrize("command", ['"xclip"', '["xclip", ""]', '["xclip", 3]'])
+    def test_clipboard_errors(self, tmp_path: Path, command: str) -> None:
+        """A clipboard command must be a list of non-empty words."""
+        text = (
+            f'[map_data]\nroot = "r"\ndataset = "x"\n[clipboard]\ncommand = {command}\n'
+        )
+        with pytest.raises(ValueError, match="list of words"):
+            load_app_config(write(tmp_path, text))
 
     def test_absolute_root(self, tmp_path: Path) -> None:
         """An absolute root is used as given."""

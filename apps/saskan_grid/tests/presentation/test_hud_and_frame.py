@@ -69,6 +69,11 @@ class TestFrames:
         assert faded.hud.subtitle == "Geographic  ·  Day 0  ·  Tiles 60%"
         assert faded.hud.legend == full.hud.legend
 
+    def test_note(self, world: ConfiguredMap) -> None:
+        """A note, such as the collected count, ends the subtitle."""
+        frame = builder(world).build(state(world, "landform", 0), "2 collected")
+        assert frame.hud.subtitle == "Geographic  ·  Day 0  ·  2 collected"
+
     def test_marsh_drains(self, world: ConfiguredMap) -> None:
         """The marsh's colour changes between day 499 and day 500."""
         frames = builder(world)

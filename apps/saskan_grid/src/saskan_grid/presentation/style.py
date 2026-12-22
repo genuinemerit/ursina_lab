@@ -110,6 +110,8 @@ class Action(StrEnum):
     RESET_VIEW = "reset_view"
     DESCEND = "descend"
     ASCEND = "ascend"
+    COPY_COLLECTED = "copy_collected"
+    CLEAR_COLLECTED = "clear_collected"
     CYCLE_TILE_OPACITY = "cycle_tile_opacity"
     TOGGLE_BORDERS = "toggle_borders"
     CLEAR_SELECTION = "clear_selection"
@@ -287,6 +289,41 @@ class LevelSettings:
 
 
 @dataclass(frozen=True, slots=True)
+class MeasureSettings:
+    """
+    Measuring with a left drag (DD-015 D1, D4).
+
+    Attributes:
+        drag_threshold_px: How far the mouse moves, held down, before a
+            click becomes a measurement.
+        line: The line's colour and width; it is drawn over a darker edge.
+        edge: The edge under the line, so it shows on light and dark ground.
+        dot_size: End dots, in Ursina UI units (the window is 1 high).
+        text_scale: Label text scale.
+    """
+
+    drag_threshold_px: float
+    line: LineStyle
+    edge: LineStyle
+    dot_size: float
+    text_scale: float
+
+
+@dataclass(frozen=True, slots=True)
+class CollectSettings:
+    """
+    How collected tiles are marked (DD-015 D11).
+
+    Attributes:
+        fill: A light fill over each collected tile.
+        outline: Their outline.
+    """
+
+    fill: Rgba
+    outline: LineStyle
+
+
+@dataclass(frozen=True, slots=True)
 class DisplaySettings:  # pylint: disable=too-many-instance-attributes
     """Everything ``display.toml`` configures: one field per section."""
 
@@ -298,6 +335,8 @@ class DisplaySettings:  # pylint: disable=too-many-instance-attributes
     inspector: InspectorSettings
     camera: CameraSettings
     levels: LevelSettings
+    measure: MeasureSettings
+    collect: CollectSettings
     styles: Mapping[str, LayerStyle] = field(default_factory=dict)
 
     def __post_init__(self) -> None:

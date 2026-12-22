@@ -16,7 +16,12 @@ from saskan_grid.domain.services.layout import hexes_in_extent
 from saskan_grid.domain.services.levels import children_of, patch
 from saskan_grid.infrastructure.config import load_app_config, load_display_settings
 from saskan_grid.infrastructure.config.grid_config import load_grid_level
-from saskan_grid.infrastructure.map_data import ConfiguredMap, load_configured_map
+from saskan_grid.infrastructure.map_data import (
+    ConfiguredMap,
+    dataset_folder,
+    load_configured_map,
+)
+from saskan_grid.infrastructure.tile_export import TileExporter
 from saskan_grid.presentation.camera_state import CameraState, camera_limits
 from saskan_grid.presentation.controllers.camera_controller import CameraController
 from saskan_grid.presentation.controllers.level_switcher import Level, LevelSwitcher
@@ -25,10 +30,12 @@ from saskan_grid.presentation.controllers.view_controller import (
     Views,
 )
 from saskan_grid.presentation.entities.border_view import BorderView
+from saskan_grid.presentation.entities.collection_view import CollectionView
 from saskan_grid.presentation.entities.grid_view import GridView
 from saskan_grid.presentation.entities.help_panel import HelpPanel
 from saskan_grid.presentation.entities.hud import Hud
 from saskan_grid.presentation.entities.inspector_panel import InspectorPanel
+from saskan_grid.presentation.entities.measure_view import MeasureView
 from saskan_grid.presentation.entities.north_arrow import NorthArrow
 from saskan_grid.presentation.entities.parent_outline import ParentOutline
 from saskan_grid.presentation.entities.selection_view import SelectionView
@@ -36,6 +43,7 @@ from saskan_grid.presentation.entities.underlay_view import UnderlayView
 from saskan_grid.presentation.frame import FrameBuilder
 from saskan_grid.presentation.help_content import HelpWriter
 from saskan_grid.presentation.hud_content import HudWriter, level_note
+from saskan_grid.presentation.measure import DragTracker
 from saskan_grid.presentation.inspector_content import InspectorWriter
 from saskan_grid.presentation.scene import padded, union
 from saskan_grid.presentation.style import DisplaySettings
@@ -190,11 +198,19 @@ def main() -> None:
             HelpPanel(
                 HelpWriter(world.glossary).content(settings.keys), view.show_help
             ),
+            MeasureView(settings.measure),
+            CollectionView(dataset.spec, settings.collect),
         ),
         settings.keys,
         ViewState.start(
             world.layer_order, view.layer, view.day, view.day_step
         ).with_tile_opacities(view.tile_opacity_steps),
+        DragTracker(settings.measure.drag_threshold_px),
+        TileExporter(
+            dataset_folder(dataset=args.dataset),
+            dataset.spec.level,
+            app_config.clipboard,
+        ),
     )
     app.run()
 

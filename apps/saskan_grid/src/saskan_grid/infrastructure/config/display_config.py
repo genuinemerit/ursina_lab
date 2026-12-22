@@ -30,8 +30,10 @@ from saskan_grid.presentation.style import (
     DisplaySettings,
     InspectorSettings,
     KeySettings,
+    CollectSettings,
     LayerStyle,
     LevelSettings,
+    MeasureSettings,
     LineStyle,
     Palette,
     Rgba,
@@ -119,6 +121,8 @@ def load_display_settings(
         ),
         camera=_camera(camera, source),
         levels=_levels(required_table(data, "levels", source), source),
+        measure=_measure(required_table(data, "measure", source), source),
+        collect=_collect(required_table(data, "collect", source), source),
         styles={
             name: _style(name, table, registry, source)
             for name, table in layers.items()
@@ -199,6 +203,31 @@ def _camera(table: dict[str, Any], source: str) -> CameraSettings:
     if settings.max_tilt_deg >= 90:
         raise ValueError(f"{source}: [camera] max_tilt_deg must be below 90")
     return settings
+
+
+def _collect(table: dict[str, Any], source: str) -> CollectSettings:
+    return CollectSettings(
+        fill=_color(table, "fill", "collect", source),
+        outline=_line(
+            required_table(table, "outline", source, "collect."),
+            "collect.outline",
+            source,
+        ),
+    )
+
+
+def _measure(table: dict[str, Any], source: str) -> MeasureSettings:
+    def sub(name: str) -> LineStyle:
+        where = f"measure.{name}"
+        return _line(required_table(table, name, source, "measure."), where, source)
+
+    return MeasureSettings(
+        drag_threshold_px=_positive(table, "drag_threshold_px", "measure", source),
+        line=sub("line"),
+        edge=sub("edge"),
+        dot_size=_positive(table, "dot_size", "measure", source),
+        text_scale=_positive(table, "text_scale", "measure", source),
+    )
 
 
 def _levels(table: dict[str, Any], source: str) -> LevelSettings:

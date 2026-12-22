@@ -70,8 +70,11 @@ class FrameBuilder:
     settings: DisplaySettings
     inspector: InspectorWriter
 
-    def build(self, state: ViewState) -> Frame:
-        """Return the colours and HUD text for the state's layer and day."""
+    def build(self, state: ViewState, note: str = "") -> Frame:
+        """
+        Return the colours and HUD text for the state's layer and day; the
+        note ends the HUD subtitle.
+        """
         layer = self.writer.dataset.layers[state.layer]
         values = layer_on_day(layer, state.day)
         colorer = Colorer(layer.definition, values, self.settings.style(state.layer))
@@ -82,7 +85,11 @@ class FrameBuilder:
         ]
         missing = any(color is None for color in colors)
         hud = self.writer.content(
-            colorer, state.day, no_data if missing else None, state.tile_opacity
+            colorer,
+            state.day,
+            no_data if missing else None,
+            state.tile_opacity,
+            note,
         )
         return Frame(
             tuple(

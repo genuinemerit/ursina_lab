@@ -310,7 +310,24 @@ value = "desert"
 
 **Let a script do the listing** (section 8), for rings, blocks or "everything within N tiles".
 
-**Coming in DD-015:** click tiles on the map to collect them, and copy the list ready to paste.
+**Collect tiles on the map.** On the whole map (not inside a Page Down patch):
+
+- **Shift+click** a tile to mark it; Shift+click it again to unmark it.
+- **Shift+drag** to mark every tile you pass. A drag that starts on a marked tile unmarks instead, so the same stroke undoes a mistake.
+- The top line counts them: `12 collected`.
+- **C** copies the list, sorted and eight per line like the layer files, with a comment saying where it came from:
+
+  ```toml
+  # 5 tiles from scratch (L0), collected 2026-12-22
+  tiles = [
+      [-3, 0], [-3, 2], [-2, 2], [1, 2], [1, 3],
+  ]
+  ```
+
+  It goes to the clipboard, to the terminal, and to `<dataset>/imports/collected_tiles.toml` (replaced on each copy), so it is never lost. Paste it into a record and add the `value`. The clipboard command is set in `app.toml` `[clipboard]` (`xclip` here; `["wl-copy"]` or `["pbcopy"]` elsewhere; `[]` skips the clipboard).
+- **Shift+C** clears the marks. Escape never does.
+
+**Measure distances.** Drag with the left mouse button: a line shows the straight-line km and the number of tiles between its ends, e.g. `412 km · 10 tiles`. Escape clears it.
 
 ## 6. Making a change
 
@@ -489,15 +506,18 @@ They are bad at inventing lore you haven't written, and at guessing tile coordin
 | Run the app from any folder | `tools/run/run_saskan_grid [--dataset NAME]`                       |
 | See what changed            | `git diff`                                                         |
 
-| In the app                 | Key                       |
-| -------------------------- | ------------------------- |
-| Next / previous layer      | Tab / Shift+Tab           |
-| Day forward / back         | `]` / `[` (100 days)      |
-| Tile opacity (see the map) | `u`                       |
-| Borders on / off           | `b`                       |
-| Select a tile              | left click; Escape clears |
-| Descend into tile / ascend | Page Down / Page Up       |
-| Keys                       | `h`                       |
+| In the app                 | Key                            |
+| -------------------------- | ------------------------------ |
+| Next / previous layer      | Tab / Shift+Tab                |
+| Day forward / back         | `]` / `[` (100 days)           |
+| Tile opacity (see the map) | `u`                            |
+| Borders on / off           | `b`                            |
+| Select a tile              | left click; Escape clears      |
+| Measure a distance         | left drag; Escape clears first |
+| Collect / uncollect tiles  | Shift+click or Shift+drag      |
+| Copy / clear collected     | `c` / Shift+C                  |
+| Descend into tile / ascend | Page Down / Page Up            |
+| Keys                       | `h`                            |
 
 Keys, colours and the day step can all be changed in `display.toml`.
 

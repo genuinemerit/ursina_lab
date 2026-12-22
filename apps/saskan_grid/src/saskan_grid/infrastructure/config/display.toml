@@ -35,7 +35,9 @@ descend = "page down"    # into the selected tile's patch of finer hexes (DD-014
 ascend = "page up"       # back to the whole map
 cycle_tile_opacity = "u" # step tile opacity, to see the underlay image
 toggle_borders = "b"     # show / hide borders and claim hatching
-clear_selection = "escape"  # a click off the map also clears the selection
+clear_selection = "escape"  # clears a measurement first, then the selection
+copy_collected = "c"     # copy the Shift+clicked tiles as a tiles = [...] list (DD-015)
+clear_collected = "shift+c"
 toggle_help = "h"
 quit = "control+w"
 
@@ -111,6 +113,29 @@ min_distance_km = 5.0    # closest camera approach while in a patch
 [levels.parent_outline]
 color = "#ffffffe6"
 thickness = 3.0
+
+# Measuring: a left drag draws a line with its length (DD-015).
+[measure]
+drag_threshold_px = 6.0  # movement, button held, before a click becomes a drag
+dot_size = 0.012         # end dots, Ursina UI units (the window is 1 high)
+text_scale = 0.9
+
+[measure.line]
+color = "#fff7d6"
+thickness = 3.0
+
+# A darker line under the light one, so it shows on any ground.
+[measure.edge]
+color = "#1a1a1acc"
+thickness = 6.0
+
+# Collected tiles: Shift+click or Shift+drag on the whole map (DD-015).
+[collect]
+fill = "#ff8c1a40"
+
+[collect.outline]
+color = "#ff8c1a"
+thickness = 2.5
 
 # Inspector panel, top right, for the selected tile. Ursina UI units:
 # the window is 1 high and (aspect ratio) wide.

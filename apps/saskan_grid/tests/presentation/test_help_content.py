@@ -38,11 +38,14 @@ class TestHelp:
         assert lines["Next / previous layer"] == "Tab / Shift+Tab"
         assert lines["Day forward / back"] == "] / ["
         assert lines["Descend into tile / ascend"] == "PgDn / PgUp"
+        assert lines["Copy / clear collected tiles"] == "C / Shift+C"
         assert content.lines[3].keys == "Up / Down / Left / Right"
         assert lines["Quit"] == "Ctrl+W"
         assert lines["Zoom in / out"] == "= / -"
         assert [line.keys for line in content.lines[-len(MOUSE_LINES) :]] == [
             "Left click",
+            "Left drag",
+            "Shift+click / drag",
             "Right drag",
             "Middle drag",
             "Wheel",

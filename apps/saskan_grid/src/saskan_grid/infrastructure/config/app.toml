@@ -15,6 +15,14 @@ dataset = "scratch"
 # A relative path is resolved from apps/saskan_grid/.
 asset_folder = "assets"
 
+[clipboard]
+# Command that puts text on the clipboard, reading it on standard input;
+# used to copy collected tiles (C, DD-015). xclip works under X11 and
+# XWayland; elsewhere try ["wl-copy"] or ["pbcopy"]. An empty list skips
+# the clipboard: the list is still printed and written to the dataset's
+# imports/collected_tiles.toml.
+command = ["xclip", "-selection", "clipboard"]
+
 [i18n]
 # Glossary language: map_data/glossary/<language>.toml.
 language = "en"

@@ -11,8 +11,10 @@ from saskan_grid.presentation.style import (
     DisplaySettings,
     InspectorSettings,
     KeySettings,
+    CollectSettings,
     LayerStyle,
     LevelSettings,
+    MeasureSettings,
     LineStyle,
     Palette,
     SelectionStyle,
@@ -88,6 +90,8 @@ def test_style_default_and_frozen() -> None:
         InspectorSettings(0.6, 0.8, WorldPoint(-987.6, 740.7)),
         CameraSettings(1.2, 8.0, 60.0, 2.0, 60.0, 0.8, 60.0, 180.0),
         LevelSettings(0.35, LINE, 3.0, 5.0),
+        MeasureSettings(6.0, LINE, LINE, 0.01, 0.9),
+        CollectSettings((1, 0.5, 0, 0.25), LINE),
         {"landform": LayerStyle({"hills": (1, 0, 0, 1)})},
     )
     assert settings.style("surface") == LayerStyle()

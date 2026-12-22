@@ -57,6 +57,8 @@ ascend = "page up"
 cycle_tile_opacity = "u"
 toggle_borders = "b"
 clear_selection = "escape"
+copy_collected = "c"
+clear_collected = "shift+c"
 toggle_help = "h"
 quit = "control+w"
 
@@ -118,6 +120,26 @@ min_distance_km = 5.0
 [levels.parent_outline]
 color = "#ffffffe6"
 thickness = 3.0
+
+[measure]
+drag_threshold_px = 6.0
+dot_size = 0.012
+text_scale = 0.9
+
+[measure.line]
+color = "#fff7d6"
+thickness = 3.0
+
+[measure.edge]
+color = "#1a1a1acc"
+thickness = 6.0
+
+[collect]
+fill = "#ff8c1a40"
+
+[collect.outline]
+color = "#ff8c1a"
+thickness = 2.5
 
 [inspector]
 width = 0.6
@@ -188,6 +210,13 @@ class TestDisplaySettings:
         assert settings.levels.view_widths == 3.0
         assert settings.levels.min_distance_km == 5.0
         assert settings.levels.parent_outline.thickness == 3.0
+        assert settings.measure.drag_threshold_px == 6.0
+        assert settings.measure.edge.thickness == 6.0
+        assert settings.measure.dot_size == 0.012
+        assert settings.collect.fill[3] == pytest.approx(0x40 / 255)
+        assert settings.collect.outline.thickness == 2.5
+        assert settings.keys[Action.COPY_COLLECTED] == "c"
+        assert settings.keys[Action.CLEAR_COLLECTED] == "shift+c"
 
     def test_window_shape(self, tmp_path: Path) -> None:
         """[window] must be a table."""
@@ -297,6 +326,14 @@ class TestDisplaySettings:
                 r"\[levels\] context_opacity must be from 0 to 1",
             ),
             ("view_widths = 3.0", "view_widths = 0", r"\[levels\] view_widths"),
+            (
+                "drag_threshold_px = 6.0",
+                "drag_threshold_px = -1",
+                r"\[measure\] drag_threshold_px must be positive",
+            ),
+            ("[measure.edge]", "[measure.under]", r"no \[measure\.edge\] table"),
+            ("[collect.outline]", "[collect.line]", r"no \[collect\.outline\] table"),
+            ('fill = "#ff8c1a40"', 'fill = "orange"', r"\[collect\] fill"),
             (
                 "[levels.parent_outline]",
                 "[levels.outline]",

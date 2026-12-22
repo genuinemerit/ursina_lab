@@ -15,6 +15,7 @@ from saskan_grid.infrastructure.config.toml_config import read_config, text
 DEFAULT_CONFIG_NAME = "app.toml"
 DEFAULT_ASSET_FOLDER = "assets"
 DEFAULT_LANGUAGE = "en"
+DEFAULT_CLIPBOARD = ("xclip", "-selection", "clipboard")
 
 # apps/saskan_grid/, found from src/saskan_grid/infrastructure/config/.
 APP_DIR = Path(__file__).resolve().parents[4]
@@ -30,12 +31,15 @@ class AppConfig:
         dataset: Name of the dataset folder to load.
         asset_folder: Ursina's asset folder (fonts, textures, models).
         language: Glossary language, e.g. "en".
+        clipboard: Command that reads text on standard input and puts it on
+            the clipboard; empty for none (DD-015 D14).
     """
 
     map_data_root: Path
     dataset: str
     asset_folder: Path = APP_DIR / DEFAULT_ASSET_FOLDER
     language: str = DEFAULT_LANGUAGE
+    clipboard: tuple[str, ...] = DEFAULT_CLIPBOARD
 
     @property
     def registry_path(self) -> Path:
@@ -83,7 +87,23 @@ def load_app_config(path: Path | None = None) -> AppConfig:
         dataset=dataset,
         asset_folder=_resolve(Path(assets)),
         language=language,
+        clipboard=_command(_table(data, "clipboard", source), source),
     )
+
+
+def _command(table: dict[str, Any], source: str) -> tuple[str, ...]:
+    """Return the clipboard command, or the default if none is set."""
+    if "command" not in table:
+        return DEFAULT_CLIPBOARD
+    command = table["command"]
+    if not isinstance(command, list) or not all(
+        isinstance(part, str) and part for part in command
+    ):
+        raise ValueError(
+            f"{source}: [clipboard] command must be a list of words, "
+            'e.g. ["xclip", "-selection", "clipboard"]'
+        )
+    return tuple(command)
 
 
 def _resolve(path: Path) -> Path:

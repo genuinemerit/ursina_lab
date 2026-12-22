@@ -16,7 +16,8 @@ For what Saskan Grid is and how its grid is designed, see the [project README](.
 - Done: land/water import: `saskan-import-land-water` reads the Inkarnate map and fills the scratch dataset's `surface` and `water_fraction` for every tile, keeps hand edits from other sources, and writes a review report and preview (DD-012)
 - Done: dataset authoring guide and tools: [The Idiot's Guide to Saskan Grid Data](user/data-guide.md); `saskan-check-data` loads every dataset without the 3D app and reports a summary, the first problem, or missing glossary text; VS Code checks data files as you type (DD-013)
 - Done: grid levels, a first step down: Page Down on a selected tile shows its patch of about 400 hexes of 2 km (L1), with values handed down from the 40 km tile and the map around it faded; Page Up returns (DD-014)
-- Next: distance measuring and tile collecting (DD-015)
+- Done: distance measuring and tile collecting: a left drag measures km and tiles between two points; Shift+click or Shift+drag collects tiles, and C copies them as a `tiles = [...]` list to the clipboard, the terminal and `imports/collected_tiles.toml` (DD-015)
+- Next: to be chosen from the roadmap's Later list
 
 ## Contents
 

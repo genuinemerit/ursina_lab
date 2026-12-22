@@ -57,13 +57,17 @@ class HudWriter:
     legend_max: int
     level: str = ""
 
-    def _subtitle(self, definition: LayerDef, day: Day, tile_opacity: float) -> str:
+    def _subtitle(
+        self, definition: LayerDef, day: Day, tile_opacity: float, note: str
+    ) -> str:
         text = self.glossary.text
         parts = [text(f"category.{definition.category}"), text("ui.hud.day", day=day)]
         if tile_opacity < 1.0:
             parts.append(text("ui.hud.tile_opacity", percent=round(tile_opacity * 100)))
         if self.level:
             parts.append(self.level)
+        if note:
+            parts.append(note)
         return SEPARATOR.join(parts)
 
     def content(
@@ -72,6 +76,7 @@ class HudWriter:
         day: Day,
         no_data: Rgba | None,
         tile_opacity: float = 1.0,
+        note: str = "",
     ) -> HudContent:
         """
         Return the HUD text for a layer on a day.
@@ -81,11 +86,10 @@ class HudWriter:
             day: The day shown.
             no_data: The no-data colour, or None if every tile has a value.
             tile_opacity: Tile opacity, noted in the subtitle when below 1.
+            note: Text that ends the subtitle, e.g. "12 collected" (DD-015).
         """
         definition = colorer.definition
         glossary = self.glossary
-        title = glossary.text(f"layer.{definition.name}.name")
-        subtitle = self._subtitle(definition, day, tile_opacity)
         items = legend_items(colorer)
         labeler = Labeler(self.dataset, glossary)
         lines = [
@@ -106,7 +110,11 @@ class HudWriter:
             lines.append(HudLine(glossary.text("ui.legend.more", count=hidden)))
         if no_data is not None:
             lines.append(HudLine(glossary.text("ui.legend.no_data"), no_data))
-        return HudContent(title, subtitle, tuple(lines))
+        return HudContent(
+            glossary.text(f"layer.{definition.name}.name"),
+            self._subtitle(definition, day, tile_opacity, note),
+            tuple(lines),
+        )
 
 
 def level_note(glossary: Glossary, spec: GridSpec, parent: HexCoord | None) -> str:

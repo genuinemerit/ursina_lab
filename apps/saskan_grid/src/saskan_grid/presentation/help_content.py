@@ -29,6 +29,7 @@ KEY_LINES: tuple[tuple[tuple[Action, ...], str], ...] = (
     ((Action.CYCLE_TILE_OPACITY,), "ui.help.cycle_tile_opacity"),
     ((Action.TOGGLE_BORDERS,), "ui.help.toggle_borders"),
     ((Action.CLEAR_SELECTION,), "ui.help.clear_selection"),
+    ((Action.COPY_COLLECTED, Action.CLEAR_COLLECTED), "ui.help.collected"),
     ((Action.TOGGLE_HELP,), "ui.help.toggle_help"),
     ((Action.QUIT,), "ui.help.quit"),
 )
@@ -36,6 +37,8 @@ KEY_LINES: tuple[tuple[tuple[Action, ...], str], ...] = (
 # Fixed mouse commands: (key text tag, label tag).
 MOUSE_LINES: tuple[tuple[str, str], ...] = (
     ("key.left_click", "ui.help.mouse_select"),
+    ("key.left_drag", "ui.help.mouse_measure"),
+    ("key.shift_click_drag", "ui.help.mouse_collect"),
     ("key.right_drag", "ui.help.mouse_pan"),
     ("key.middle_drag", "ui.help.mouse_rotate"),
     ("key.wheel", "ui.help.mouse_zoom"),

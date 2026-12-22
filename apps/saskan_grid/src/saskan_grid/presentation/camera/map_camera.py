@@ -43,6 +43,18 @@ def mouse_ray() -> tuple[Vec3, Vec3] | None:
     )
 
 
+def screen_point(point: WorldPoint) -> tuple[float, float] | None:
+    """
+    Return where a ground point shows in Ursina UI units (window 1 high,
+    origin at the centre), or None if it is behind the camera or off the lens.
+    """
+    in_camera = camera.get_relative_point(scene, Point3(point.x_km, 0.0, point.y_km))
+    film = Point2()
+    if not camera.lens.project(in_camera, film):
+        return None
+    return (film.x * window.aspect_ratio / 2, film.y / 2)
+
+
 def ground_under_mouse() -> WorldPoint | None:
     """Return the map-plane point under the mouse, if the ray meets it."""
     ray = mouse_ray()

@@ -95,12 +95,11 @@ Coarse-to-fine rule derived from each property's aggregation rule (sum → split
 An L1 patch derived in memory from L0 values; the surrounding L0 tiles stay on screen, faded
 Page Down descends into the selected tile's patch, Page Up ascends back to L0 (camera "zoom" stays the mouse wheel)
 
-## DD-015: Distance Measuring
+## DD-015: Distance Measuring & Tile Collecting — done
 
 "As the crow flies" km between two points: a left-button drag (past a few pixels) measures, a click still selects
 A line with a km and tile-count label that stays until the next measurement or Escape
-Collecting tiles by clicking, to paste as a tile list into a layer file
-Room for other small map tools found before it is implemented
+Collecting tiles with Shift+click or Shift+drag on the whole map; C copies them as a `tiles = [...]` list (clipboard, terminal and a file)
 
 ## Later
 

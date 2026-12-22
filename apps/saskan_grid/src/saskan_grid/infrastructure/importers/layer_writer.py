@@ -9,11 +9,12 @@ is written once for the file; otherwise each record names its own.
 import json
 from collections.abc import Sequence
 
+from saskan_grid.data.repositories.toml_text import TILES_PER_LINE, tile_lines
 from saskan_grid.domain.models.layer import LayerRecord
 from saskan_grid.domain.models.registry import LayerValue
 
 SCHEMA_LINE = "#:schema ../../../src/saskan_grid/data/schemas/layer.schema.json"
-TILES_PER_LINE = 8
+__all__ = ["SCHEMA_LINE", "TILES_PER_LINE", "layer_toml", "value_toml"]
 
 
 def layer_toml(
@@ -45,13 +46,8 @@ def layer_toml(
     if not records:
         lines.append("records = []")
     for record in records:
-        lines += ["", "[[records]]", "tiles = ["]
-        pairs = [f"[{tile.q}, {tile.r}]" for tile in record.tiles]
-        for start in range(0, len(pairs), TILES_PER_LINE):
-            lines.append(
-                "    " + ", ".join(pairs[start : start + TILES_PER_LINE]) + ","
-            )
-        lines += ["]", f"value = {value_toml(record.value)}"]
+        lines += ["", "[[records]]", *tile_lines(record.tiles)]
+        lines.append(f"value = {value_toml(record.value)}")
         if shared is None:
             lines.append(f"source = {_string(record.source)}")
         if record.validity.valid_from is not None:
