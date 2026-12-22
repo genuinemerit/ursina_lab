@@ -513,7 +513,8 @@ Also handy: `hexes_in_extent` (every tile in a km rectangle), `world_to_hex` (th
 - tidying or regrouping a layer file (merging records with the same value, sorting tiles);
 - writing a snippet like the one above for a shape you describe;
 - explaining an error message in context;
-- drafting a new importer modelled on the land/water one, for a new image layer (3.4).
+- drafting a new importer modelled on the land/water one, for a new image layer (3.4);
+- **reading feature names off map images.** The importers find *where* lines and labels are, never what a label says. To name what an import found, the AI agent reads the labels from the map image (or from cut-outs in an import report), proposes catalog ids and glossary text, and you confirm them. Export each map twice if you can, with and without labels, on the same canvas.
 
 They are bad at inventing lore you haven't written, and at guessing tile coordinates from a description of the map. Treat output as a draft, and keep a source such as `source.ai_draft_kahila` until you have reviewed it; then change the source or keep it, as you prefer.
 

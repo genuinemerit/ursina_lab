@@ -99,3 +99,9 @@ A more elaborate method (e.g. using image lightness as a shaping term) is added 
 
 **Reason:** comparing two aligned exports is more reliable than reading colours alone; seeds keep the author in charge of which area is which, and the report lists every uncertain tile for review.
 
+## Amendment (22-Dec-2026): Feature names come from the AI agent
+
+**Decision:** importers read geometry only: lines, areas, label positions. They never read label text (no OCR). For assisted import of feature names, the AI agent reads the labels from the map images, proposes catalog ids and glossary text, and the author confirms them. Maps meant for import are best exported twice on the same canvas, with and without labels: lines come from the clean version, label boxes from the difference between the two.
+
+**Reason:** Inkarnate's decorative lettering is hard for OCR, and names become catalog ids that the author must own; an agent reading the image in a session is accurate and keeps a person in the loop.
+
