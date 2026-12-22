@@ -85,6 +85,12 @@ thickness = 1.5
 dash_km = 5.0
 gap_km = 3.0
 
+[borders.zone]
+color = "#3c3c3c"
+thickness = 2.0
+dash_km = 3.0
+gap_km = 3.0
+
 [claims]
 color = "#7a1f1fb0"
 thickness = 1.0
@@ -190,6 +196,7 @@ class TestDisplaySettings:
         assert not settings.style("surface").colors
         assert settings.keys[Action.QUIT] == "control+w"
         assert settings.borders.province.dash == (5.0, 3.0)
+        assert settings.borders.zone.dash == (3.0, 3.0)
         assert settings.borders.land.dash is None
         assert settings.borders.claims.spacing_km == 6.0
         assert settings.borders.claims.line.color[3] == pytest.approx(0xB0 / 255)

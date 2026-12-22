@@ -1,11 +1,12 @@
 """
 Polities and their memberships (ADR-008 §1, as amended by DD-005).
 
-A polity is a land, a region or a province. Its id's first segment is its
-level: ``land.saskantinon``, ``region.kahila_lands``, ``province.kahilaqor``.
-Membership links join a province to a region or a land, and a region to a
-land, for an interval of days. Borders are never stored; they are derived from
-the tiles each polity holds.
+A polity is a land, a region or a province, or a zone: a named area outside
+the lands that is not a land itself (DD-017). Its id's first segment is its
+level: ``land.saskantinon``, ``region.kahila_lands``, ``province.kahilaqor``,
+``zone.cushan_wilds``. Membership links join a province to a region or a land,
+and a region to a land, for an interval of days; a zone stands alone. Borders
+are never stored; they are derived from the tiles each polity holds.
 """
 
 from collections.abc import Mapping
@@ -19,11 +20,12 @@ from saskan_grid.domain.models.time import ALWAYS, Validity
 
 
 class PolityLevel(StrEnum):
-    """Levels of the polity hierarchy, from largest to smallest."""
+    """Levels of the polity hierarchy, from largest to smallest, and zones."""
 
     LAND = "land"
     REGION = "region"
     PROVINCE = "province"
+    ZONE = "zone"
 
 
 class Boundary(StrEnum):
@@ -39,6 +41,7 @@ ALLOWED_PARENTS: Mapping[PolityLevel, tuple[PolityLevel, ...]] = MappingProxyTyp
         PolityLevel.PROVINCE: (PolityLevel.REGION, PolityLevel.LAND),
         PolityLevel.REGION: (PolityLevel.LAND,),
         PolityLevel.LAND: (),
+        PolityLevel.ZONE: (),
     }
 )
 
@@ -46,11 +49,11 @@ ALLOWED_PARENTS: Mapping[PolityLevel, tuple[PolityLevel, ...]] = MappingProxyTyp
 @dataclass(frozen=True, slots=True)
 class Polity:
     """
-    One land, region or province.
+    One land, region, province or zone.
 
     Attributes:
         id: Catalog id; its first segment is the level.
-        level: Land, region or province.
+        level: Land, region, province or zone.
         names: Name tags over time, not overlapping.
         boundary: Firm or loose.
         title: Optional tag for the kind of polity, e.g. ``polity_title.dominion``.

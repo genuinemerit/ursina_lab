@@ -242,7 +242,8 @@
         "loose_alpha",
         "land",
         "region",
-        "province"
+        "province",
+        "zone"
       ],
       "properties": {
         "loose_alpha": {
@@ -330,6 +331,45 @@
           }
         },
         "province": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "color",
+            "thickness"
+          ],
+          "properties": {
+            "color": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "\"#rrggbb\" or \"#rrggbbaa\"",
+              "errorMessage": "is not a colour: use \"#rrggbb\" or \"#rrggbbaa\""
+            },
+            "thickness": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Pixels"
+            },
+            "dash_km": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Dash length; give with gap_km"
+            },
+            "gap_km": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Gap length; give with dash_km"
+            }
+          },
+          "dependentRequired": {
+            "dash_km": [
+              "gap_km"
+            ],
+            "gap_km": [
+              "dash_km"
+            ]
+          }
+        },
+        "zone": {
           "type": "object",
           "additionalProperties": false,
           "required": [

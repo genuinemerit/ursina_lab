@@ -84,7 +84,7 @@ def test_style_default_and_frozen() -> None:
         ViewSettings("landform", 0, 100, 12, 1.1),
         KeySettings(BINDINGS),
         Palette((0, 0, 0, 1), (0, 0, 0, 1), (0.5, 0.5, 0.5, 1), 1.0),
-        BorderSettings(LINE, LINE, LINE, 0.5, ClaimStyle(LINE, 6.0)),
+        BorderSettings(LINE, LINE, LINE, LINE, 0.5, ClaimStyle(LINE, 6.0)),
         SelectionStyle(LINE, (1, 1, 1, 0.2), LINE),
         InspectorSettings(0.6, 0.8, WorldPoint(-987.6, 740.7)),
         CameraSettings(1.2, 8.0, 60.0, 2.0, 60.0, 0.8, 60.0, 180.0),

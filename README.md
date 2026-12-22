@@ -47,7 +47,7 @@ Four grid levels share the world frame, each 20 times finer than the last: **40 
 - Layers are declared in a TOML **property registry**, so adding a property is a data edit, not a code change.
 - **Time** is a whole number of days. Every record carries a validity interval, so the map can be shown as it was on any day.
 - **Text** is stored as i18n tags (`settlement.byenung.name`), never as display text.
-- Polities nest as land → region → province, with time-limited membership; each tile names the most specific polity known for it. Districts (a town's hinterland, a cultural area) are named areas outside that hierarchy and may overlap. Population is mostly computed from rules rather than typed in per hex.
+- Polities nest as land → region → province, with time-limited membership; each tile names the most specific polity known for it. Zones are named areas outside the lands that are not lands themselves, such as wilds or island groups. Districts (a town's hinterland, a cultural area) are named areas outside that hierarchy and may overlap. Population is mostly computed from rules rather than typed in per hex.
 
 ## Architecture
 

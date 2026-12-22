@@ -13,6 +13,7 @@ MARSH = HexCoord(-2, 1, 1)
 SEA = HexCoord(5, 0, -5)
 UNCLAIMED = HexCoord(-5, 0, 5)
 KRUNKINOTTO = HexCoord(2, 1, -3)
+EAST_KOMIKOL = HexCoord(-1, 6, -5)
 ALWAYS = "Test bed, always"
 CORNER = WorldPoint(-987.6, 740.7)
 
@@ -91,10 +92,24 @@ class TestInspector:
         assert {row.value for row in content.politics} == {"Unclaimed"}
         assert rows(content.layers)["Polity"].value == "Unclaimed"
 
-    def test_land_only(self, world: ConfiguredMap) -> None:
-        """Krunkinotto has no regions or provinces."""
+    def test_zone_only(self, world: ConfiguredMap) -> None:
+        """A zone tile shows only its zone row (DD-017 D3)."""
         politics = writer(world).content(KRUNKINOTTO, 0).politics
-        assert [row.value for row in politics] == ["Krunkinotto", "None", "None"]
+        assert politics == (InspectorRow("Zone", "The Krunkinotto"),)
+
+    def test_no_region(self, world: ConfiguredMap) -> None:
+        """East Komikol belongs straight to its land: the region is empty."""
+        politics = writer(world).content(EAST_KOMIKOL, 0).politics
+        assert [row.value for row in politics] == [
+            "Komikol Lands",
+            "None",
+            "East Komikol",
+        ]
+
+    def test_no_zone_row(self, world: ConfiguredMap) -> None:
+        """Other tiles show land, region and province, and no zone row."""
+        politics = writer(world).content(KAHILAQOR, 0).politics
+        assert [row.label for row in politics] == ["Land", "Region", "Province"]
 
     def test_empty_glossary(self, world: ConfiguredMap) -> None:
         """With no glossary every text is its tag."""

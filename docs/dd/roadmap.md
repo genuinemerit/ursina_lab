@@ -36,7 +36,7 @@ Test-bed dataset (about 12x12 hexes) with geographic layers; data location in `a
 
 ## DD-005: Polities, Districts & Political Layers — done
 
-Polity catalog (land / region / province) with names over time and membership links (ADR-008 §1, amended)
+Polity catalog (land / region / province; zones from DD-017) with names over time and membership links (ADR-008 §1, amended)
 District catalog for named areas outside the hierarchy; `cultural` category
 `ref` / `refs` layer kinds; `polity`, `claims` and `districts` layers; reserved `"none"`
 "Polity of a tile on day N" at each level; "districts of a tile"
@@ -106,7 +106,17 @@ Collecting tiles with Shift+click or Shift+drag on the whole map; C copies them 
 JSON Schemas for the configuration files (`display.toml`, `app.toml`, `grid.toml`, `import_land_water.toml`), as the data files already have
 Loaders keep only the checks a schema cannot make; VS Code checks and completes config files as you type
 
+## DD-017: Zones, Sea Borders and the One-Underlay Rule — done
+
+A `zone` polity level for named areas outside the lands that are not lands (the Krunkinotto, Cushan Wilds), with its own border line
+Water tiles may hold a polity (territorial waters); open sea has no record; lands may run past the map edge
+One underlay: the plain geographic map; borders, labels and icons are drawn from the data, and other images are import sources
+
 ## Later
+
+Polity border import from a clean lands layer (DD-017 D7): border lines found by colour, flood fill over land with the DD-012 water mask as a barrier, a seed table (polity id → pixel) in the importer's TOML, the majority of land pixels per L0 tile, and a report and preview listing low-purity tiles. Waits for the repaired lands map and the plain geographic map
+Map labels from data: label text tags and anchor points (importers may help collect them), placement by zoom with collision, drawn in Ursina
+Map icons from data: own symbols or generated marks, never Inkarnate's
 
 Elevation as tile height, once elevation is filled from control points
 
@@ -125,6 +135,6 @@ Settlement catalog with populations (ADR-005, ADR-008); linking districts to set
 Polity defaults and rules; marine provinces (ADR-008 §5)
 Perspectives: `viewpoint` overlays from the lore-graph prototype (ADR-008 §9)
 Other languages: tag translation tables (ADR-005 §5); a tool listing glossary tags with no text
-Display extras: per-land border colours, claimant colours on hatching, smoothed borders, a border legend, several underlays, a minimap, saved views, smooth camera moves, refit on window resize
+Display extras: per-land border colours, claimant colours on hatching, smoothed borders, a border legend, a trace overlay of an import image while editing, a minimap, saved views, smooth camera moves, refit on window resize
 Grid level follow-ups: descending with camera zoom, moving between patches, checking that level sizes divide by whole numbers (DD-003)
 DTOs and a client-server boundary, when persistence or a network needs them (ADR-002, ADR-004)

@@ -69,6 +69,13 @@ thickness = 2.0
 dash_km = 6.0
 gap_km = 4.0
 
+# Between zones, and between a zone and unclaimed land (DD-017).
+[borders.zone]
+color = "#3c3c3c"
+thickness = 2.0
+dash_km = 3.0
+gap_km = 3.0
+
 # Hatching over claimed tiles: 45° lines, spacing_km apart.
 [claims]
 color = "#8b1a1ab0"

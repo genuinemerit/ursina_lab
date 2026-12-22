@@ -371,3 +371,18 @@ class TestDatasetCatalogs:
             Dataset(
                 self.SPEC, self.EXTENT, {}, {}, districts={"district.b": self.DISTRICT}
             )
+
+
+@pytest.mark.parametrize(
+    ("child", "parent"),
+    [
+        ("zone.krunkinotto", "land.saskantinon"),
+        ("province.kahilaqor", "zone.krunkinotto"),
+        ("region.kahila_lands", "zone.krunkinotto"),
+    ],
+)
+def test_zone_stands_alone(child: str, parent: str) -> None:
+    """DD-017 D1: a zone is never a member of anything, nor has members."""
+    polities = {key: polity(key) for key in (child, parent)}
+    with pytest.raises(ValueError, match="cannot be a member of"):
+        PolityCatalog(polities, (Membership(child, parent),))

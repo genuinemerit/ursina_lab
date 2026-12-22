@@ -3,8 +3,8 @@ Political queries: who holds a tile, and which districts it is in, on day N
 (ADR-008 §1, as amended by DD-005).
 
 The ``polity`` layer gives each tile the most specific polity known for it:
-usually a province, sometimes a land with no known subdivisions. Higher levels
-come from following membership links upward on the same day.
+usually a province, sometimes a land with no known subdivisions, or a zone.
+Higher levels come from following membership links upward on the same day.
 """
 
 from saskan_grid.domain.models.dataset import Dataset
@@ -19,8 +19,14 @@ from saskan_grid.domain.services.timeline import record_on_day
 POLITY_LAYER = "polity"
 DISTRICTS_LAYER = "districts"
 
-# Larger numbers are higher in the hierarchy.
-_RANK = {PolityLevel.PROVINCE: 0, PolityLevel.REGION: 1, PolityLevel.LAND: 2}
+# Larger numbers are higher in the hierarchy. A zone ranks with a land, so no
+# lookup climbs from one to the other.
+_RANK = {
+    PolityLevel.PROVINCE: 0,
+    PolityLevel.REGION: 1,
+    PolityLevel.LAND: 2,
+    PolityLevel.ZONE: 2,
+}
 
 
 def value_on_day(layer: Layer, tile: HexCoord, day: Day) -> LayerValue | None:

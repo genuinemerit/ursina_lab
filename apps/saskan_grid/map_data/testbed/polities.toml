@@ -17,11 +17,13 @@ level = "land"
 boundary = "firm"
 names = [{ name = "land.komikol.name" }]
 
+# --- Zones: named areas outside the lands (DD-017) ---
+
 [[polities]]
-id = "land.krunkinotto"     # a land with no known subdivisions
-level = "land"
+id = "zone.krunkinotto"
+level = "zone"
 boundary = "loose"
-names = [{ name = "land.krunkinotto.name" }]
+names = [{ name = "zone.krunkinotto.name" }]
 
 # --- Regions (Saskan Lands only) ---
 

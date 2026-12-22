@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Saskan Grid polity catalog",
-  "description": "Lands, regions and provinces, and the membership links between them (ADR-008 \u00a71, DD-005).",
+  "description": "Lands, regions, provinces and zones, and the membership links between them (ADR-008 \u00a71, DD-005, DD-017).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -22,14 +22,15 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^(land|region|province)(\\.[a-z][a-z0-9_]*)+$",
+            "pattern": "^(land|region|province|zone)(\\.[a-z][a-z0-9_]*)+$",
             "description": "First segment is the level"
           },
           "level": {
             "enum": [
               "land",
               "region",
-              "province"
+              "province",
+              "zone"
             ]
           },
           "names": {

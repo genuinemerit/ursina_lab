@@ -74,6 +74,7 @@ def load_display_settings(
             land=_line(data["borders"]["land"]),
             region=_line(data["borders"]["region"]),
             province=_line(data["borders"]["province"]),
+            zone=_line(data["borders"]["zone"]),
             loose_alpha=float(data["borders"]["loose_alpha"]),
             claims=ClaimStyle(_line(claims), float(claims["spacing_km"])),
         ),

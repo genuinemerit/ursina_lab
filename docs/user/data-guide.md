@@ -120,6 +120,8 @@ origin_px = [1536, 1152]             # pixel [column, row] at the world origin
 
 `dataset.toml` names which image source is drawn under the tiles (`underlay = "source.saskan_map"`); `u` in the app steps the tiles' opacity so the image shows through.
 
+There is only one underlay: the plain geographic map, with no borders, labels or icons. The app draws those from the data. Other images are for importers to read, not for showing.
+
 Any image covering the same area at the same scale can be added the same way. Useful ones to export from Inkarnate later:
 
 - **single layers**: water only, mountains only, forest only, labels only;
@@ -246,8 +248,8 @@ notes = "Province borders from the Kahila notebook, pages 3-7."
 ```toml
 [[polities]]
 id = "province.test_fatunik"      # level.name
-level = "province"                # land, region or province
-boundary = "firm"                 # firm or loose (drawn dashed)
+level = "province"                # land, region, province or zone
+boundary = "firm"                 # firm or loose (drawn fainter)
 title = "polity_title.dominion"   # optional: a title tag
 names = [                         # name tags over time; may not overlap
     { name = "province.test_fatunik.name", valid_to = 500 },
@@ -262,8 +264,11 @@ valid_to = 1000                   # optional, as for records
 ```
 
 - Provinces belong to a region or directly to a land; regions belong to a land.
+- A **zone** is a named area outside the lands that is not a land itself, such as the Krunkinotto or Cushan Wilds (`id = "zone.cushan_wilds"`, `level = "zone"`). A zone stands alone: no memberships either way. Zones are usually `loose`.
 - A child's memberships may not overlap in time, and must lie within both polities' own existence.
-- Borders are worked out from the `polity` layer and these links: a border between two tiles is drawn at the highest level where they differ.
+- Borders are worked out from the `polity` layer and these links. The levels are checked in the order land, zone, region, province, and the first level where two tiles differ sets the line. A land next to a zone gets a land border. Between two zones, or a zone and unclaimed land, a lighter zone line is drawn.
+- **Water tiles:** give a sea tile a polity only if it is territorial water. Open sea gets **no** `polity` record: then no line is drawn along the coast. Do not mark open sea `"none"`: that draws a border along every coast.
+- **Lands beyond the map:** a land may run past the edge of the dataset. Its tiles simply stop there, and no border is drawn at the edge.
 
 ### 4.4 `districts.toml`
 
@@ -461,7 +466,7 @@ Units and categories are fixed lists in the code and schemas. Ask for the additi
 ### 7.4 Things that need a design (DD) first
 
 - a **new catalog** (settlements, water bodies, population groups);
-- a **new polity level** or a change to the land → region → province ladder;
+- a **new polity level** or a change to the land → region → province ladder (zones stand outside it);
 - a **new kind of value** (a mix of shares, as `composition` needs);
 - **data on tile edges or corners** (rivers) or **through tiles** (roads);
 - a **new import source type**.
@@ -551,3 +556,4 @@ A new dataset: copy an existing folder, change `dataset.toml` (extent, notes), e
 | **tag** | A dotted name for a piece of text, e.g. `province.kahilaqor.name`, looked up in the glossary |
 | **tile** | One hex, named `[q, r]` |
 | **validity** | The days a record holds: from `valid_from` (included) up to `valid_to` (not included) |
+| **zone** | A named area outside the lands that is not a land itself, such as Cushan Wilds; a polity with no members |

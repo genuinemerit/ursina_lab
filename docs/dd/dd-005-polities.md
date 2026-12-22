@@ -156,7 +156,7 @@ Political layers over the existing 144 hexes. Names marked *test* are placeholde
 | `land.komikol` | land | the south | |
 | `province.east_komikol`, `province.west_komikol` | province, directly in the land | the south | |
 | `province.komikol_islands` | province | no tiles (the test bed has no islands) | |
-| `land.krunkinotto` | land, `loose`, no subdivisions | the south-east desert | tiles point at the land |
+| `land.krunkinotto` | land, `loose`, no subdivisions | the south-east desert | tiles point at the land (now `zone.krunkinotto`, DD-017) |
 | `"none"` | | the western mountains | known unclaimed |
 | `district.test_hinterland` | `district_kind.hinterland` (*test*) | a ring of tiles inside Kahilabeq | `official = false` |
 | `district.test_cultural` | `district_kind.cultural` (*test*) | across the Kahilabeq–Kahilaqor border | overlaps the hinterland on one tile |

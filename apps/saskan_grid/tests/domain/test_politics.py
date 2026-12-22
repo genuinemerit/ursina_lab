@@ -40,6 +40,8 @@ WILD = HexCoord(0, 1, -1)
 DESERT = HexCoord(-1, 1, 0)
 SEA = HexCoord(1, -1, 0)
 LAND, REGION, PROVINCE = PolityLevel.LAND, PolityLevel.REGION, PolityLevel.PROVINCE
+ZONE = PolityLevel.ZONE
+WILDS = HexCoord(2, -1, -1)
 
 
 def polity(polity_id: str) -> Polity:
@@ -54,7 +56,8 @@ CATALOG = PolityCatalog(
         for key in (
             "land.saskantinon",
             "land.komikol",
-            "land.krunkinotto",
+            "land.wesshewen",
+            "zone.krunkinotto",
             "region.kahila_lands",
             "region.fatunik_dominion",
             "province.kahilaqor",
@@ -107,7 +110,8 @@ def dataset(with_layers: bool = True) -> Dataset:
                     LayerRecord((QOR,), "province.kahilaqor", SRC),
                     LayerRecord((KOMIKOL,), "province.east_komikol", SRC),
                     LayerRecord((WILD,), NONE, SRC),
-                    LayerRecord((DESERT,), "land.krunkinotto", SRC),
+                    LayerRecord((DESERT,), "land.wesshewen", SRC),
+                    LayerRecord((WILDS,), "zone.krunkinotto", SRC),
                 ),
             ),
             "districts": Layer(
@@ -170,7 +174,7 @@ class TestPolityAt:
                 ("land.saskantinon", "region.fatunik_dominion", "province.kahilaqor"),
             ),
             (KOMIKOL, 0, ("land.komikol", None, "province.east_komikol")),
-            (DESERT, 0, ("land.krunkinotto", None, None)),
+            (DESERT, 0, ("land.wesshewen", None, None)),
             (WILD, 0, (None, None, None)),
         ],
     )
@@ -181,6 +185,17 @@ class TestPolityAt:
         for level, want in zip((LAND, REGION, PROVINCE), expected):
             result = polity_at(dataset(), tile, level, day)
             assert result == (() if want is None else (want,))
+
+    @pytest.mark.parametrize(
+        ("tile", "zone"),
+        [(WILDS, ("zone.krunkinotto",)), (QOR, ()), (DESERT, ()), (WILD, ())],
+    )
+    def test_zone(self, tile: HexCoord, zone: tuple[str, ...]) -> None:
+        """A zone tile is in its zone and nothing else; no lookup reaches a zone."""
+        assert polity_at(dataset(), tile, ZONE, 0) == zone
+        if zone:
+            for level in (LAND, REGION, PROVINCE):
+                assert not polity_at(dataset(), tile, level, 0)
 
     def test_unauthored(self) -> None:
         """A tile without a polity record gives None at every level."""

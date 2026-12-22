@@ -2,9 +2,13 @@
 Derived polity borders and claimed tiles on day N (ADR-008 §1, DD-007).
 
 Borders are never stored. An edge between two tiles carries a border at the
-highest level at which their resolved polities differ: land, then region, then
-province. Only edges between two tiles that both have a ``polity`` value
-(``"none"`` included) can carry one; coasts and unmapped land are geography.
+first level at which their resolved polities differ: land, then zone, then
+region, then province (DD-017). A land beside a zone is a land border; zone
+lines part zones from each other and from unclaimed tiles. A border is loose
+if a polity on either side at its level is loose; for a land border, a zone on
+either side counts too. Only edges between two tiles that both have a
+``polity`` value (``"none"`` included) can carry one; coasts, open sea and
+unmapped land are geography.
 """
 
 from collections.abc import Iterable
@@ -20,11 +24,18 @@ from saskan_grid.domain.services.politics import polity_at, value_on_day
 
 CLAIMS_LAYER = "claims"
 
-# Levels from the highest down: the first that differs sets the border.
-LEVELS_DOWN = (PolityLevel.LAND, PolityLevel.REGION, PolityLevel.PROVINCE)
+# Levels in the order checked: the first that differs sets the border.
+LEVELS_DOWN = (
+    PolityLevel.LAND,
+    PolityLevel.ZONE,
+    PolityLevel.REGION,
+    PolityLevel.PROVINCE,
+)
 
-# A tile's resolved polities: land, region and province ids, each a set.
-_Resolved = tuple[frozenset[str], frozenset[str], frozenset[str]]
+_ZONE = LEVELS_DOWN.index(PolityLevel.ZONE)
+
+# A tile's resolved polities: one set of ids per level, in LEVELS_DOWN order.
+_Resolved = tuple[frozenset[str], ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -33,7 +44,7 @@ class Border:
     The border on one edge.
 
     Attributes:
-        level: The highest level at which the two sides differ.
+        level: The first level, in LEVELS_DOWN order, at which the sides differ.
         loose: True if a polity on either side at that level is loose.
     """
 
@@ -46,8 +57,7 @@ def _resolve(dataset: Dataset, tile: HexCoord, day: Day) -> _Resolved | None:
     found = [polity_at(dataset, tile, level, day) for level in LEVELS_DOWN]
     if found[0] is None:
         return None
-    land, region, province = (frozenset(ids or ()) for ids in found)
-    return land, region, province
+    return tuple(frozenset(ids or ()) for ids in found)
 
 
 def borders_on_day(
@@ -82,10 +92,12 @@ def _border(
         return None
     for level, ours, theirs in zip(LEVELS_DOWN, first, second):
         if ours != theirs:
+            sides = ours | theirs
+            if level is PolityLevel.LAND:  # a zone beside a land softens it too
+                sides |= first[_ZONE] | second[_ZONE]
             polities = dataset.polities.polities
             loose = any(
-                polities[polity_id].boundary is Boundary.LOOSE
-                for polity_id in ours | theirs
+                polities[polity_id].boundary is Boundary.LOOSE for polity_id in sides
             )
             return Border(level, loose)
     return None

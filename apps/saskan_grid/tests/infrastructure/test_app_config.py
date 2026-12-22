@@ -194,7 +194,7 @@ class TestConfiguredDataset:
                 "province.kahilaqor",
             ),
             (EAST_KOMIKOL, 0, "land.komikol", None, "province.east_komikol"),
-            (KRUNKINOTTO, 0, "land.krunkinotto", None, None),
+            (KRUNKINOTTO, 0, None, None, None),
             (MOUNTAIN, 0, None, None, None),
         ],
     )

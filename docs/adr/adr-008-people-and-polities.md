@@ -12,7 +12,7 @@ This prototype is about **representing the Saskan Lands on a map**. Rich lore �
 
 ## Decision
 
-> §1 and §5 are partly superseded by the 19-Dec-2026 amendment at the end: levels are land / region / province, tiles use the `polity` layer, and districts are added.
+> §1 and §5 are partly superseded by the 19-Dec-2026 amendment at the end: levels are land / region / province, tiles use the `polity` layer, and districts are added. The 22-Dec-2026 amendment adds zones and sea borders.
 
 ### 1. Polities: one catalog, three levels
 
@@ -163,4 +163,16 @@ The base map is **canon**: the de facto situation as the author knows it. A **pe
 - Borders are drawn only between two tiles that **both have a `polity` value**. There is no political line along coasts or against unmapped tiles; coastlines are geography, derived from `surface`.
 - A border is **loose** if the polity on either side at its level is `loose`; "soft edges" are drawn as the same line at lower opacity.
 - Claimed tiles are **hatched** with one colour; who claims what is shown by the tile inspector.
+
+## Amendment (22-Dec-2026): Zones, sea borders, lands beyond the map (DD-017)
+
+**Context:** A clean map of Saskantinon and its neighbours shows named areas outside the lands that are not lands themselves (the Krunkinotto, Cushan Wilds, the Forgh, the Remarii Islands), and land borders that run through water in some places and stop at the coast in others.
+
+**Decision:**
+
+- A fourth polity level, **`zone`** (`zone.` prefix): a named area outside the lands. A zone stands alone; it is never a member of anything, and nothing is a member of it. The Krunkinotto is a zone, not a land (corrects the 19-Dec-2026 amendment).
+- Border levels are checked in the order **land, zone, region, province**. A land beside a zone gives a land border; zone lines part zones from each other and from unclaimed tiles. A land border is loose if a land or zone on either side is loose.
+- A **water tile may hold a polity**: territorial waters. **Open sea has no `polity` record**, so no line is drawn along the coast or across it. Open sea is never `"none"`, which would draw a border along every coast.
+- A land may run past the dataset's edge; no border is drawn there.
+- The display uses **one underlay**: the plain geographic map. Borders, labels and icons are drawn from the data; images of lands or labels are import sources.
 

@@ -3,10 +3,15 @@
 import pytest
 
 from saskan_grid.domain.models import (
+    NONE,
     Boundary,
     Dataset,
     HexCoord,
+    Layer,
+    LayerRecord,
     Membership,
+    NameRecord,
+    Polity,
     PolityCatalog,
     PolityLevel,
 )
@@ -19,6 +24,7 @@ from saskan_grid.domain.services.borders import (
 from saskan_grid.infrastructure.map_data import load_configured_dataset
 
 LAND, REGION, PROVINCE = PolityLevel.LAND, PolityLevel.REGION, PolityLevel.PROVINCE
+ZONE = PolityLevel.ZONE
 KAHILAQOR = HexCoord(0, -1, 1)
 KAHILABEQ = HexCoord(0, -2, 2)
 KAHILAQOR_EAST = HexCoord(1, -1, 0)
@@ -150,6 +156,50 @@ class TestSyntheticBorders:
     def test_loose_on_either_side(self, dataset: Dataset) -> None:
         """Softness comes from whichever side is loose."""
         polities = dataset.polities.polities
-        assert polities["land.krunkinotto"].boundary is Boundary.LOOSE
+        assert polities["zone.krunkinotto"].boundary is Boundary.LOOSE
         assert polities["province.east_komikol"].boundary is Boundary.FIRM
         assert border(dataset, KRUNKINOTTO, EAST_KOMIKOL_EDGE, 0) == Border(LAND, True)
+
+
+class TestZoneBorders:
+    """DD-017 D2: land, then zone, then region, then province."""
+
+    ROW = tuple(HexCoord(q, -q, 0) for q in range(5))
+    VALUES = ("land.saskantinon", "zone.krunkinotto", "zone.firm", NONE, "land.komikol")
+
+    @pytest.fixture(name="zones")
+    def zones_fixture(self, dataset: Dataset) -> Dataset:
+        """A row of tiles: land, loose zone, firm zone, unclaimed, land."""
+        firm = Polity("zone.firm", ZONE, (NameRecord("zone.firm.name"),), Boundary.FIRM)
+        catalog = PolityCatalog(
+            dict(dataset.polities.polities) | {firm.id: firm},
+            dataset.polities.memberships,
+        )
+        records = tuple(
+            LayerRecord((tile,), value, "source.test")
+            for tile, value in zip(self.ROW, self.VALUES)
+        )
+        layer = Layer(dataset.layers["polity"].definition, "L0", records)
+        return Dataset(
+            dataset.spec, dataset.extent, {}, {"polity": layer}, polities=catalog
+        )
+
+    @pytest.mark.parametrize(
+        ("index", "expected"),
+        [
+            (0, Border(LAND, True)),  # a loose zone softens the land border
+            (1, Border(ZONE, True)),
+            (2, Border(ZONE, False)),
+            (3, Border(LAND, False)),
+        ],
+    )
+    def test_row(self, zones: Dataset, index: int, expected: Border) -> None:
+        """The border between ROW[index] and ROW[index + 1]."""
+        borders = borders_on_day(zones, self.ROW, 0)
+        first, second = self.ROW[index], self.ROW[index + 1]
+        found = [
+            border
+            for edge, border in borders.items()
+            if set(edge_tiles(edge)) == {first, second}
+        ]
+        assert found == [expected]

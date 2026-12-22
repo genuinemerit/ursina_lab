@@ -103,7 +103,7 @@ aggregate = "mode"
 | Category | Layers and catalogs |
 |---|---|
 | Geographic | `elevation_m`, `relief_m`, `landform`, `biome`, `surface`, `water_body`, `water_fraction`, `depth_m`; river network; water-body catalog |
-| Political | `polity`, `claims`; polity catalog with land / region / province levels (ADR-008) |
+| Political | `polity`, `claims`; polity catalog with land / region / province levels and zones (ADR-008) |
 | People | `rural_density`, `settlement_pattern`, `composition`, with marine counterparts; settlement, population-group and migration catalogs (ADR-008) |
 | Transport | road network |
 | Cultural | `districts`; district catalog (ADR-008 amendment) |

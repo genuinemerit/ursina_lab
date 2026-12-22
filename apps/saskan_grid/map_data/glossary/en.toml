@@ -86,6 +86,7 @@ wheel = "Wheel"
 land = "Land"
 region = "Region"
 province = "Province"
+zone = "Zone"
 
 # --- Registry ---
 
@@ -133,7 +134,9 @@ desert = "Desert"
 [land]
 saskantinon.name = "Saskan Lands"
 komikol.name = "Komikol Lands"
-krunkinotto.name = "Krunkinotto"
+
+[zone]
+krunkinotto.name = "The Krunkinotto"
 
 [region]
 kahila_lands.name = "Kahila Lands"

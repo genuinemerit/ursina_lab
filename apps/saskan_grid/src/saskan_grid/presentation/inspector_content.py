@@ -84,8 +84,13 @@ class InspectorWriter:
         labeler = Labeler(self.dataset, self.glossary)
         layer = self.dataset.layers.get(POLITY_LAYER)
         unclaimed = layer is not None and value_on_day(layer, tile, day) == NONE
+        # A zone tile shows only its zone; other tiles show every level but
+        # the zone (DD-017 D3).
+        in_zone = bool(polity_at(self.dataset, tile, PolityLevel.ZONE, day))
         rows: list[InspectorRow] = []
         for level in LEVELS_DOWN:
+            if (level is PolityLevel.ZONE) is not in_zone:
+                continue
             ids = polity_at(self.dataset, tile, level, day)
             if ids is None:
                 value = text("ui.legend.no_data")

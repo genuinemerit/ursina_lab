@@ -50,7 +50,12 @@ class LineGroup:
 
 
 # Draw order, bottom to top: hatching under borders, heavier borders on top.
-_BORDER_ORDER = (PolityLevel.PROVINCE, PolityLevel.REGION, PolityLevel.LAND)
+_BORDER_ORDER = (
+    PolityLevel.PROVINCE,
+    PolityLevel.REGION,
+    PolityLevel.ZONE,
+    PolityLevel.LAND,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -102,7 +107,7 @@ class FrameBuilder:
     def overlay(self, day: Day) -> tuple[LineGroup, ...]:
         """
         Return the border overlay for the day, in draw order: hatching, then
-        province, region and land borders, loose before firm at each level.
+        province, region, zone and land borders, loose before firm at each level.
 
         Groups with nothing to draw are left out.
         """
@@ -136,6 +141,7 @@ class FrameBuilder:
             PolityLevel.LAND: settings.land,
             PolityLevel.REGION: settings.region,
             PolityLevel.PROVINCE: settings.province,
+            PolityLevel.ZONE: settings.zone,
         }[level]
         mesh = edge_mesh(self.writer.dataset.spec, edges, style.dash)
         if loose:

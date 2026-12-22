@@ -198,6 +198,7 @@ class BorderSettings:
         land: Land (frontier) borders.
         region: Region borders.
         province: Province borders.
+        zone: Lines between zones, and between a zone and unclaimed land.
         loose_alpha: Opacity factor for borders of loose polities.
         claims: Hatching over claimed tiles, toggled with the borders.
     """
@@ -205,6 +206,7 @@ class BorderSettings:
     land: LineStyle
     region: LineStyle
     province: LineStyle
+    zone: LineStyle
     loose_alpha: float
     claims: ClaimStyle
 
