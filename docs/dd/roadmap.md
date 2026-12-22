@@ -120,6 +120,7 @@ Map tools as plug-ins: one small interface (keys, press, drag, release, refresh)
 Catalogs listed in one table (name → loader and schema), so a new catalog such as settlements is cheaper to add
 Coastlines drawn as lines, derived from `surface`; lakes versus seas, wetlands, depth
 Elevation hints and terrain types from the map image (ADR-007)
+Structured import from Inkarnate's Universal VTT export (`.dd2vtt`): wall geometry from qualifying lines and shapes, as a source alongside raster reading (ADR-007); first inspect real exports to see which lines and shapes come through. Only the author's own geography is taken, never Inkarnate's art
 Settlement catalog with populations (ADR-005, ADR-008); linking districts to settlements
 Polity defaults and rules; marine provinces (ADR-008 §5)
 Perspectives: `viewpoint` overlays from the lore-graph prototype (ADR-008 §9)
