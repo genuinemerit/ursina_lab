@@ -1,3 +1,4 @@
+#:schema schemas/app.schema.json
 # Saskan Grid application configuration.
 
 [map_data]

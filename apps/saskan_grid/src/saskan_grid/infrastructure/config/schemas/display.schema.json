@@ -1,0 +1,854 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Saskan Grid display settings",
+  "description": "display.toml: starting view, keys, colours, camera and layer styles (DD-006).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "view",
+    "keys",
+    "colors",
+    "borders",
+    "claims",
+    "selection",
+    "underlay",
+    "camera",
+    "levels",
+    "measure",
+    "collect",
+    "inspector"
+  ],
+  "properties": {
+    "view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "layer",
+        "day",
+        "day_step",
+        "legend_max",
+        "fit_margin"
+      ],
+      "properties": {
+        "layer": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Layer shown at start; the dataset's first layer if it lacks this one"
+        },
+        "day": {
+          "type": "integer",
+          "description": "Day shown at start"
+        },
+        "day_step": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Days per key press"
+        },
+        "legend_max": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Most polity / district entries in the legend"
+        },
+        "fit_margin": {
+          "type": "number",
+          "minimum": 1,
+          "description": "Space around the map when the camera fits it (1 = none)"
+        },
+        "show_help": {
+          "type": "boolean",
+          "description": "Help panel shown at start (default true)"
+        }
+      }
+    },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "show_fps": {
+          "type": "boolean",
+          "description": "Frame-rate counter (default true)"
+        }
+      }
+    },
+    "keys": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Ursina key names by action; every action needs its own key",
+      "required": [
+        "next_layer",
+        "previous_layer",
+        "day_forward",
+        "day_back",
+        "pan_up",
+        "pan_down",
+        "pan_left",
+        "pan_right",
+        "zoom_in",
+        "zoom_out",
+        "rotate_left",
+        "rotate_right",
+        "tilt_up",
+        "tilt_down",
+        "reset_view",
+        "descend",
+        "ascend",
+        "copy_collected",
+        "clear_collected",
+        "cycle_tile_opacity",
+        "toggle_borders",
+        "clear_selection",
+        "toggle_help",
+        "quit"
+      ],
+      "properties": {
+        "next_layer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "previous_layer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "day_forward": {
+          "type": "string",
+          "minLength": 1
+        },
+        "day_back": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pan_up": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pan_down": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pan_left": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pan_right": {
+          "type": "string",
+          "minLength": 1
+        },
+        "zoom_in": {
+          "type": "string",
+          "minLength": 1
+        },
+        "zoom_out": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rotate_left": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rotate_right": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tilt_up": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tilt_down": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reset_view": {
+          "type": "string",
+          "minLength": 1
+        },
+        "descend": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ascend": {
+          "type": "string",
+          "minLength": 1
+        },
+        "copy_collected": {
+          "type": "string",
+          "minLength": 1
+        },
+        "clear_collected": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cycle_tile_opacity": {
+          "type": "string",
+          "minLength": 1
+        },
+        "toggle_borders": {
+          "type": "string",
+          "minLength": 1
+        },
+        "clear_selection": {
+          "type": "string",
+          "minLength": 1
+        },
+        "toggle_help": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quit": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "colors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "background",
+        "outline",
+        "no_data",
+        "outline_thickness"
+      ],
+      "properties": {
+        "background": {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "description": "\"#rrggbb\" or \"#rrggbbaa\"",
+          "errorMessage": "is not a colour: use \"#rrggbb\" or \"#rrggbbaa\""
+        },
+        "outline": {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "description": "\"#rrggbb\" or \"#rrggbbaa\"",
+          "errorMessage": "is not a colour: use \"#rrggbb\" or \"#rrggbbaa\""
+        },
+        "no_data": {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "description": "\"#rrggbb\" or \"#rrggbbaa\"",
+          "errorMessage": "is not a colour: use \"#rrggbb\" or \"#rrggbbaa\""
+        },
+        "outline_thickness": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Pixels"
+        }
+      }
+    },
+    "borders": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "loose_alpha",
+        "land",
+        "region",
+        "province"
+      ],
+      "properties": {
+        "loose_alpha": {
+          "type": "number",
+          "maximum": 1,
+          "exclusiveMinimum": 0,
+          "description": "Opacity factor where a loose polity is on either side"
+        },
+        "land": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "color",
+            "thickness"
+          ],
+          "properties": {
+            "color": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "\"#rrggbb\" or \"#rrggbbaa\"",
+              "errorMessage": "is not a colour: use \"#rrggbb\" or \"#rrggbbaa\""
+            },
+            "thickness": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Pixels"
+            },
+            "dash_km": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Dash length; give with gap_km"
+            },
+            "gap_km": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Gap length; give with dash_km"
+            }
+          },
+          "dependentRequired": {
+            "dash_km": [
+              "gap_km"
+            ],
+            "gap_km": [
+              "dash_km"
+            ]
+          }
+        },
+        "region": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "color",
+            "thickness"
+          ],
+          "properties": {
+            "color": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "\"#rrggbb\" or \"#rrggbbaa\"",
+              "errorMessage": "is not a colour: use \"#rrggbb\" or \"#rrggbbaa\""
+            },
+            "thickness": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Pixels"
+            },
+            "dash_km": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Dash length; give with gap_km"
+            },
+            "gap_km": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Gap length; give with dash_km"
+            }
+          },
+          "dependentRequired": {
+            "dash_km": [
+              "gap_km"
+            ],
+            "gap_km": [
+              "dash_km"
+            ]
+          }
+        },
+        "province": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "color",
+            "thickness"
+          ],
+          "properties": {
+            "color": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "\"#rrggbb\" or \"#rrggbbaa\"",
+              "errorMessage": "is not a colour: use \"#rrggbb\" or \"#rrggbbaa\""
+            },
+            "thickness": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Pixels"
+            },
+            "dash_km": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Dash length; give with gap_km"
+            },
+            "gap_km": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Gap length; give with dash_km"
+            }
+          },
+          "dependentRequired": {
+            "dash_km": [
+              "gap_km"
+            ],
+            "gap_km": [
+              "dash_km"
+            ]
+          }
+        }
+      }
+    },
+    "claims": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Hatching over claimed tiles",
+      "required": [
+        "color",
+        "thickness",
+        "spacing_km"
+      ],
+      "properties": {
+        "color": {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "description": "\"#rrggbb\" or \"#rrggbbaa\"",
+          "errorMessage": "is not a colour: use \"#rrggbb\" or \"#rrggbbaa\""
+        },
+        "thickness": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Pixels"
+        },
+        "dash_km": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Dash length; give with gap_km"
+        },
+        "gap_km": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Gap length; give with dash_km"
+        },
+        "spacing_km": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "dependentRequired": {
+        "dash_km": [
+          "gap_km"
+        ],
+        "gap_km": [
+          "dash_km"
+        ]
+      }
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The selected tile",
+      "required": [
+        "color",
+        "thickness",
+        "fill",
+        "hover"
+      ],
+      "properties": {
+        "color": {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "description": "\"#rrggbb\" or \"#rrggbbaa\"",
+          "errorMessage": "is not a colour: use \"#rrggbb\" or \"#rrggbbaa\""
+        },
+        "thickness": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Pixels"
+        },
+        "dash_km": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Dash length; give with gap_km"
+        },
+        "gap_km": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Gap length; give with dash_km"
+        },
+        "fill": {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "description": "\"#rrggbb\" or \"#rrggbbaa\"",
+          "errorMessage": "is not a colour: use \"#rrggbb\" or \"#rrggbbaa\""
+        },
+        "hover": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The tile under the mouse",
+          "required": [
+            "color",
+            "thickness"
+          ],
+          "properties": {
+            "color": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "\"#rrggbb\" or \"#rrggbbaa\"",
+              "errorMessage": "is not a colour: use \"#rrggbb\" or \"#rrggbbaa\""
+            },
+            "thickness": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Pixels"
+            },
+            "dash_km": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Dash length; give with gap_km"
+            },
+            "gap_km": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Gap length; give with dash_km"
+            }
+          },
+          "dependentRequired": {
+            "dash_km": [
+              "gap_km"
+            ],
+            "gap_km": [
+              "dash_km"
+            ]
+          }
+        }
+      },
+      "dependentRequired": {
+        "dash_km": [
+          "gap_km"
+        ],
+        "gap_km": [
+          "dash_km"
+        ]
+      }
+    },
+    "underlay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tile_opacity_steps"
+      ],
+      "properties": {
+        "tile_opacity_steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "number",
+            "maximum": 1,
+            "minimum": 0
+          },
+          "description": "Tile opacities the cycle key steps through; the first is used at start"
+        }
+      }
+    },
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "zoom_step",
+        "zoom_speed",
+        "min_distance_km",
+        "max_distance",
+        "max_tilt_deg",
+        "pan_speed",
+        "rotate_speed_deg",
+        "drag_rotate_deg"
+      ],
+      "properties": {
+        "zoom_step": {
+          "type": "number",
+          "exclusiveMinimum": 1,
+          "description": "Distance factor per wheel notch"
+        },
+        "zoom_speed": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Wheel notches per second while a zoom key is held"
+        },
+        "min_distance_km": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Closest approach to the point looked at"
+        },
+        "max_distance": {
+          "type": "number",
+          "minimum": 1,
+          "description": "Farthest, as a multiple of the whole-map distance"
+        },
+        "max_tilt_deg": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 90,
+          "description": "Most tilt away from straight down"
+        },
+        "pan_speed": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Key panning, in camera distances per second"
+        },
+        "rotate_speed_deg": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Key rotating and tilting, degrees per second"
+        },
+        "drag_rotate_deg": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Middle-drag, degrees per window height"
+        }
+      }
+    },
+    "levels": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "context_opacity",
+        "view_widths",
+        "min_distance_km",
+        "parent_outline"
+      ],
+      "properties": {
+        "context_opacity": {
+          "type": "number",
+          "maximum": 1,
+          "minimum": 0,
+          "description": "Tiles around a patch, 0 (hidden) to 1"
+        },
+        "view_widths": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Parent tiles across the view on descending"
+        },
+        "min_distance_km": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Closest camera approach while in a patch"
+        },
+        "parent_outline": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Outline of the tile the patch was entered from",
+          "required": [
+            "color",
+            "thickness"
+          ],
+          "properties": {
+            "color": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "\"#rrggbb\" or \"#rrggbbaa\"",
+              "errorMessage": "is not a colour: use \"#rrggbb\" or \"#rrggbbaa\""
+            },
+            "thickness": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Pixels"
+            },
+            "dash_km": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Dash length; give with gap_km"
+            },
+            "gap_km": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Gap length; give with dash_km"
+            }
+          },
+          "dependentRequired": {
+            "dash_km": [
+              "gap_km"
+            ],
+            "gap_km": [
+              "dash_km"
+            ]
+          }
+        }
+      }
+    },
+    "measure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "drag_threshold_px",
+        "dot_size",
+        "text_scale",
+        "line",
+        "edge"
+      ],
+      "properties": {
+        "drag_threshold_px": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Movement before a click becomes a drag"
+        },
+        "dot_size": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "End dots, Ursina UI units"
+        },
+        "text_scale": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "line": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "color",
+            "thickness"
+          ],
+          "properties": {
+            "color": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "\"#rrggbb\" or \"#rrggbbaa\"",
+              "errorMessage": "is not a colour: use \"#rrggbb\" or \"#rrggbbaa\""
+            },
+            "thickness": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Pixels"
+            },
+            "dash_km": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Dash length; give with gap_km"
+            },
+            "gap_km": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Gap length; give with dash_km"
+            }
+          },
+          "dependentRequired": {
+            "dash_km": [
+              "gap_km"
+            ],
+            "gap_km": [
+              "dash_km"
+            ]
+          }
+        },
+        "edge": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "A darker line under the light one",
+          "required": [
+            "color",
+            "thickness"
+          ],
+          "properties": {
+            "color": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "\"#rrggbb\" or \"#rrggbbaa\"",
+              "errorMessage": "is not a colour: use \"#rrggbb\" or \"#rrggbbaa\""
+            },
+            "thickness": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Pixels"
+            },
+            "dash_km": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Dash length; give with gap_km"
+            },
+            "gap_km": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Gap length; give with dash_km"
+            }
+          },
+          "dependentRequired": {
+            "dash_km": [
+              "gap_km"
+            ],
+            "gap_km": [
+              "dash_km"
+            ]
+          }
+        }
+      }
+    },
+    "collect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fill",
+        "outline"
+      ],
+      "properties": {
+        "fill": {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "description": "\"#rrggbb\" or \"#rrggbbaa\"",
+          "errorMessage": "is not a colour: use \"#rrggbb\" or \"#rrggbbaa\""
+        },
+        "outline": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "color",
+            "thickness"
+          ],
+          "properties": {
+            "color": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "\"#rrggbb\" or \"#rrggbbaa\"",
+              "errorMessage": "is not a colour: use \"#rrggbb\" or \"#rrggbbaa\""
+            },
+            "thickness": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Pixels"
+            },
+            "dash_km": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Dash length; give with gap_km"
+            },
+            "gap_km": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Gap length; give with dash_km"
+            }
+          },
+          "dependentRequired": {
+            "dash_km": [
+              "gap_km"
+            ],
+            "gap_km": [
+              "dash_km"
+            ]
+          }
+        }
+      }
+    },
+    "inspector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "text_scale",
+        "origin_x_km",
+        "origin_y_km"
+      ],
+      "properties": {
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Ursina UI units; the window is 1 high"
+        },
+        "text_scale": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "origin_x_km": {
+          "type": "number",
+          "description": "Positions read as km east of this point"
+        },
+        "origin_y_km": {
+          "type": "number",
+          "description": "Positions read as km south of this point"
+        }
+      }
+    },
+    "layers": {
+      "type": "object",
+      "description": "Optional colours by layer: low / high for num layers, a colour per value or id otherwise",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "description": "\"#rrggbb\" or \"#rrggbbaa\"",
+          "errorMessage": "is not a colour: use \"#rrggbb\" or \"#rrggbbaa\""
+        }
+      }
+    }
+  }
+}

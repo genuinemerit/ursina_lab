@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Saskan Grid application settings",
+  "description": "app.toml: map data, Ursina asset folder, clipboard and language.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "map_data"
+  ],
+  "properties": {
+    "map_data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "root",
+        "dataset"
+      ],
+      "properties": {
+        "root": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Folder holding registry.toml and the datasets; relative to apps/saskan_grid/"
+        },
+        "dataset": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^/\\\\]+$",
+          "description": "Dataset folder to load, inside root",
+          "errorMessage": "is not a plain name: no slashes"
+        }
+      }
+    },
+    "ursina": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "asset_folder": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Ursina's asset folder; relative to apps/saskan_grid/"
+        }
+      }
+    },
+    "clipboard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "command": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Command that reads text on standard input; [] skips the clipboard"
+        }
+      }
+    },
+    "i18n": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "language": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^/\\\\]+$",
+          "description": "Glossary language: map_data/glossary/<language>.toml",
+          "errorMessage": "is not a plain name: no slashes"
+        }
+      }
+    }
+  }
+}

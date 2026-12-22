@@ -1,3 +1,4 @@
+#:schema schemas/grid.schema.json
 # Saskan Grid grid configuration.
 # Distances are km in the world frame
 # (x east, y north, origin at the centre of map_data/references/Saskan_map.jpg).

@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Saskan Grid land/water import settings",
+  "description": "import_land_water.toml (DD-012).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "water_colour",
+    "mask",
+    "surface",
+    "preview"
+  ],
+  "properties": {
+    "water_colour": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Colours that count as water, in HSV",
+      "required": [
+        "hue_min_deg",
+        "hue_max_deg",
+        "saturation_min",
+        "saturation_max",
+        "value_min",
+        "value_max"
+      ],
+      "properties": {
+        "hue_min_deg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 360
+        },
+        "hue_max_deg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 360
+        },
+        "saturation_min": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "saturation_max": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "value_min": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "value_max": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        }
+      }
+    },
+    "mask": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fill_px",
+        "min_width_px"
+      ],
+      "properties": {
+        "fill_px": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 99,
+          "description": "Odd"
+        },
+        "min_width_px": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 99,
+          "description": "Odd"
+        }
+      }
+    },
+    "surface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fraction_step",
+        "land_below",
+        "water_from"
+      ],
+      "properties": {
+        "fraction_step": {
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 1
+        },
+        "land_below": {
+          "type": "number",
+          "maximum": 1,
+          "minimum": 0
+        },
+        "water_from": {
+          "type": "number",
+          "maximum": 1,
+          "minimum": 0
+        }
+      }
+    },
+    "preview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width_px",
+        "colours"
+      ],
+      "properties": {
+        "width_px": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "colours": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 256
+        }
+      }
+    }
+  }
+}

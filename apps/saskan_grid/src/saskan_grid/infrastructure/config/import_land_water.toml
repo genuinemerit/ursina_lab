@@ -1,3 +1,4 @@
+#:schema schemas/import_land_water.schema.json
 # Land/water import settings (DD-012). Run with:
 #   poetry run saskan-import-land-water [--dataset scratch] [--dry-run]
 

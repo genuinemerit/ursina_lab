@@ -92,13 +92,20 @@ class TestAppConfig:
         text = base + "[clipboard]\ncommand = []\n"
         assert not load_app_config(write(tmp_path, text)).clipboard
 
-    @pytest.mark.parametrize("command", ['"xclip"', '["xclip", ""]', '["xclip", 3]'])
-    def test_clipboard_errors(self, tmp_path: Path, command: str) -> None:
+    @pytest.mark.parametrize(
+        ("command", "message"),
+        [
+            ('"xclip"', r"\$\.clipboard\.command: 'xclip' is not of type 'array'"),
+            ('["xclip", ""]', r"\$\.clipboard\.command\[1\]: '' should be non-empty"),
+            ('["xclip", 3]', r"\$\.clipboard\.command\[1\]: 3 is not of type"),
+        ],
+    )
+    def test_clipboard_errors(self, tmp_path: Path, command: str, message: str) -> None:
         """A clipboard command must be a list of non-empty words."""
         text = (
             f'[map_data]\nroot = "r"\ndataset = "x"\n[clipboard]\ncommand = {command}\n'
         )
-        with pytest.raises(ValueError, match="list of words"):
+        with pytest.raises(ValueError, match=message):
             load_app_config(write(tmp_path, text))
 
     def test_absolute_root(self, tmp_path: Path) -> None:
@@ -114,19 +121,26 @@ class TestAppConfig:
     @pytest.mark.parametrize(
         ("text", "message"),
         [
-            ("title = 'x'\n", r"no \[map_data\] table"),
-            ('[map_data]\ndataset = "x"\n', "is missing root"),
-            ('[map_data]\nroot = "r"\ndataset = ""\n', "non-empty string"),
-            ('[map_data]\nroot = "r"\ndataset = 3\n', "non-empty string"),
-            ('[map_data]\nroot = "r"\ndataset = "a/b"\n', "plain name"),
-            ('ursina = 3\n[map_data]\nroot = "r"\ndataset = "x"\n', "must be a table"),
+            ("title = 'x'\n", r"\$: .*'title' was unexpected"),
+            ('[map_data]\ndataset = "x"\n', r"\$\.map_data: 'root' is a required"),
+            ('[map_data]\nroot = "r"\ndataset = ""\n', "should be non-empty"),
+            ('[map_data]\nroot = "r"\ndataset = 3\n', "3 is not of type 'string'"),
+            ('[map_data]\nroot = "r"\ndataset = "a/b"\n', "'a/b' is not a plain name"),
+            (
+                'ursina = 3\n[map_data]\nroot = "r"\ndataset = "x"\n',
+                r"\$\.ursina: 3 is not of type 'object'",
+            ),
             (
                 '[map_data]\nroot = "r"\ndataset = "x"\n[i18n]\nlanguage = "../en"\n',
-                r"\[i18n\] language must be a plain name",
+                r"\$\.i18n\.language: '\.\./en' is not a plain name",
             ),
             (
                 '[map_data]\nroot = "r"\ndataset = "x"\n[ursina]\nasset_folder = ""\n',
-                "non-empty string",
+                r"\$\.ursina\.asset_folder: '' should be non-empty",
+            ),
+            (
+                '[map_data]\nroot = "r"\ndataset = "x"\ncolour = 1\n',
+                r"\$\.map_data: .*'colour' was unexpected",
             ),
         ],
     )

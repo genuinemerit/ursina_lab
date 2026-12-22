@@ -101,7 +101,7 @@ Page Down descends into the selected tile's patch, Page Up ascends back to L0 (c
 A line with a km and tile-count label that stays until the next measurement or Escape
 Collecting tiles with Shift+click or Shift+drag on the whole map; C copies them as a `tiles = [...]` list (clipboard, terminal and a file)
 
-## DD-016: Config Schemas
+## DD-016: Config Schemas — done
 
 JSON Schemas for the configuration files (`display.toml`, `app.toml`, `grid.toml`, `import_land_water.toml`), as the data files already have
 Loaders keep only the checks a schema cannot make; VS Code checks and completes config files as you type

@@ -1,6 +1,6 @@
 # DD-016: Config Schemas
 
-**Status:** Draft — 22-Dec-2026
+**Status:** Done — 22-Dec-2026
 **Type:** Refactor - Infrastructure (config loading), Data (schema reading)
 **Branch:** `develop`
 **Design:** ADR-004 (JSON Schema for file shape), DD-004 (data files checked by schema, then by meaning), DD-013 (`#:schema` lines, Even Better TOML), housekeeping audit of 22-Dec-2026
@@ -54,15 +54,15 @@ This DD gives each config file a schema, checked by the same code that checks da
 
 ## Tasks
 
-- [ ] `read_toml` takes a schema package; data-file tests unchanged.
-- [ ] `grid.schema.json` and `grid_config.py` first (smallest), to settle the pattern.
-- [ ] `app.schema.json`, `import_land_water.schema.json` and their loaders.
-- [ ] `display.schema.json` and `display_config.py`.
-- [ ] `#:schema` lines; check in VS Code that a misspelt key is underlined.
-- [ ] Tests: schemas valid, packaged files accepted, unknown keys rejected, error tests updated.
-- [ ] black, isort, mypy (strict), pylint 10.00; 100% coverage of the loaders.
-- [ ] Run the app, the importer (`--dry-run`) and `saskan-check-data`: unchanged.
-- [ ] Docs.
+- [x] `read_toml` takes a schema package; data-file tests unchanged.
+- [x] `grid.schema.json` and `grid_config.py` first (smallest), to settle the pattern.
+- [x] `app.schema.json`, `import_land_water.schema.json` and their loaders.
+- [x] `display.schema.json` and `display_config.py`.
+- [x] `#:schema` lines. *Still to do by hand:* check in VS Code that a misspelt key is underlined (no taplo command-line tool here).
+- [x] Tests: schemas valid, packaged files accepted, unknown keys rejected, error tests updated.
+- [x] black, isort, mypy (strict), pylint 10.00; 100% coverage of the loaders.
+- [x] Run the app, the importer (`--dry-run`) and `saskan-check-data`: unchanged.
+- [x] Docs.
 
 ## Out of scope
 
@@ -73,9 +73,7 @@ This DD gives each config file a schema, checked by the same code that checks da
 
 ## Open questions
 
-1. **Error wording** (D6): is the schema's wording ("0 is less than or equal to the minimum of 0") acceptable for config errors? *Recommended: yes*, for one format across all files. The alternative is a custom message table, which brings back code for each rule.
-2. **Unknown keys** (D3): reject them as errors, or only warn? *Recommended: reject*, as data files do. A misspelling then fails loudly at start-up with the file and key named.
-3. **Schema location** (D1): next to the config files (`infrastructure/config/schemas/`), or with the data schemas in `data/schemas/`? *Recommended: next to the config*, so config and its rules stay together.
+Settled on 22-Dec-2026, all as recommended: the schema's own wording for shape errors; unknown keys are errors; schemas next to the config files.
 
 ## Acceptance criteria
 
@@ -83,3 +81,18 @@ This DD gives each config file a schema, checked by the same code that checks da
 - The packaged config files load exactly as before (same settings objects).
 - A misspelt key in any config file stops the app with the file and the key named; VS Code underlines it.
 - The config loaders together are at least 40% shorter.
+
+## Outcome
+
+- 664 tests pass (651 before the new schema tests). The new `test_config_schemas.py` checks that each schema is valid and has no `$id`, that it accepts its packaged file, that the file's first line points at it, and that it rejects an unknown table. It also checks that `[keys]` lists exactly the `Action` values. Error tests now match the schema path, e.g. `$.camera.pan_speed: 0 is less than or equal to the minimum of 0`. The config loaders, `toml_config.py` and `toml_files.py` are at 100% coverage. black, isort, mypy (strict), pylint (10.00) and the doctests are clean.
+- **Same settings**: the four packaged files load to identical settings objects, checked against the previous commit's loaders. The app, `saskan-check-data` and `saskan-import-land-water --dry-run` run as before.
+- **Size**: the config loaders went from 773 to 477 lines (−38%; `display_config.py` 356 → 200). This is just short of the 40% in the acceptance criteria. What remains is the registry and dataset checks and building the settings objects, which a schema cannot replace.
+
+Changes from the plan:
+
+- **D2**: `toml_files.py` gained `check_toml(text, label, kind, package)`, which parses and checks text; `read_toml` reads a file and calls it. `read_config` calls `check_toml` too, so the packaged files are read through `importlib.resources` as before.
+- **D3 and D4, plain names**: dataset and language names are checked by a schema pattern (no slashes), not in code.
+- **D4, odd sizes**: the importer's odd filter sizes stay in code. A schema can say "odd" only as `not: {multipleOf: 2}`, whose message is unreadable.
+- **D6, colour messages**: a pattern rule may carry an `errorMessage`, which replaces jsonschema's wording. Colours read `'grey' is not a colour: use "#rrggbb" or "#rrggbbaa"` instead of showing the regular expression. Editors ignore the extra keyword.
+- **Whole numbers**: jsonschema counts `7.0` as an integer, so the loaders convert whole-number fields with `int()`. `fill_px = 7.0` is read as 7, where it was refused before.
+- **Data guide**: §2 says the config files are checked as you type; §6.5 gains two config messages (an unknown setting, a bad colour).

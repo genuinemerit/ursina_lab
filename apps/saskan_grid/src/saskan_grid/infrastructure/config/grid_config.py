@@ -10,14 +10,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from saskan_grid.domain.models.grid import Extent, GridSpec
-from saskan_grid.infrastructure.config.toml_config import (
-    number,
-    read_config,
-    required_table,
-)
+from saskan_grid.infrastructure.config.toml_config import read_config
 
 DEFAULT_CONFIG_NAME = "grid.toml"
-_EXTENT_FIELDS = ("min_x_km", "min_y_km", "max_x_km", "max_y_km")
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,23 +40,16 @@ def load_grid_level(level: str, path: Path | None = None) -> GridLevel:
             the table or field.
     """
     source, data = read_config(DEFAULT_CONFIG_NAME, path)
-    table_name = f"levels.{level}"
-    levels = data.get("levels")
-    table = required_table(
-        levels if isinstance(levels, dict) else {}, level, source, "levels."
-    )
-
-    size = number(table, "across_flats_km", table_name, source)
-    extent_table = required_table(table, "extent", source, f"{table_name}.")
-    bounds = [
-        number(extent_table, name, f"{table_name}.extent", source)
-        for name in _EXTENT_FIELDS
-    ]
-
+    table = data["levels"].get(level)
+    if table is None:
+        raise ValueError(f"{source}: no [levels.{level}] table")
     try:
-        return GridLevel(GridSpec(level, size), Extent(*bounds))
+        return GridLevel(
+            GridSpec(level, float(table["across_flats_km"])),
+            Extent(**{key: float(value) for key, value in table["extent"].items()}),
+        )
     except ValueError as exc:
-        raise ValueError(f"{source}: [{table_name}]: {exc}") from exc
+        raise ValueError(f"{source}: [levels.{level}]: {exc}") from exc
 
 
 def level_below(level: str, path: Path | None = None) -> str:
@@ -73,8 +61,7 @@ def level_below(level: str, path: Path | None = None) -> str:
             the finest level configured.
     """
     source, data = read_config(DEFAULT_CONFIG_NAME, path)
-    levels = data.get("levels")
-    names: list[str] = list(levels) if isinstance(levels, dict) else []
+    names: list[str] = list(data["levels"])
     if level not in names:
         raise ValueError(f"{source}: no [levels.{level}] table")
     index = names.index(level) + 1

@@ -1,3 +1,4 @@
+#:schema schemas/display.schema.json
 # Saskan Grid display configuration (DD-006).
 # Colours are "#rrggbb" or "#rrggbbaa".
 

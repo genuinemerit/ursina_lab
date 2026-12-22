@@ -90,39 +90,47 @@ class TestCustomFile:
             load_grid_level("L0", write(tmp_path, "[levels.L0\n"))
 
     def test_no_levels_table(self, tmp_path: Path) -> None:
-        """A file without [levels] has no level."""
-        with pytest.raises(ValueError, match=r"no \[levels\.L0\] table"):
+        """A file without [levels] is refused by the schema."""
+        with pytest.raises(ValueError, match=r"\$: .*'title' was unexpected"):
             load_grid_level("L0", write(tmp_path, "title = 'x'\n"))
 
     def test_missing_size(self, tmp_path: Path) -> None:
         """across_flats_km is required."""
         text = VALID.replace("across_flats_km = 2\n", "")
-        with pytest.raises(ValueError, match=r"\[levels\.L0\] is missing across"):
+        with pytest.raises(
+            ValueError, match=r"\$\.levels\.L0: 'across_flats_km' is a required"
+        ):
             load_grid_level("L0", write(tmp_path, text))
 
     def test_missing_extent(self, tmp_path: Path) -> None:
         """The extent table is required."""
         text = "[levels.L0]\nacross_flats_km = 2\n"
-        with pytest.raises(ValueError, match=r"no \[levels\.L0\.extent\] table"):
+        with pytest.raises(ValueError, match=r"\$\.levels\.L0: 'extent' is a required"):
             load_grid_level("L0", write(tmp_path, text))
 
     def test_missing_extent_field(self, tmp_path: Path) -> None:
         """Each extent bound is required."""
         text = VALID.replace("max_y_km = 5.0\n", "")
-        with pytest.raises(ValueError, match="is missing max_y_km"):
+        with pytest.raises(
+            ValueError, match=r"\$\.levels\.L0\.extent: 'max_y_km' is a required"
+        ):
             load_grid_level("L0", write(tmp_path, text))
 
     @pytest.mark.parametrize("value", ['"40"', "true"])
     def test_non_numeric(self, tmp_path: Path, value: str) -> None:
         """Strings and booleans are not numbers."""
         text = VALID.replace("across_flats_km = 2", f"across_flats_km = {value}")
-        with pytest.raises(ValueError, match="across_flats_km must be a number"):
+        with pytest.raises(
+            ValueError, match=r"across_flats_km: .* is not of type 'number'"
+        ):
             load_grid_level("L0", write(tmp_path, text))
 
     def test_non_positive_size(self, tmp_path: Path) -> None:
-        """Domain validation errors are reported with the file and table."""
+        """A size of zero is refused by the schema."""
         text = VALID.replace("across_flats_km = 2", "across_flats_km = 0")
-        with pytest.raises(ValueError, match=r"grid\.toml: \[levels\.L0\].*positive"):
+        with pytest.raises(
+            ValueError, match=r"grid\.toml: .*across_flats_km: 0 is less"
+        ):
             load_grid_level("L0", write(tmp_path, text))
 
     def test_min_above_max(self, tmp_path: Path) -> None:

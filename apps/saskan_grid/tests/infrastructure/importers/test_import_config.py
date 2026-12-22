@@ -57,19 +57,37 @@ def test_valid(tmp_path: Path) -> None:
     assert settings.preview_colours == 64
 
 
+def test_whole_float(tmp_path: Path) -> None:
+    """A whole number may be written 7.0; it is read as the int 7."""
+    settings = load_land_water_settings(
+        write(tmp_path, VALID.replace("fill_px = 7", "fill_px = 7.0"))
+    )
+    assert settings.mask.fill_px == 7 and isinstance(settings.mask.fill_px, int)
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "message"),
+    [("value_max = 140", "value_max = 140\nhue = 3", r"\$\.water_colour: .*'hue'")],
+)
+def test_unknown_key(tmp_path: Path, old: str, new: str, message: str) -> None:
+    """A misspelt or unknown key is refused (DD-016 D3)."""
+    with pytest.raises(ValueError, match=message):
+        load_land_water_settings(write(tmp_path, VALID.replace(old, new)))
+
+
 @pytest.mark.parametrize(
     ("old", "new", "message"),
     [
-        ("[preview]\nwidth_px = 1024", "", r"no \[preview\] table"),
+        ("[preview]\nwidth_px = 1024", "", r"\$: 'preview' is a required"),
         ("fill_px = 7", "fill_px = 8", "fill_px must be odd"),
-        ("fill_px = 7", "fill_px = 7.0", "fill_px must be a whole number"),
-        ("fill_px = 7", "fill_px = 101", "fill_px must be from 1 to 99"),
-        ("fill_px = 7", "", "missing fill_px"),
-        ("colours = 64", "colours = 300", "colours must be from 2 to 256"),
+        ("fill_px = 7", "fill_px = 7.5", r"fill_px: 7\.5 is not of type 'integer'"),
+        ("fill_px = 7", "fill_px = 101", r"fill_px: 101 is greater than the maximum"),
+        ("fill_px = 7", "", r"\$\.mask: 'fill_px' is a required"),
+        ("colours = 64", "colours = 300", "colours: 300 is greater than the maximum"),
         ("value_min = 30", "value_min = 150", "value minimum exceeds maximum"),
         ("hue_min_deg = 160", "hue_min_deg = 250", "hue minimum exceeds"),
         ("land_below = 0.1", "land_below = 0.95", "land_below must not exceed"),
-        ("fraction_step = 0.05", "fraction_step = 0", "fraction_step must be"),
+        ("fraction_step = 0.05", "fraction_step = 0", "fraction_step: 0 is less"),
     ],
 )
 def test_invalid(tmp_path: Path, old: str, new: str, message: str) -> None:

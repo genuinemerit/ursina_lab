@@ -59,6 +59,8 @@ Settings outside `map_data/`, in `apps/saskan_grid/src/saskan_grid/infrastructur
 | `grid.toml`              | Hex sizes per level (L0 40 km, L1 2 km). **Don't change** `across_flats_km`: every tile would be renumbered |
 | `import_land_water.toml` | How the land/water import reads colours from the map image                              |
 
+These files are checked the same way as the data files: VS Code underlines a mistake as you type, and the app stops at start-up with the file and the setting named. A misspelt setting is an error, not silently ignored.
+
 ## 3. How each part is meant to work
 
 ### 3.1 Registry, glossary and `dataset.toml` — three different questions
@@ -397,6 +399,8 @@ Messages name the file, then the record (counted from 1) or the place in the fil
 | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
 | `invalid TOML: Invalid value (at line 12, column 9)`                          | Not valid TOML at all, e.g. `value = desert` without quotes                                            | Look at that line and column                           |
 | `$.polities[3].level: 'regoin' is not one of [...]`                           | Wrong shape or value, found by the schema. `$.polities[3]` is the 4th polity (this part counts from 0) | VS Code underlines these too                           |
+| `display.toml: $.camera: Additional properties are not allowed ('zom_step' was unexpected)` | A setting name the file doesn't have: usually a misspelling                         | Spell it as in the packaged file                       |
+| `display.toml: $.colors.no_data: 'grey' is not a colour: use "#rrggbb" or "#rrggbbaa"`     | A colour not written as a hex code                                                  | Use a hex code, e.g. `"#808080"`                       |
 | `record 1: layer landform: value must be one of ..., got 'swamp'`             | Value not in the registry's list                                                                       | Spell it as listed, or add it (7.1)                    |
 | `record 1: layer elevation_m: value 13100.0 is outside [-500, 9000] m`        | Number out of range                                                                                    | Check the units                                        |
 | `record 1: tile [40, 1] is outside the extent`                                | Tile not in the dataset's area                                                                         | Check q and r, or the extent                           |

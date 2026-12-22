@@ -221,7 +221,7 @@ class TestDisplaySettings:
     def test_window_shape(self, tmp_path: Path) -> None:
         """[window] must be a table."""
         text = "window = 3\n" + DISPLAY.replace("[window]\nshow_fps = false\n", "")
-        with pytest.raises(ValueError, match=r"\[window\] must be a table"):
+        with pytest.raises(ValueError, match=r"\$\.window: 3 is not of type 'object'"):
             load(tmp_path, text)
 
     def test_fps_default(self, tmp_path: Path) -> None:
@@ -254,108 +254,220 @@ class TestDisplaySettings:
     @pytest.mark.parametrize(
         ("old", "new", "message"),
         [
-            ("[keys]", "[key]", r"no \[keys\] table"),
-            ("day = 0", "day = 0.5", r"\[view\] day must be a whole number"),
-            ("day_step = 100", "day_step = 0", "day_step must be positive"),
-            ("legend_max = 12", "legend_max = -1", "legend_max must be positive"),
-            ("fit_margin = 1.1", "fit_margin = 0.9", "at least 1"),
-            ('next_layer = "tab"', "next_layer = 1", r"\[keys\] next_layer"),
-            ('no_data = "#555555"', 'no_data = "555555"', r"\[colors\] no_data: "),
-            ('no_data = "#555555"', 'no_data = "#55555g"', "non-hex digit"),
-            ("outline_thickness = 1.5", "outline_thickness = 0", "must be positive"),
+            ("[keys]", "[key]", r"\$: .*'key' was unexpected"),
+            ("day = 0", "day = 0.5", r"\$\.view\.day: 0\.5 is not of type 'integer'"),
+            (
+                "day_step = 100",
+                "day_step = 0",
+                r"\$\.view\.day_step: 0 is less than",
+            ),
+            (
+                "legend_max = 12",
+                "legend_max = -1",
+                r"\$\.view\.legend_max: -1 is less than",
+            ),
+            (
+                "fit_margin = 1.1",
+                "fit_margin = 0.9",
+                r"\$\.view\.fit_margin: 0\.9 is less than",
+            ),
+            (
+                'next_layer = "tab"',
+                "next_layer = 1",
+                r"\$\.keys\.next_layer: 1 is not of",
+            ),
+            (
+                'no_data = "#555555"',
+                'no_data = "555555"',
+                r"\$\.colors\.no_data: '555555' is not a",
+            ),
+            (
+                'no_data = "#555555"',
+                'no_data = "#55555g"',
+                r"\$\.colors\.no_data: '#55555g' is not a",
+            ),
+            (
+                "outline_thickness = 1.5",
+                "outline_thickness = 0",
+                r"\$\.colors\.outline_thickness: 0 is less than",
+            ),
             ("[layers.landform]", "[layers.biome]", "'biome' is not in the registry"),
             ('hills = "#a9b97a"', 'mesa = "#a9b97a"', "not a value of layer landform"),
             ('low = "#000000"\n', "", "exactly low and high"),
             (
                 '"province.kahilaqor" = "#ff0000"',
                 'province.kahilaqor = "#ff0000"',
-                "quote ids that contain dots",
+                r"\$\.layers\.polity\.province: {'kahilaqor': '#ff0000'} is not",
             ),
             (
                 '"region.kahila_lands" = "#00ff00"',
                 'none = "#00ff00"',
                 "'none' is not a polities id",
             ),
-            ('none = "#6b6b6b"', 'none = "red"', r"\[layers\.polity\] none: colour"),
-            ("[claims]", "[claim]", r"no \[claims\] table"),
-            ("[borders.region]", "[borders.regions]", r"no \[borders\.region\] table"),
-            ("gap_km = 3.0\n", "", r"\[borders\.province\] needs dash_km and gap_km"),
-            ("dash_km = 5.0", "dash_km = -5.0", "dash_km must be positive"),
+            (
+                'none = "#6b6b6b"',
+                'none = "red"',
+                r"\$\.layers\.polity\.none: 'red' is not a",
+            ),
+            ("[claims]", "[claim]", r"\$: .*'claim' was unexpected"),
+            (
+                "[borders.region]",
+                "[borders.regions]",
+                r"\$\.borders: Additional properties are not",
+            ),
+            (
+                "gap_km = 3.0\n",
+                "",
+                r"\$\.borders\.province: 'gap_km' is a dependency",
+            ),
+            (
+                "dash_km = 5.0",
+                "dash_km = -5.0",
+                r"\$\.borders\.province\.dash_km: -5\.0 is less than",
+            ),
             (
                 "loose_alpha = 0.5",
                 "loose_alpha = 0",
-                r"loose_alpha must be in \(0, 1\]",
+                r"\$\.borders\.loose_alpha: 0 is less than",
             ),
             (
                 "loose_alpha = 0.5",
                 "loose_alpha = 1.5",
-                r"loose_alpha must be in \(0, 1\]",
+                r"\$\.borders\.loose_alpha: 1\.5 is greater than",
             ),
-            ("spacing_km = 6.0", "spacing_km = 0", "spacing_km must be positive"),
-            ('quit = "control+w"', "quit = 3", r"\[keys\] quit"),
-            ("show_fps = false", "show_fps = 1", "show_fps must be true or false"),
-            ("[selection.hover]", "[selection.hovered]", r"no \[selection\.hover\]"),
-            ('fill = "#ffffff30"', 'fill = "white"', r"\[selection\] fill: "),
-            ("width = 0.6", "width = 0", "width must be positive"),
+            (
+                "spacing_km = 6.0",
+                "spacing_km = 0",
+                r"\$\.claims\.spacing_km: 0 is less than",
+            ),
+            (
+                'quit = "control+w"',
+                "quit = 3",
+                r"\$\.keys\.quit: 3 is not of",
+            ),
+            (
+                "show_fps = false",
+                "show_fps = 1",
+                r"\$\.window\.show_fps: 1 is not of",
+            ),
+            (
+                "[selection.hover]",
+                "[selection.hovered]",
+                r"\$\.selection: Additional properties are not",
+            ),
+            (
+                'fill = "#ffffff30"',
+                'fill = "white"',
+                r"\$\.selection\.fill: 'white' is not a",
+            ),
+            (
+                "width = 0.6",
+                "width = 0",
+                r"\$\.inspector\.width: 0 is less than",
+            ),
             (
                 "origin_y_km = 740.7",
                 "origin_y = 740.7",
-                r"\[inspector\] is missing origin_y_km",
+                r"\$\.inspector: Additional properties are not",
             ),
-            ("[inspector]", "[inspect]", r"no \[inspector\] table"),
+            ("[inspector]", "[inspect]", r"\$: .*'inspect' was unexpected"),
             (
                 'quit = "control+w"',
                 'quit = "b"',
                 "toggle_borders and quit share the key 'b'",
             ),
-            ('toggle_help = "h"\n', "", r"\[keys\] is missing toggle_help"),
+            (
+                'toggle_help = "h"\n',
+                "",
+                r"\$\.keys: 'toggle_help' is a required",
+            ),
             (
                 "show_help = false",
                 "show_help = 0",
-                r"\[view\] show_help must be true or false",
+                r"\$\.view\.show_help: 0 is not of",
             ),
-            ("[camera]", "[cam]", r"no \[camera\] table"),
+            ("[camera]", "[cam]", r"\$: .*'cam' was unexpected"),
             (
                 "[levels]\ncontext_opacity = 0.35\n",
                 "[levels]\n",
-                r"\[levels\] is missing context_opacity",
+                r"\$\.levels: 'context_opacity' is a required",
             ),
             (
                 "context_opacity = 0.35",
                 "context_opacity = 1.5",
-                r"\[levels\] context_opacity must be from 0 to 1",
+                r"\$\.levels\.context_opacity: 1\.5 is greater than",
             ),
-            ("view_widths = 3.0", "view_widths = 0", r"\[levels\] view_widths"),
+            (
+                "view_widths = 3.0",
+                "view_widths = 0",
+                r"\$\.levels\.view_widths: 0 is less than",
+            ),
             (
                 "drag_threshold_px = 6.0",
                 "drag_threshold_px = -1",
-                r"\[measure\] drag_threshold_px must be positive",
+                r"\$\.measure\.drag_threshold_px: -1 is less than",
             ),
-            ("[measure.edge]", "[measure.under]", r"no \[measure\.edge\] table"),
-            ("[collect.outline]", "[collect.line]", r"no \[collect\.outline\] table"),
-            ('fill = "#ff8c1a40"', 'fill = "orange"', r"\[collect\] fill"),
+            (
+                "[measure.edge]",
+                "[measure.under]",
+                r"\$\.measure: Additional properties are not",
+            ),
+            (
+                "[collect.outline]",
+                "[collect.line]",
+                r"\$\.collect: Additional properties are not",
+            ),
+            (
+                'fill = "#ff8c1a40"',
+                'fill = "orange"',
+                r"\$\.collect\.fill: 'orange' is not a",
+            ),
             (
                 "[levels.parent_outline]",
                 "[levels.outline]",
-                r"no \[levels\.parent_outline\] table",
+                r"\$\.levels: Additional properties are not",
             ),
-            ("[underlay]", "[under]", r"no \[underlay\] table"),
-            ("[1.0, 0.5, 0]", "[]", "tile_opacity_steps must be a list"),
-            ("[1.0, 0.5, 0]", "[1.0, 1.5]", "tile_opacity_steps must be a list"),
-            ("[1.0, 0.5, 0]", "[1.0, true]", "tile_opacity_steps must be a list"),
-            ("[1.0, 0.5, 0]", '"1.0"', "tile_opacity_steps must be a list"),
-            ("zoom_step = 1.2", "zoom_step = 1.0", "zoom_step must be greater than 1"),
+            ("[underlay]", "[under]", r"\$: .*'under' was unexpected"),
+            (
+                "[1.0, 0.5, 0]",
+                "[]",
+                r"\$\.underlay\.tile_opacity_steps: \[\] should be non-empty",
+            ),
+            (
+                "[1.0, 0.5, 0]",
+                "[1.0, 1.5]",
+                r"\$\.underlay\.tile_opacity_steps\[1\]: 1\.5 is greater than",
+            ),
+            (
+                "[1.0, 0.5, 0]",
+                "[1.0, true]",
+                r"\$\.underlay\.tile_opacity_steps\[1\]: True is not of",
+            ),
+            (
+                "[1.0, 0.5, 0]",
+                '"1.0"',
+                r"\$\.underlay\.tile_opacity_steps: '1\.0' is not of",
+            ),
+            (
+                "zoom_step = 1.2",
+                "zoom_step = 1.0",
+                r"\$\.camera\.zoom_step: 1\.0 is less than",
+            ),
             (
                 "max_distance = 2.0",
                 "max_distance = 0.5",
-                "max_distance must be at least 1",
+                r"\$\.camera\.max_distance: 0\.5 is less than",
             ),
             (
                 "max_tilt_deg = 60.0",
                 "max_tilt_deg = 90.0",
-                "max_tilt_deg must be below 90",
+                r"\$\.camera\.max_tilt_deg: 90\.0 is greater than",
             ),
-            ("pan_speed = 0.8", "pan_speed = 0", "pan_speed must be positive"),
+            (
+                "pan_speed = 0.8",
+                "pan_speed = 0",
+                r"\$\.camera\.pan_speed: 0 is less than",
+            ),
         ],
     )
     def test_errors(self, tmp_path: Path, old: str, new: str, message: str) -> None:
@@ -368,8 +480,8 @@ class TestDisplaySettings:
     @pytest.mark.parametrize(
         ("text", "message"),
         [
-            ("layers = 3\n", r"\[layers\] must be a table"),
-            ("[layers]\nlandform = 3\n", r"\[layers\.landform\] must be a table"),
+            ("layers = 3\n", r"\$\.layers: 3 is not of type 'object'"),
+            ("[layers]\nlandform = 3\n", r"\$\.layers\.landform: 3 is not of type"),
         ],
     )
     def test_layers_shape(self, tmp_path: Path, text: str, message: str) -> None:

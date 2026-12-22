@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Saskan Grid levels",
+  "description": "grid.toml: hex size and extent of each grid level, coarsest first.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "levels"
+  ],
+  "properties": {
+    "levels": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "across_flats_km",
+          "extent"
+        ],
+        "properties": {
+          "across_flats_km": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Hex size across flat sides"
+          },
+          "extent": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Area covered, km from the map centre",
+            "required": [
+              "min_x_km",
+              "min_y_km",
+              "max_x_km",
+              "max_y_km"
+            ],
+            "properties": {
+              "min_x_km": {
+                "type": "number"
+              },
+              "min_y_km": {
+                "type": "number"
+              },
+              "max_x_km": {
+                "type": "number"
+              },
+              "max_y_km": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
