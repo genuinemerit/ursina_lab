@@ -9,7 +9,7 @@
 
 ## Overview
 
-An "Idiot's Guide to Saskan Grid Data": a plain-language guide for someone who knows the Saskan lore and basic tools (VS Code, a terminal, git) and wants to create or change map data by hand. Its main reader is the project owner. It is not a technical manual: it explains what the files are, how they are meant to work, and how to make, check and review a change.
+A "Guide to Saskan Grid Data": a plain-language guide for someone who knows the Saskan lore and basic tools (VS Code, a terminal, git) and wants to create or change map data by hand. Its main reader is the project owner. It is not a technical manual: it explains what the files are, how they are meant to work, and how to make, check and review a change.
 
 Light tooling comes with it:
 

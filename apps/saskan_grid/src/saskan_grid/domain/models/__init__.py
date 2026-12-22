@@ -2,8 +2,8 @@
 
 from saskan_grid.domain.models.catalog import ImageAlignment, Source
 from saskan_grid.domain.models.dataset import Dataset
-from saskan_grid.domain.models.district import District
 from saskan_grid.domain.models.direction import CornerDirection, Direction
+from saskan_grid.domain.models.district import District
 from saskan_grid.domain.models.glossary import Glossary
 from saskan_grid.domain.models.grid import Extent, GridSpec, WorldPoint
 from saskan_grid.domain.models.hex_coord import HexCoord

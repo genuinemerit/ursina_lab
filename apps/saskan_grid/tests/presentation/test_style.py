@@ -5,23 +5,22 @@ import pytest
 from saskan_grid.domain.models import WorldPoint
 from saskan_grid.presentation.style import (
     Action,
-    CameraSettings,
     BorderSettings,
+    CameraSettings,
     ClaimStyle,
+    CollectSettings,
     DisplaySettings,
     InspectorSettings,
     KeySettings,
-    CollectSettings,
     LayerStyle,
     LevelSettings,
-    MeasureSettings,
     LineStyle,
+    MeasureSettings,
     Palette,
     SelectionStyle,
     ViewSettings,
     parse_color,
 )
-
 
 LINE = LineStyle((0.0, 0.0, 0.0, 1.0), 1.0)
 

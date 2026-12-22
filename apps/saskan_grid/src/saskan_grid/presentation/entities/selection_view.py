@@ -11,6 +11,7 @@ from ursina import Entity, Mesh, color
 
 from saskan_grid.domain.models.grid import GridSpec
 from saskan_grid.domain.models.hex_coord import HexCoord
+from saskan_grid.presentation.entities.discard import discard
 from saskan_grid.presentation.scene import MeshData, outline_mesh, tile_mesh
 from saskan_grid.presentation.style import LineStyle, Rgba, SelectionStyle
 
@@ -85,7 +86,5 @@ class SelectionView(Entity):  # type: ignore[misc]
 
 
 def _clear(entities: list[Entity]) -> None:
-    for entity in entities:
-        entity.parent = None
-        entity.disable()
+    discard(entities)
     entities.clear()

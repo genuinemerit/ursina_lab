@@ -9,6 +9,7 @@ from ursina import Entity, Mesh, color
 
 from saskan_grid.domain.models.grid import GridSpec
 from saskan_grid.domain.models.hex_coord import HexCoord
+from saskan_grid.presentation.entities.discard import discard
 from saskan_grid.presentation.scene import outline_mesh
 from saskan_grid.presentation.style import LineStyle
 
@@ -46,6 +47,5 @@ class ParentOutline(Entity):  # type: ignore[misc]
     def hide(self) -> None:
         """Remove the outline."""
         if self._line is not None:
-            self._line.parent = None
-            self._line.disable()
+            discard([self._line])
             self._line = None

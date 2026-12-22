@@ -6,7 +6,7 @@ import pytest
 
 from saskan_grid.domain.models import Extent, GridSpec
 from saskan_grid.domain.services import hexes_in_extent
-from saskan_grid.infrastructure.config import GridLevel, load_grid_level
+from saskan_grid.infrastructure.config import GridLevel, level_below, load_grid_level
 
 VALID = """
 [levels.L0]
@@ -52,6 +52,23 @@ class TestPackagedConfig:
         """Levels not in the file are reported."""
         with pytest.raises(ValueError, match=r"packaged.*no \[levels\.L9\] table"):
             load_grid_level("L9")
+
+
+class TestLevelBelow:
+    """The next finer level, in file order (DD-014 D1)."""
+
+    def test_packaged(self) -> None:
+        """L1 is below L0."""
+        assert level_below("L0") == "L1"
+
+    @pytest.mark.parametrize(
+        ("level", "message"),
+        [("L9", r"no \[levels\.L9\] table"), ("L0", "no level below L0")],
+    )
+    def test_errors(self, tmp_path: Path, level: str, message: str) -> None:
+        """An unknown level, or the finest one, has nothing below it."""
+        with pytest.raises(ValueError, match=message):
+            level_below(level, write(tmp_path, VALID))
 
 
 class TestCustomFile:

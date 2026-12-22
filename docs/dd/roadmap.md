@@ -84,7 +84,7 @@ Import report and source provenance (ADR-007)
 
 ## DD-013: Dataset Authoring Guide & Tools — done
 
-An "Idiot's Guide" to the map data (`docs/user/data-guide.md`): what lives where, how each part is meant to work, record types, finding tiles, making and checking a change, extending the data model, help from scripts and AI
+A guide to the map data (`docs/user/data-guide.md`): what lives where, how each part is meant to work, record types, finding tiles, making and checking a change, extending the data model, help from scripts and AI
 A `saskan-check-data` command (loads datasets without the 3D app; summary, first error, missing glossary tags); data files checked in VS Code as you type
 
 ## DD-014: Grid Levels — First Step Down (L1) — done
@@ -101,6 +101,11 @@ Page Down descends into the selected tile's patch, Page Up ascends back to L0 (c
 A line with a km and tile-count label that stays until the next measurement or Escape
 Collecting tiles with Shift+click or Shift+drag on the whole map; C copies them as a `tiles = [...]` list (clipboard, terminal and a file)
 
+## DD-016: Config Schemas
+
+JSON Schemas for the configuration files (`display.toml`, `app.toml`, `grid.toml`, `import_land_water.toml`), as the data files already have
+Loaders keep only the checks a schema cannot make; VS Code checks and completes config files as you type
+
 ## Later
 
 Elevation as tile height, once elevation is filled from control points
@@ -111,6 +116,8 @@ Migration routes (ADR-008)
 River and road networks, drawn as smoothed seeded curves (ADR-005 §4)
 Multi-scale levels beyond DD-014: patch storage, seeded generation, L2–L3, lines rebuilt per level (ADR-006)
 Dataset editor (editing values, selecting several tiles), and the data ↔ Inkarnate workflow
+Map tools as plug-ins: one small interface (keys, press, drag, release, refresh) so a new tool does not touch the view controller, the action list and `main.py`; to be designed when the third tool (probably the dataset editor) arrives
+Catalogs listed in one table (name → loader and schema), so a new catalog such as settlements is cheaper to add
 Coastlines drawn as lines, derived from `surface`; lakes versus seas, wetlands, depth
 Elevation hints and terrain types from the map image (ADR-007)
 Settlement catalog with populations (ADR-005, ADR-008); linking districts to settlements

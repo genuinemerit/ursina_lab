@@ -226,6 +226,8 @@ class TestConfiguredDataset:
         """Registry, dataset and glossary load together."""
         world = load_configured_map(dataset="testbed")
         assert world.glossary.text("landform.hills") == "Hills"
+        assert world.app.dataset == "testbed"
+        assert world.app.dataset_path.name == "testbed"
         assert world.layer_order == (
             "elevation_m",
             "water_fraction",

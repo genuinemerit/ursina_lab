@@ -1,6 +1,6 @@
-# ADR-006: Multi-Scale Grids (Design Only)
+# ADR-006: Multi-Scale Grids
 
-**Status:** Approved 18-Dec-2026 (implementation deferred; §7 applies now)
+**Status:** Approved 18-Dec-2026; first step (L0 → L1, patches derived in memory) implemented in DD-014, 22-Dec-2026. Patch storage, generation and L2–L3 are still to come.
 
 ## Context
 

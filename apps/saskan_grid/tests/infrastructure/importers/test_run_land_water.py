@@ -8,8 +8,8 @@ import pytest
 from saskan_grid.data.repositories import load_dataset
 from saskan_grid.domain.models import Dataset, GridSpec, HexCoord, Registry
 from saskan_grid.domain.services.politics import value_on_day
-from saskan_grid.infrastructure.config.app_config import AppConfig
 from saskan_grid.infrastructure import map_data
+from saskan_grid.infrastructure.config.app_config import AppConfig
 from saskan_grid.infrastructure.importers.run_land_water import (
     IMPORTS_DIR,
     PREVIEW_FILE,

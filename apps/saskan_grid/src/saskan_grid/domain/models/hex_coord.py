@@ -1,8 +1,5 @@
 """
-Hexagonal coordinate using cube coordinate system.
-
-This module provides the HexCoord class for representing positions on a
-hexagonal grid using cube coordinates (q, r, s) where q + r + s = 0.
+A hex position in cube coordinates (q, r, s), where q + r + s = 0 (ADR-001).
 
 The names q, r, s are deliberately not x, y, z: cube axes are not the world
 km axes (x east, y north). See ``saskan_grid.domain.services.layout``.
@@ -16,20 +13,14 @@ from dataclasses import dataclass
 @dataclass(frozen=True, slots=True)
 class HexCoord:
     """
-    Immutable hexagonal coordinate using cube coordinate system.
-
-    Cube coordinates use three axes (q, r, s) with the constraint that
-    q + r + s = 0. This enables simple algorithms for distance calculation,
-    neighbor finding, and other hex grid operations.
+    A hex position; three axes keep distance and neighbours simple.
 
     Attributes:
-        q: The q-axis coordinate.
-        r: The r-axis coordinate.
-        s: The s-axis coordinate (constrained: s = -q - r).
+        q: Column, counting east.
+        r: Counts south within a column.
+        s: Always -q - r.
 
     Example:
-        >>> origin = HexCoord(0, 0, 0)
-        >>> north_neighbor = HexCoord(0, -1, 1)
         >>> HexCoord(1, 1, 1)  # doctest: +ELLIPSIS
         Traceback (most recent call last):
         ValueError: Cube coordinates must satisfy q + r + s = 0, ...
@@ -60,5 +51,5 @@ class HexCoord:
         return cls(q, r, -q - r)
 
     def __repr__(self) -> str:
-        """Return a clear string representation for debugging."""
+        """Return ``HexCoord(q, r, s)``."""
         return f"HexCoord({self.q}, {self.r}, {self.s})"

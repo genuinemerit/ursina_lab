@@ -9,6 +9,7 @@ from collections.abc import Sequence
 
 from ursina import Entity, Mesh, color
 
+from saskan_grid.presentation.entities.discard import discard
 from saskan_grid.presentation.frame import LineGroup
 
 # Draw-order slot of the first group in Panda3D's "fixed" bin. The tile
@@ -28,9 +29,7 @@ class BorderView(Entity):  # type: ignore[misc]
 
     def show(self, groups: Sequence[LineGroup]) -> None:
         """Replace the overlay with the given line groups, in draw order."""
-        for entity in self._groups:
-            entity.parent = None
-            entity.disable()
+        discard(self._groups)
         self._groups.clear()
         for slot, group in enumerate(groups, start=FIRST_SLOT):
             entity = Entity(

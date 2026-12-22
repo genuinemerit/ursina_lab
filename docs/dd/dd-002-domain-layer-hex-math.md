@@ -1,11 +1,10 @@
 # DD-002: Domain Layer - Hex Math
 
-**Status:** Approved - 10-Jan-2026  
-**Type:** Feature - Domain Layer  
-**Branch:** `feature/pr-002-hex-math` (from `develop`; historical, see Git Workflow)  
-**Target:** `develop`  
-**Assignee:** Developer  
-**Reviewer:** Architect (you)
+**Status:** Done — Jan-2026 (approved 10-Jan-2026)
+**Type:** Feature - Domain Layer
+**Branch:** `develop`
+
+> **Historical note (22-Dec-2026):** this DD was written before the current DD format. The work is done; the checklists are kept as written, not ticked. Later DDs renamed the cube fields to `q, r, s` and fixed flat-top direction names (DD-003). Where this document and the code differ, `CLAUDE.md` and the later DDs are current.
 
 ---
 

@@ -12,6 +12,7 @@ from ursina import Entity, Mesh, color
 
 from saskan_grid.domain.models.grid import GridSpec
 from saskan_grid.domain.models.hex_coord import HexCoord
+from saskan_grid.presentation.entities.discard import discard
 from saskan_grid.presentation.scene import outline_mesh, tile_mesh
 from saskan_grid.presentation.style import CollectSettings
 
@@ -36,9 +37,7 @@ class CollectionView(Entity):  # type: ignore[misc]
         if wanted == self._shown:
             return
         self._shown = wanted
-        for entity in self._marks:
-            entity.parent = None
-            entity.disable()
+        discard(self._marks)
         self._marks.clear()
         if not wanted:
             return

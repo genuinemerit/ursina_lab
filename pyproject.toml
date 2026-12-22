@@ -2,7 +2,7 @@
 name = "ursina-lab"
 version = "0.1.0"
 description = "Experimental lab for Ursina engine projects and prototypes"
-authors = [{ name = "pq" }]
+authors = [{ name = "Genuine Merit Productions" }]
 license = "MIT"
 license-files = ["LICENSE"]
 readme = "README.md"
@@ -30,6 +30,7 @@ hypothesis = "^6.150"
 black = "^25.1"
 pylint = "^4.0"
 mypy = "^1.19"
+isort = "^7.0"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
@@ -50,6 +51,12 @@ branch = true
 [tool.black]
 line-length = 88
 target-version = ["py312", "py313", "py314"]
+
+[tool.isort]
+# Sort imports so black accepts them; the app's own package is first-party.
+profile = "black"
+src_paths = ["apps/saskan_grid/src", "apps/saskan_grid"]
+known_first_party = ["saskan_grid", "tests"]
 
 [tool.mypy]
 python_version = "3.12"

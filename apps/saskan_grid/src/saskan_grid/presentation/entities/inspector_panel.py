@@ -7,6 +7,7 @@ draws it with Ursina. Sizes are Ursina UI units (the window is 1 high).
 
 from ursina import Entity, Text, camera, color, window
 
+from saskan_grid.presentation.entities.discard import discard
 from saskan_grid.presentation.inspector_content import InspectorContent, InspectorRow
 from saskan_grid.presentation.style import InspectorSettings
 
@@ -37,9 +38,7 @@ class InspectorPanel(Entity):  # type: ignore[misc]
 
     def show(self, content: InspectorContent) -> None:
         """Replace the panel's text and show it."""
-        for entity in self._texts:
-            entity.parent = None
-            entity.disable()
+        discard(self._texts)
         self._texts.clear()
         scale = self.settings.text_scale
         step = LINE_HEIGHT * scale

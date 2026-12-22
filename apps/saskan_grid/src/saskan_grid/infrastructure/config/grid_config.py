@@ -62,3 +62,22 @@ def load_grid_level(level: str, path: Path | None = None) -> GridLevel:
         return GridLevel(GridSpec(level, size), Extent(*bounds))
     except ValueError as exc:
         raise ValueError(f"{source}: [{table_name}]: {exc}") from exc
+
+
+def level_below(level: str, path: Path | None = None) -> str:
+    """
+    Return the name of the next finer level: the one after ``level`` in the file.
+
+    Raises:
+        ValueError: If the file cannot be read, or ``level`` is missing or is
+            the finest level configured.
+    """
+    source, data = read_config(DEFAULT_CONFIG_NAME, path)
+    levels = data.get("levels")
+    names: list[str] = list(levels) if isinstance(levels, dict) else []
+    if level not in names:
+        raise ValueError(f"{source}: no [levels.{level}] table")
+    index = names.index(level) + 1
+    if index == len(names):
+        raise ValueError(f"{source}: no level below {level}")
+    return names[index]

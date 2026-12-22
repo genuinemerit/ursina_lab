@@ -7,6 +7,7 @@ it with Ursina.
 
 from ursina import Entity, Text, camera, color, window
 
+from saskan_grid.presentation.entities.discard import discard
 from saskan_grid.presentation.hud_content import HudContent
 
 LINE_HEIGHT = 0.03
@@ -32,9 +33,7 @@ class Hud(Entity):  # type: ignore[misc]
         """Replace the panel's text and legend."""
         self.title.text = content.title
         self.subtitle.text = content.subtitle
-        for entity in self._legend:
-            entity.parent = None
-            entity.disable()
+        discard(self._legend)
         self._legend.clear()
         y = -0.09
         for line in content.legend:

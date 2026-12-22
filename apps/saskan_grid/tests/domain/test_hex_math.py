@@ -6,8 +6,8 @@ from hypothesis.strategies import integers
 
 from saskan_grid.domain.models import HexCoord
 from saskan_grid.domain.services import (
-    Direction,
     DIRECTION_VECTORS,
+    Direction,
     add,
     all_neighbors,
     distance,

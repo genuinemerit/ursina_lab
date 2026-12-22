@@ -33,7 +33,11 @@ class MeasureView(Entity):  # type: ignore[misc]
         super().__init__()
         self.settings = settings
         self.measurement: Measurement | None = None
-        self._lines: list[Entity] = []
+        # Built once; a new measurement only moves their two vertices.
+        self._lines = [
+            _line(settings.edge, EDGE_SLOT, self),
+            _line(settings.line, LINE_SLOT, self),
+        ]
         size = settings.dot_size
         self._dots = [
             Entity(
@@ -60,13 +64,12 @@ class MeasureView(Entity):  # type: ignore[misc]
 
     def show(self, measurement: Measurement, label: str) -> None:
         """Draw the line and label; replaces any earlier measurement."""
-        self._remove_lines()
         self.measurement = measurement
-        for style, slot in (
-            (self.settings.edge, EDGE_SLOT),
-            (self.settings.line, LINE_SLOT),
-        ):
-            self._lines.append(self._line(measurement, style, slot))
+        ends = [scene_point(measurement.start), scene_point(measurement.end)]
+        for line in self._lines:
+            line.model.vertices = ends
+            line.model.generate()
+            line.enabled = True
         if label != self._label.text:
             self._label.text = label
             # Ursina sizes a text background when it is made: remake it.
@@ -77,8 +80,9 @@ class MeasureView(Entity):  # type: ignore[misc]
 
     def clear(self) -> None:
         """Remove the measurement."""
-        self._remove_lines()
         self.measurement = None
+        for line in self._lines:
+            line.enabled = False
         for dot in self._dots:
             dot.enabled = False
         self._label.enabled = False
@@ -104,24 +108,21 @@ class MeasureView(Entity):  # type: ignore[misc]
             self._label.x = end[0] + LABEL_OFFSET[0]
             self._label.y = end[1] + LABEL_OFFSET[1]
 
-    def _line(self, measurement: Measurement, style: LineStyle, slot: int) -> Entity:
-        entity = Entity(
-            parent=self,
-            model=Mesh(
-                vertices=[scene_point(measurement.start), scene_point(measurement.end)],
-                triangles=[(0, 1)],
-                mode="line",
-                thickness=style.thickness,
-            ),
-            color=color.rgba(*style.color),
-            shader="unlit_shader",
-        )
-        entity.always_on_top = True
-        entity.set_bin("fixed", slot)
-        return entity
 
-    def _remove_lines(self) -> None:
-        for entity in self._lines:
-            entity.parent = None
-            entity.disable()
-        self._lines.clear()
+def _line(style: LineStyle, slot: int, parent: Entity) -> Entity:
+    """A two-point line on the map, hidden until a measurement moves it."""
+    entity = Entity(
+        parent=parent,
+        model=Mesh(
+            vertices=[(0, 0, 0), (0, 0, 0)],
+            triangles=[(0, 1)],
+            mode="line",
+            thickness=style.thickness,
+        ),
+        color=color.rgba(*style.color),
+        shader="unlit_shader",
+        enabled=False,
+    )
+    entity.always_on_top = True
+    entity.set_bin("fixed", slot)
+    return entity

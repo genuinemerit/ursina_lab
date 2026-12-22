@@ -18,11 +18,12 @@ from saskan_grid.infrastructure.config.grid_config import load_grid_level
 
 @dataclass(frozen=True, slots=True)
 class ConfiguredMap:
-    """The registry, dataset and glossary named in app.toml."""
+    """The registry, dataset and glossary named in app.toml, and its settings."""
 
     registry: Registry
     dataset: Dataset
     glossary: Glossary
+    app: AppConfig
 
     @property
     def layer_order(self) -> tuple[str, ...]:
@@ -52,7 +53,9 @@ def load_configured_map(
     """
     settings = _with_dataset(load_app_config(app_config), dataset)
     registry, loaded = _load(settings, grid_config)
-    return ConfiguredMap(registry, loaded, load_glossary(settings.glossary_path))
+    return ConfiguredMap(
+        registry, loaded, load_glossary(settings.glossary_path), settings
+    )
 
 
 def load_configured_dataset(

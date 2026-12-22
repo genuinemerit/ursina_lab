@@ -62,7 +62,7 @@ class _Frame:
 
     spec: GridSpec
     extent: Extent
-    sources: dict[str, Source]
+    sources: Mapping[str, Source]
     # Catalog name (as a layer's ``catalog`` gives it) -> entry id -> validity.
     catalogs: Mapping[str, Mapping[str, Validity]]
 

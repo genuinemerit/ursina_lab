@@ -8,12 +8,12 @@ from saskan_grid.domain.models.catalog import ImageAlignment
 from saskan_grid.infrastructure.importers.land_water import (
     LAND,
     WATER,
-    water_share,
     merge,
     rounded,
     surface_for,
     tile_fractions,
     water_mask,
+    water_share,
 )
 from saskan_grid.infrastructure.importers.settings import MaskSettings
 

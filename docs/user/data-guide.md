@@ -1,6 +1,6 @@
-# The Idiot's Guide to Saskan Grid Data
+# Guide to Saskan Grid Data
 
-How to read, write and check the map data of Saskan Grid by hand. You need to know the Saskan Lands and be comfortable with VS Code, a terminal and git; nothing else is assumed.
+How to read, write and check the map data of Saskan Grid by hand. You need to know the Saskan Lands and be comfortable with VS Code, a terminal and git. Nothing else is assumed, and [section 10](#10-words-used-in-this-guide) explains the technical words.
 
 Contents:
 
@@ -13,12 +13,13 @@ Contents:
 7. [Extending the data model](#7-extending-the-data-model)
 8. [Help from scripts and AI](#8-help-from-scripts-and-ai)
 9. [Quick reference](#9-quick-reference)
+10. [Words used in this guide](#10-words-used-in-this-guide)
 
 ---
 
 ## 1. The map in one page
 
-- **Tiles.** The map is a grid of flat-topped hexes. At the current level, **L0**, each hex is 40 km across. A tile is named by two numbers, `[q, r]` (section 5). Finer levels (2 km, 100 m, 5 m) come later; the same ideas apply to them. You can already look one level down: select a tile and press Page Down to see it as about 400 hexes of 2 km (**L1**), each holding the 40 km tile's values (totals such as people are shared out by area); Page Up returns. L1 values can't be stored or edited yet, so the inspector's L1 `[q, r]` are for looking only.
+- **Tiles.** The map is a grid of flat-topped hexes. At the current level, **L0**, each hex is 40 km across. A tile is named by two numbers, `[q, r]` (section 5). Finer levels (2 km, 100 m, 5 m) come later, and the same ideas apply to them. You can already look one level down. Select a tile and press Page Down: you see it as about 400 hexes of 2 km (**L1**). Each one holds the 40 km tile's values, and totals such as people are shared out by area. Page Up takes you back. L1 values can't be stored or edited yet, so the L1 `[q, r]` in the inspector are for looking only.
 - **Layers.** A layer is *one property over the whole grid*: elevation, landform, which polity holds a tile, and so on. A layer file is a list of **records**; each record says "these tiles have this value, on these days, according to this source".
 - **Catalogs.** Named things that layers point to: polities (lands, regions, provinces), districts, sources. A catalog entry has an **id** such as `province.kahilaqor`. Layers store the id, never the name.
 - **Names and text.** No display text is stored in the data. Every name is a **tag** (`province.kahilaqor.name`), and the **glossary** for a language gives the text ("Kahilaqor"). Change the glossary and the whole app speaks another language.
@@ -155,7 +156,7 @@ A layer has a **kind**:
 | `ref`  | One catalog id, or `"none"` (known to be empty) | `value = "province.kahilaqor"`         |
 | `refs` | A list of catalog ids                           | `value = ["district.a", "district.b"]` |
 
-and an **aggregate rule**: how values combine when the map is viewed at a coarser level (`sum` for totals, `mean` for things like height, `mode` for the most common value, `union` for lists).
+and an **aggregate rule**. This says how values combine when the map is viewed at a coarser level: `sum` for totals, `mean` for things like height, `mode` for the most common value, `union` for lists.
 
 **Layers today:**
 
@@ -297,7 +298,7 @@ value = "desert"
 
 ## 5. Finding tiles
 
-**Click a hex.** The inspector (top right) shows `Tile [q, r]` — exactly what goes in a `tiles` list — plus its position in km from the map's north-west corner and every layer's value, source and days.
+**Click a hex.** The inspector (top right) shows `Tile [q, r]`, which is exactly what goes in a `tiles` list. It also shows the tile's position in km from the map's north-west corner, and every layer's value, source and days.
 
 **How q and r run** (flat-topped hexes, 40 km across):
 
@@ -333,7 +334,7 @@ value = "desert"
 
 ### 6.1 Edit
 
-Open the file in VS Code with **Even Better TOML** installed. Thanks to the `#:schema` line, it underlines mistakes as you type — a misspelt key, a word where a number belongs, a polity level that doesn't exist — and offers completions.
+Open the file in VS Code with **Even Better TOML** installed. Thanks to the `#:schema` line, it underlines mistakes as you type: a misspelt key, a word where a number belongs, a polity level that doesn't exist. It also suggests completions.
 
 - **Don't use "Format Document" on data files.** Even Better TOML's formatter puts one tile per line and moves comments. Format-on-save is off by default in VS Code; keep it that way for TOML.
 - Add `# comments` freely: why a border runs where it does, which note a value came from.
@@ -412,7 +413,7 @@ Messages name the file, then the record (counted from 1) or the place in the fil
 
 Most extensions are a few lines of data. Some need code, and a few need a design first.
 
-**Ask first:** *is this about where things are and when?* Then it belongs here. If it is about relations — who trades with whom, how peoples see each other, history, roads as routes of travel and news — it may belong to the lore-graph or network prototypes. Raise it before building it here.
+**Ask first:** *is this about where things are and when?* Then it belongs here. Is it about relations instead? For example: who trades with whom, how peoples see each other, history, or roads as routes for travel and news. Then it may belong to the lore-graph or network prototypes. Raise it before building it here.
 
 ### 7.1 A new value for an existing list (no code)
 
@@ -522,3 +523,27 @@ They are bad at inventing lore you haven't written, and at guessing tile coordin
 Keys, colours and the day step can all be changed in `display.toml`.
 
 A new dataset: copy an existing folder, change `dataset.toml` (extent, notes), empty the layers you don't want (`records = []`) or delete their files, and run the check.
+
+## 10. Words used in this guide
+
+| Word | Meaning here |
+| --- | --- |
+| **aggregate rule** | How a layer's values combine into a coarser tile: `sum`, `mean`, `mode` (most common) or `union` (all of them) |
+| **catalog** | A list of named things, each with an id: polities, districts, sources |
+| **dataset** | One folder of map data: `dataset.toml`, catalogs and layers |
+| **enum** | A layer whose value is one word from a fixed list in the registry, e.g. `"hills"` |
+| **extent** | The rectangle of the map, in km, that a dataset covers |
+| **glossary** | The file for one language that turns tags into display text |
+| **id** | The fixed name of a catalog entry, e.g. `province.kahilaqor`; never shown to players |
+| **import** | Data read from another source (such as the painted map) by a program |
+| **layer** | One property over the whole grid, e.g. landform |
+| **level** | A grid size: L0 has 40 km hexes, L1 has 2 km hexes |
+| **num** | A layer whose value is a number with a unit |
+| **record** | One entry in a layer: these tiles have this value, on these days, from this source |
+| **ref / refs** | A layer whose value is one catalog id (`ref`) or a list of them (`refs`) |
+| **registry** | `registry.toml`: the list of layers that can exist, and what each may hold |
+| **schema** | A description of a file's shape that VS Code and the check command test against |
+| **source** | Where a record came from: a note, the painted map, an import |
+| **tag** | A dotted name for a piece of text, e.g. `province.kahilaqor.name`, looked up in the glossary |
+| **tile** | One hex, named `[q, r]` |
+| **validity** | The days a record holds: from `valid_from` (included) up to `valid_to` (not included) |

@@ -12,9 +12,9 @@ from saskan_grid.presentation.scene import (
     extent_centre,
     outline_mesh,
     padded,
-    union,
     scene_point,
     tile_mesh,
+    union,
 )
 
 SPEC = GridSpec("L0", 40.0)

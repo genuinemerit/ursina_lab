@@ -1,6 +1,7 @@
 """Saskan Grid - application entry point: wires config, data and views."""
 
 import argparse
+import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
@@ -14,13 +15,12 @@ from saskan_grid.domain.models.hex_coord import HexCoord
 from saskan_grid.domain.services.alignment import image_extent
 from saskan_grid.domain.services.layout import hexes_in_extent
 from saskan_grid.domain.services.levels import children_of, patch
-from saskan_grid.infrastructure.config import load_app_config, load_display_settings
-from saskan_grid.infrastructure.config.grid_config import load_grid_level
-from saskan_grid.infrastructure.map_data import (
-    ConfiguredMap,
-    dataset_folder,
-    load_configured_map,
+from saskan_grid.infrastructure.config import (
+    level_below,
+    load_display_settings,
+    load_grid_level,
 )
+from saskan_grid.infrastructure.map_data import ConfiguredMap, load_configured_map
 from saskan_grid.infrastructure.tile_export import TileExporter
 from saskan_grid.presentation.camera_state import CameraState, camera_limits
 from saskan_grid.presentation.controllers.camera_controller import CameraController
@@ -43,8 +43,8 @@ from saskan_grid.presentation.entities.underlay_view import UnderlayView
 from saskan_grid.presentation.frame import FrameBuilder
 from saskan_grid.presentation.help_content import HelpWriter
 from saskan_grid.presentation.hud_content import HudWriter, level_note
-from saskan_grid.presentation.measure import DragTracker
 from saskan_grid.presentation.inspector_content import InspectorWriter
+from saskan_grid.presentation.measure import DragTracker
 from saskan_grid.presentation.scene import padded, union
 from saskan_grid.presentation.style import DisplaySettings
 from saskan_grid.presentation.view_state import ViewState
@@ -104,10 +104,6 @@ def start_camera(
     )
 
 
-# The level below the whole map (DD-014 D1); its size is in grid.toml.
-PATCH_LEVEL = "L1"
-
-
 def build_level(
     world: ConfiguredMap,
     dataset: Dataset,
@@ -165,24 +161,34 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 
 
 def main() -> None:
-    """Load the configured map and show it."""
+    """Load the configured map and show it; report bad config or data in one line."""
     args = parse_args()
-    app_config = load_app_config()
-    world = load_configured_map(dataset=args.dataset)
-    settings = load_display_settings(world.registry, world.dataset.layers)
+    try:
+        world = load_configured_map(dataset=args.dataset)
+        settings = load_display_settings(world.registry, world.dataset.layers)
+        # Patches show the next finer level in grid.toml (DD-014 D1).
+        child_spec = load_grid_level(level_below(world.dataset.spec.level)).spec
+    except ValueError as exc:
+        sys.exit(
+            f"saskan-grid: {exc}\n"
+            "(saskan-check-data checks the map data without opening the app.)"
+        )
+    show(world, settings, child_spec)
+
+
+def show(world: ConfiguredMap, settings: DisplaySettings, child_spec: GridSpec) -> None:
+    """Open the window, build the views and run until the window closes."""
     dataset = world.dataset
     tiles = hexes_in_extent(dataset.spec, dataset.extent)
-
-    set_asset_folder(app_config.asset_folder)
+    set_asset_folder(world.app.asset_folder)
     app = Ursina(title="Saskan Grid", borderless=False, fullscreen=False)
     window.exit_button.visible = False
     view = settings.view
     window.fps_counter.enabled = view.show_fps
     window.color = color.rgba(*settings.palette.background)
 
-    underlay = show_underlay(dataset, app_config.map_data_root)
+    underlay = show_underlay(dataset, world.app.map_data_root)
     camera_controller = start_camera(dataset, settings, world.glossary, underlay)
-    child_spec = load_grid_level(PATCH_LEVEL).spec
     ViewController(
         LevelSwitcher(
             build_level(world, dataset, tiles, settings),
@@ -206,11 +212,7 @@ def main() -> None:
             world.layer_order, view.layer, view.day, view.day_step
         ).with_tile_opacities(view.tile_opacity_steps),
         DragTracker(settings.measure.drag_threshold_px),
-        TileExporter(
-            dataset_folder(dataset=args.dataset),
-            dataset.spec.level,
-            app_config.clipboard,
-        ),
+        TileExporter(world.app.dataset_path, dataset.spec.level, world.app.clipboard),
     )
     app.run()
 

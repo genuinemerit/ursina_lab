@@ -1,9 +1,9 @@
 # DD-001: Project Scaffolding and Initial Setup
 
-**Status:** Approved
-**Type:** Infrastructure  
-**Assignee:** Developer  
-**Reviewer:** Architect (you)
+**Status:** Done — Jan-2026
+**Type:** Infrastructure
+
+> **Historical note (22-Dec-2026):** this DD was written before the current DD format. The work is done; the checklists are kept as written, not ticked. The README template below was replaced by the current `README.md`; its `apps/saskan_grid/docs/` folder was never made (all docs live in `docs/`), and the project now works on `develop` only, with no feature branches. Where this document and the code differ, `CLAUDE.md` and the later DDs are current.
 
 ---
 
