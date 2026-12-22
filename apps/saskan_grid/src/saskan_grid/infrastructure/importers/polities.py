@@ -8,7 +8,8 @@ darker than the underlay (step 1). Lines, water and ignore boxes are barriers
 then its seed boxes take the land no fill reached (step 3). Each tile gets
 the polity holding most of its pixels (step 4). A land tile the fill could
 not reach, usually one covered by a big label, takes its neighbours' polity
-when at least three of them have one and all agree.
+when at least three of them have one and all agree. The merge judge lets a
+narrower import (regions) refine a broader one (lands) (DD-019 D2).
 """
 
 from collections.abc import Iterable, Sequence
@@ -19,7 +20,11 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 from saskan_grid.domain.models.catalog import ImageAlignment
 from saskan_grid.domain.models.grid import GridSpec
 from saskan_grid.domain.models.hex_coord import HexCoord
+from saskan_grid.domain.models.polity import PolityCatalog
+from saskan_grid.domain.models.registry import LayerValue
 from saskan_grid.domain.services.hex_math import all_neighbors
+from saskan_grid.domain.services.politics import within
+from saskan_grid.infrastructure.importers.land_water import Judge, Outcome
 from saskan_grid.infrastructure.importers.pixels import (
     counted,
     hex_corners,
@@ -325,3 +330,25 @@ def from_neighbours(
                 filled.append(tile)
                 changed = True
     return TileResult(result, tuple(waiting), tuple(filled))
+
+
+def polity_judge(catalog: PolityCatalog) -> Judge:
+    """
+    Return the merge judge for the polity layer (DD-019 D2): a held polity
+    is broader when the imported one lies within it, narrower when it lies
+    within the imported one. Anything else, ``"none"`` included, conflicts.
+    """
+
+    def judge(held: LayerValue, imported: LayerValue) -> Outcome:
+        if held == imported:
+            return Outcome.SAME
+        known = catalog.polities
+        if isinstance(held, str) and isinstance(imported, str):
+            if held in known and imported in known:
+                if within(catalog, imported, held):
+                    return Outcome.BROADER
+                if within(catalog, held, imported):
+                    return Outcome.NARROWER
+        return Outcome.CONFLICT
+
+    return judge

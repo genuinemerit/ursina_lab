@@ -1,8 +1,9 @@
 # Polity border import: scratch
 
-Written by `saskan-import-polities` (DD-018).
+Written by `saskan-import-polities` (DD-018, DD-019).
 
-- Lands map: `references/Saskantinon_and_neighbors.webp` (source `source.saskan_lands`)
+- Settings: `import_polities.toml (packaged)`
+- Border map: `references/Saskantinon_and_neighbors.webp` (source `source.saskan_lands`)
 - Compared with: `references/Saskan_geo_only_map.webp`
 - Ignored boxes (pixels): [2580, 1785, 2995, 1875]
 - Lines: at least 30 darker, value at most 120, thickened 5 px; edge frame 12 px; working scale 0.5
@@ -26,13 +27,13 @@ Written by `saskan-import-polities` (DD-018).
 | --- | ---: |
 | `land.aranzen` | 69 |
 | `land.ilyushan` | 103 |
-| `land.komikol` | 196 |
-| `land.saskantinon` | 1309 |
+| `land.komikol` | 1 |
 | `land.wesshewen` | 32 |
 | `zone.cushan_wilds` | 55 |
 | `zone.forgh` | 48 |
 | `zone.krunkinotto` | 29 |
 | `zone.remarii_islands` | 20 |
+| kept from other sources (see below) | 1504 |
 | no record (open sea, off the image) | 220 |
 | **total** | **2081** |
 
@@ -42,10 +43,6 @@ Written by `saskan-import-polities` (DD-018).
   `tiles = [[-26, 15], [-21, 14]]`
 - `land.ilyushan`: 2 tile(s)
   `tiles = [[18, -21], [19, -20]]`
-- `land.komikol`: 5 tile(s)
-  `tiles = [[-15, 19], [-12, 17], [-5, 14], [16, 6], [18, 5]]`
-- `land.saskantinon`: 17 tile(s)
-  `tiles = [[-27, 15], [-26, 1], [-25, 0], [-24, 14], [-23, -4], [-20, 15], [-10, -12], [-10, 17], [-8, -14], [-6, 15], [2, -19], [10, -23], [13, 9], [15, -22], [16, -22], [19, -18], [22, -16]]`
 - `land.wesshewen`: 5 tile(s)
   `tiles = [[-24, -5], [-21, -6], [-16, -9], [3, -19], [5, -20]]`
 - `zone.cushan_wilds`: 2 tile(s)
@@ -59,8 +56,21 @@ Written by `saskan-import-polities` (DD-018).
 
 ## Land no seed reached
 
-3 tile(s), no record; give them a seed, or a polity by hand: `tiles = [[3, 8], [4, 7], [4, 8]]`
+3 tile(s), nothing imported (a record they already have is kept); give them a seed, or a polity by hand: `tiles = [[3, 8], [4, 7], [4, 8]]`
+
+## Refined
+
+None.
+
+## Agrees, already more specific
+
+- 0 tile(s) already have this value from another source; kept.
+- 1504 tile(s) already have a narrower polity within this one; kept.
 
 ## Conflicts
 
-None: no tile holds a record from another source.
+None.
+
+## No longer covered
+
+None.

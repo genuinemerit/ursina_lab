@@ -1,7 +1,8 @@
 #:schema ../../src/saskan_grid/data/schemas/polities.schema.json
 # The lands and zones on the lands map (references/Saskantinon_and_neighbors.webp),
-# written by hand (DD-018 D6). saskan-import-polities fills the polity layer
-# from that map and never edits this file. Regions and provinces come later.
+# and the regions on the regions map (references/Saskan_regions.webp), written
+# by hand (DD-018 D6, DD-019 D4). saskan-import-polities fills the polity
+# layer from those maps and never edits this file. Provinces come later.
 
 # --- Lands ---
 
@@ -60,3 +61,107 @@ id = "zone.remarii_islands"
 level = "zone"
 boundary = "loose"
 names = [{ name = "zone.remarii_islands.name" }]
+
+# --- Regions (DD-019) ---
+
+[[polities]]
+id = "region.covenant_of_varkaar"
+level = "region"
+boundary = "firm"
+names = [{ name = "region.covenant_of_varkaar.name" }]
+
+[[polities]]
+id = "region.fatunik_dominion"
+level = "region"
+boundary = "firm"
+names = [{ name = "region.fatunik_dominion.name" }]
+
+[[polities]]
+id = "region.weir_lands"
+level = "region"
+boundary = "firm"
+names = [{ name = "region.weir_lands.name" }]
+
+[[polities]]
+id = "region.eelan"
+level = "region"
+boundary = "firm"
+names = [{ name = "region.eelan.name" }]
+
+[[polities]]
+id = "region.settan_lands"
+level = "region"
+boundary = "firm"
+names = [{ name = "region.settan_lands.name" }]
+
+[[polities]]
+id = "region.outer_lands"
+level = "region"
+boundary = "firm"
+names = [{ name = "region.outer_lands.name" }]
+
+[[polities]]
+id = "region.arq"
+level = "region"
+boundary = "firm"
+names = [{ name = "region.arq.name" }]
+
+[[polities]]
+id = "region.west_komikols"
+level = "region"
+boundary = "firm"
+names = [{ name = "region.west_komikols.name" }]
+
+[[polities]]
+id = "region.east_komikols"
+level = "region"
+boundary = "firm"
+names = [{ name = "region.east_komikols.name" }]
+
+[[polities]]
+id = "region.komikols_islands"
+level = "region"
+boundary = "firm"
+names = [{ name = "region.komikols_islands.name" }]
+
+# --- Memberships ---
+
+[[memberships]]
+child = "region.covenant_of_varkaar"
+parent = "land.saskantinon"
+
+[[memberships]]
+child = "region.fatunik_dominion"
+parent = "land.saskantinon"
+
+[[memberships]]
+child = "region.weir_lands"
+parent = "land.saskantinon"
+
+[[memberships]]
+child = "region.eelan"
+parent = "land.saskantinon"
+
+[[memberships]]
+child = "region.settan_lands"
+parent = "land.saskantinon"
+
+[[memberships]]
+child = "region.outer_lands"
+parent = "land.saskantinon"
+
+[[memberships]]
+child = "region.arq"
+parent = "land.saskantinon"
+
+[[memberships]]
+child = "region.west_komikols"
+parent = "land.komikol"
+
+[[memberships]]
+child = "region.east_komikols"
+parent = "land.komikol"
+
+[[memberships]]
+child = "region.komikols_islands"
+parent = "land.komikol"

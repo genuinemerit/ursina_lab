@@ -148,7 +148,7 @@ The base map is **canon**: the de facto situation as the author knows it. A **pe
 **Decision:**
 
 - The levels are **`land` → `region` → `province`**. A land is this world's equivalent of a country; `land.saskantinon` replaces `sphere.saskantinon`. A polity id's first segment is its level. Regions exist only in the Saskan Lands for now.
-- A province links to a region **or directly to a land** (`province.east_komikol` → `land.komikol`); a region links to a land. Links lie within the validity of both polities; the same pair may not overlap itself.
+- A province links to a region **or directly to a land** (`province.east_komikols` → `land.komikol`); a region links to a land. Links lie within the validity of both polities; the same pair may not overlap itself.
 - The tile layer is **`polity`** (kind `ref`), holding the **most specific polity known**: usually a province, or a land with no known subdivisions. `"none"` still means known unclaimed. Higher levels come from membership links, as before. `marine_province` (§2) becomes `marine_polity` when people layers arrive.
 - **Districts** are named areas outside the hierarchy, in their own catalog: `id` (`district.` prefix), names over time, `kind` (a free tag such as `district_kind.hinterland`), `official` (true / false), `boundary`, validity. The `districts` layer (kind `refs`, category `cultural`) lets a tile lie in several districts, which may cross polity borders.
 - Polities and districts carry **names over time** (one or more name tags with validity, not overlapping) instead of a single `name`.

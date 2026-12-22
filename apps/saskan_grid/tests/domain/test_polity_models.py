@@ -52,7 +52,7 @@ def catalog(*links: Membership, **validities: Validity) -> PolityCatalog:
         "land.komikol",
         "region.kahila_lands",
         "province.kahilaqor",
-        "province.east_komikol",
+        "province.east_komikols",
     ]
     entries = {
         key: polity(key, validities.get(key.split(".")[1], ALWAYS)) for key in ids
@@ -234,7 +234,7 @@ class TestPolityCatalog:
                 "province.kahilaqor", "region.kahila_lands", Validity(valid_from=1000)
             ),
             Membership("region.kahila_lands", "land.saskantinon"),
-            Membership("province.east_komikol", "land.komikol"),
+            Membership("province.east_komikols", "land.komikol"),
         )
         result = catalog(*links)
         assert len(result.parents_of("province.kahilaqor")) == 2
@@ -274,7 +274,7 @@ class TestPolityCatalog:
                 "a land cannot be a member of a land",
             ),
             (
-                Membership("province.kahilaqor", "province.east_komikol"),
+                Membership("province.kahilaqor", "province.east_komikols"),
                 "a province cannot be a member of a province",
             ),
         ],

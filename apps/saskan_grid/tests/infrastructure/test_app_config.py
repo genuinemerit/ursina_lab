@@ -193,7 +193,7 @@ class TestConfiguredDataset:
                 "region.fatunik_dominion",
                 "province.kahilaqor",
             ),
-            (EAST_KOMIKOL, 0, "land.komikol", None, "province.east_komikol"),
+            (EAST_KOMIKOL, 0, "land.komikol", None, "province.east_komikols"),
             (KRUNKINOTTO, 0, None, None, None),
             (MOUNTAIN, 0, None, None, None),
         ],
@@ -296,7 +296,8 @@ class TestConfiguredDataset:
 
 def test_scratch() -> None:
     """It covers the reference image, about 2,100 tiles, imported (DD-012),
-    with polities on the land tiles (DD-018)."""
+    with polities on the land tiles (DD-018), regions within their lands
+    (DD-019)."""
     world = load_configured_map()
     dataset = world.dataset
     image = dataset.underlay_image
@@ -314,5 +315,9 @@ def test_scratch() -> None:
     polity = dataset.layers["polity"]
     held = {tile for record in polity.records for tile in record.tiles}
     assert 1700 < len(held) < len(tiles)
+    regions = {
+        record.value for record in polity.records if record.source.endswith("regions")
+    }
+    assert "region.komikols_islands" in regions
     settings = load_display_settings(world.registry, dataset.layers)
     assert settings.view.layer == "water_fraction"

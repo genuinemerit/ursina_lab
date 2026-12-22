@@ -54,6 +54,24 @@ def parents_on_day(catalog: PolityCatalog, polity_id: str, day: Day) -> tuple[st
     )
 
 
+def within(catalog: PolityCatalog, polity_id: str, ancestor_id: str) -> bool:
+    """
+    Return True if a chain of memberships leads from polity_id up to
+    ancestor_id (DD-019 D2). Membership dates are ignored; a polity is not
+    within itself.
+    """
+    frontier = [link.parent for link in catalog.parents_of(polity_id)]
+    seen: set[str] = set()
+    while frontier:
+        parent = frontier.pop()
+        if parent == ancestor_id:
+            return True
+        if parent not in seen:
+            seen.add(parent)
+            frontier.extend(link.parent for link in catalog.parents_of(parent))
+    return False
+
+
 def polity_at(
     dataset: Dataset, tile: HexCoord, level: PolityLevel, day: Day
 ) -> tuple[str, ...] | None:

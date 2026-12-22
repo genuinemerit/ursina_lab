@@ -98,12 +98,12 @@ class TestInspector:
         assert politics == (InspectorRow("Zone", "The Krunkinotto"),)
 
     def test_no_region(self, world: ConfiguredMap) -> None:
-        """East Komikol belongs straight to its land: the region is empty."""
+        """East Komikols belongs straight to its land: the region is empty."""
         politics = writer(world).content(EAST_KOMIKOL, 0).politics
         assert [row.value for row in politics] == [
             "Komikol Lands",
             "None",
-            "East Komikol",
+            "East Komikols",
         ]
 
     def test_no_zone_row(self, world: ConfiguredMap) -> None:

@@ -20,6 +20,7 @@ For what Saskan Grid is and how its grid is designed, see the [project README](.
 - Done: config schemas: the four settings files are checked like the data files, as you type in VS Code and at start-up; a misspelt setting is an error (DD-016)
 - Done: zones and sea borders: a `zone` level for named areas outside the lands that are not lands (the Krunkinotto, Cushan Wilds), with its own line; territorial waters and open sea explained in the data guide; one underlay, the plain geographic map, with everything else drawn from the data (DD-017)
 - Done: geographic underlay and polity border import: the plain geographic map is the one underlay (WebP); importers skip ignore boxes such as the scale bar; `saskan-import-polities` fills the scratch dataset's lands and zones from the lands map, with a report listing tiles to review (DD-018)
+- Done: level-aware polity merge and per-import settings: `--settings` picks one import per border map; a regions import refines the lands import's records instead of conflicting, in either order; the scratch dataset has the 10 regions of Saskantinon and Komikol (DD-019)
 - Next: to be chosen from the roadmap's Later list
 
 ## Contents

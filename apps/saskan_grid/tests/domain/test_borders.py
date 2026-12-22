@@ -157,7 +157,7 @@ class TestSyntheticBorders:
         """Softness comes from whichever side is loose."""
         polities = dataset.polities.polities
         assert polities["zone.krunkinotto"].boundary is Boundary.LOOSE
-        assert polities["province.east_komikol"].boundary is Boundary.FIRM
+        assert polities["province.east_komikols"].boundary is Boundary.FIRM
         assert border(dataset, KRUNKINOTTO, EAST_KOMIKOL_EDGE, 0) == Border(LAND, True)
 
 

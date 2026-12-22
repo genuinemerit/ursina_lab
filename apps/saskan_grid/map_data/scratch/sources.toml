@@ -33,6 +33,22 @@ km_per_px = 0.641
 origin_px = [1536, 1152]
 ignore_px = [[2580, 1785, 2995, 1875]]   # the scale bar
 
+# Region borders over the geographic map, from a clean Inkarnate layer; read
+# by saskan-import-polities --settings import_polities_regions (DD-019).
+[[sources]]
+id = "source.saskan_regions"
+name = "source.saskan_regions.name"
+date = "2026-12-22"
+notes = "Inkarnate map of the regions of Saskantinon and Komikol: land borders (thick), region borders (thin), region labels (references/Saskan_regions.webp)."
+
+[sources.image]
+file = "references/Saskan_regions.webp"
+width_px = 3072
+height_px = 2304
+km_per_px = 0.641
+origin_px = [1536, 1152]
+ignore_px = [[2580, 1785, 2995, 1875]]   # the scale bar
+
 [[sources]]
 id = "source.scratch"
 name = "source.scratch.name"

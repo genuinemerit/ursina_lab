@@ -154,8 +154,8 @@ Political layers over the existing 144 hexes. Names marked *test* are placeholde
 | `region.fatunik_dominion` | region, title `dominion` | its own province in the east; Kahilaqor from day 1000 | |
 | `province.test_fatunik` | province (*test*) | east, inland of the coast | its name changes on day 500, for `name_on_day` |
 | `land.komikol` | land | the south | |
-| `province.east_komikol`, `province.west_komikol` | province, directly in the land | the south | |
-| `province.komikol_islands` | province | no tiles (the test bed has no islands) | |
+| `province.east_komikols`, `province.west_komikols` | province, directly in the land | the south | |
+| `province.komikols_islands` | province | no tiles (the test bed has no islands) | |
 | `land.krunkinotto` | land, `loose`, no subdivisions | the south-east desert | tiles point at the land (now `zone.krunkinotto`, DD-017) |
 | `"none"` | | the western mountains | known unclaimed |
 | `district.test_hinterland` | `district_kind.hinterland` (*test*) | a ring of tiles inside Kahilabeq | `official = false` |
@@ -166,7 +166,7 @@ Sea tiles have no `polity` record; the lake belongs to the province around it.
 Known answers for tests:
 
 - A Kahilaqor tile: region `region.kahila_lands` on day 999 and `region.fatunik_dominion` on day 1000; land `land.saskantinon` on both days.
-- A Komikol tile: province `province.east_komikol`, region `()`, land `land.komikol`.
+- A Komikol tile: province `province.east_komikols`, region `()`, land `land.komikol`.
 - A Krunkinotto tile: province `()`, land `land.krunkinotto`.
 - A mountain tile gives `()` at every level; a sea tile gives `None`.
 - The overlap tile is in both districts.
@@ -199,7 +199,7 @@ Known answers for tests:
 ## Outcome
 
 - 323 tests pass (220 before, 103 new); 100% coverage of every module except the Ursina entry point. black, mypy (strict) and pylint (10.00) clean.
-- The test bed now holds 12 polities, 10 membership links and 2 districts, and 7 layers. 132 land tiles have a `polity` record: 24 `"none"` (western mountains), Kahilabeq 27, Kahilaqor 9, Kahilakol 18, the test Fatunik province 22, Krunkinotto 14, West and East Komikol 9 each. The 12 sea tiles have none. Every known answer above holds.
+- The test bed now holds 12 polities, 10 membership links and 2 districts, and 7 layers. 132 land tiles have a `polity` record: 24 `"none"` (western mountains), Kahilabeq 27, Kahilaqor 9, Kahilakol 18, the test Fatunik province 22, Krunkinotto 14, West and East Komikols 9 each. The 12 sea tiles have none. Every known answer above holds.
 - The new layer files were generated once by a throwaway script, as in DD-004; from now on they are hand-edited data.
 
 Changes from the draft, all small:

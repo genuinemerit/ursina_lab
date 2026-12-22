@@ -71,21 +71,24 @@ def run_command(
     prog: str,
     description: str,
     argv: Sequence[str] | None,
-    importer: Callable[[Path, Callable[[], Dataset], bool], Summary],
+    importer: Callable[[Path, Callable[[], Dataset], argparse.Namespace], Summary],
+    *,
+    settings_help: str | None = None,
 ) -> tuple[Path, Summary] | None:
     """
     Run an import command: parse its line, find the dataset folder, call the
-    importer with the folder, a loader and the dry-run flag.
+    importer with the folder, a loader and the parsed arguments (``dry_run``,
+    and ``settings`` when settings_help is given).
 
     Returns:
         The folder and the importer's summary, or None after printing the
         error, prefixed with the command name, to stderr.
     """
-    args = import_arguments(prog, description, argv)
+    args = import_arguments(prog, description, argv, settings_help)
     try:
         folder = dataset_folder(dataset=args.dataset)
         summary = importer(
-            folder, lambda: load_configured_dataset(dataset=args.dataset), args.dry_run
+            folder, lambda: load_configured_dataset(dataset=args.dataset), args
         )
     except ValueError as exc:
         print(f"{prog}: {exc}", file=sys.stderr)
@@ -94,9 +97,15 @@ def run_command(
 
 
 def import_arguments(
-    prog: str, description: str, argv: Sequence[str] | None = None
+    prog: str,
+    description: str,
+    argv: Sequence[str] | None = None,
+    settings_help: str | None = None,
 ) -> argparse.Namespace:
-    """Parse an import command's line: ``[--dataset NAME] [--dry-run]``."""
+    """
+    Parse an import command's line: ``[--dataset NAME] [--dry-run]``, and
+    ``[--settings NAME]`` when settings_help is given (DD-019 D1).
+    """
     parser = argparse.ArgumentParser(prog=prog, description=description)
     parser.add_argument(
         "--dataset", help="dataset folder name (default: the one app.toml names)"
@@ -106,6 +115,8 @@ def import_arguments(
         action="store_true",
         help="write only the report and preview; change no layer file",
     )
+    if settings_help is not None:
+        parser.add_argument("--settings", help=settings_help)
     return parser.parse_args(argv)
 
 

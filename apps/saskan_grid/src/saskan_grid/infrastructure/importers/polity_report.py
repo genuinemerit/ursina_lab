@@ -1,5 +1,5 @@
 """
-The polity border import report and preview image (DD-018 D8).
+The polity border import report and preview image (DD-018 D8, DD-019 D3).
 
 The report is Markdown, written beside the data for review. Tiles to check
 are listed as ``tiles = [...]`` lines, ready to paste into a layer file. The
@@ -16,7 +16,7 @@ from PIL import Image
 from saskan_grid.domain.models.catalog import PixelBox
 from saskan_grid.domain.models.hex_coord import HexCoord
 from saskan_grid.infrastructure.importers.files import boxes_text
-from saskan_grid.infrastructure.importers.land_water import tile_key
+from saskan_grid.infrastructure.importers.land_water import Merged, tile_key
 from saskan_grid.infrastructure.importers.polities import (
     Fill,
     TilePolity,
@@ -44,8 +44,10 @@ class PolityImport:
         tiles: How many tiles the dataset extent holds.
         result: Each tile's polity and purity, tiles that took their
             neighbours' polity (usually under a big label), and land tiles no
-            seed reached, which got no record. Conflicting tiles are left out.
-        conflicts: Tiles left alone because another source holds them.
+            seed reached, which got no record. Tiles another source keeps
+            are left out.
+        merged: How the import met other sources' records: refined,
+            agreeing, already narrower and conflicting tiles.
         dry_run: True if no layer file was changed.
     """
 
@@ -55,19 +57,25 @@ class PolityImport:
     ignore_px: tuple[PixelBox, ...]
     tiles: int
     result: TileResult
-    conflicts: tuple[HexCoord, ...]
+    merged: Merged
     dry_run: bool
 
 
-def report_markdown(summary: PolityImport, settings: PolitySettings) -> str:
+def report_markdown(
+    summary: PolityImport, settings: PolitySettings, settings_file: str = ""
+) -> str:
     """Return the import report as Markdown."""
     lines = [
         f"# Polity border import: {summary.dataset}",
         "",
-        "Written by `saskan-import-polities` (DD-018)"
+        "Written by `saskan-import-polities` (DD-018, DD-019)"
         + (" as a dry run: no layer file was changed." if summary.dry_run else "."),
         "",
-        f"- Lands map: `{summary.images[0]}` (source `{summary.source}`)",
+    ]
+    if settings_file:
+        lines.append(f"- Settings: `{settings_file}`")
+    lines += [
+        f"- Border map: `{summary.images[0]}` (source `{summary.source}`)",
         f"- Compared with: `{summary.images[1]}`",
         f"- Ignored boxes (pixels): {boxes_text(summary.ignore_px)}",
         f"- Lines: at least {settings.lines.darker_by} darker, value at most "
@@ -83,9 +91,12 @@ def report_markdown(summary: PolityImport, settings: PolitySettings) -> str:
     counts = Counter(result.polity for result in summary.result.assigned.values())
     lines += ["", "## Tiles", "", "| Polity | Tiles |", "| --- | ---: |"]
     lines += [f"| `{polity}` | {count} |" for polity, count in sorted(counts.items())]
+    kept = len(summary.merged.held) - len(summary.merged.refined)
+    if kept:
+        lines.append(f"| kept from other sources (see below) | {kept} |")
     lines += [
         f"| no record (open sea, off the image) | "
-        f"{summary.tiles - len(summary.result.assigned)} |",
+        f"{summary.tiles - len(summary.result.assigned) - kept} |",
         f"| **total** | **{summary.tiles}** |",
         "",
         f"## To review: purity below {settings.review_below:g}",
@@ -117,21 +128,71 @@ def report_markdown(summary: PolityImport, settings: PolitySettings) -> str:
     lines += ["", "## Land no seed reached", ""]
     if summary.result.unreached:
         lines.append(
-            f"{len(summary.result.unreached)} tile(s), no record; give them a seed, or "
-            "a polity by hand: "
+            f"{len(summary.result.unreached)} tile(s), nothing imported (a record "
+            "they already have is kept); give them a seed, or a polity by hand: "
             f"`tiles = {_tiles_text(sorted(summary.result.unreached, key=tile_key))}`"
         )
     else:
         lines.append("None.")
-    lines += ["", "## Conflicts", ""]
-    if summary.conflicts:
+    return "\n".join(lines + _merge_lines(summary.merged)) + "\n"
+
+
+def _merge_lines(merged: Merged) -> list[str]:
+    """Return the sections on other sources' records (DD-019 D3)."""
+    lines = ["", "## Refined", ""]
+    if merged.refined:
         lines.append(
-            f"{len(summary.conflicts)} tile(s) kept from another source: "
-            f"`tiles = {_tiles_text(summary.conflicts)}`"
+            f"{len(merged.refined)} tile(s) moved here from a broader record of "
+            "another source:"
+        )
+        lines += _pairs(merged, merged.refined)
+    else:
+        lines.append("None.")
+    lines += [
+        "",
+        "## Agrees, already more specific",
+        "",
+        f"- {len(merged.agreed)} tile(s) already have this value from another "
+        "source; kept.",
+        f"- {len(merged.narrower)} tile(s) already have a narrower polity within "
+        "this one; kept.",
+        "",
+        "## Conflicts",
+        "",
+    ]
+    if merged.conflicts:
+        lines.append(
+            f"{len(merged.conflicts)} tile(s) kept from another source, whose value "
+            "does not fit (or has time limits):"
+        )
+        lines += _pairs(merged, merged.conflicts)
+    else:
+        lines.append("None.")
+    lines += ["", "## No longer covered", ""]
+    if merged.uncovered:
+        lines.append(
+            f"{len(merged.uncovered)} tile(s) this source held before now have no "
+            "record; re-run the broader import to fill them: "
+            f"`tiles = {_tiles_text(merged.uncovered)}`"
         )
     else:
-        lines.append("None: no tile holds a record from another source.")
-    return "\n".join(lines) + "\n"
+        lines.append("None.")
+    return lines
+
+
+def _pairs(merged: Merged, tiles: Sequence[HexCoord]) -> list[str]:
+    """Return tiles grouped as held value -> imported value (source)."""
+    groups: dict[tuple[str, str, str], list[HexCoord]] = {}
+    for tile in tiles:
+        record, value = merged.held[tile]
+        groups.setdefault((str(record.value), str(value), record.source), []).append(
+            tile
+        )
+    lines = []
+    for (held, value, source), group in sorted(groups.items()):
+        lines.append(f"- `{held}` → `{value}` (from `{source}`): {len(group)}")
+        lines.append(f"  `tiles = {_tiles_text(group)}`")
+    return lines
 
 
 def _seed_line(seed: Seed) -> str:

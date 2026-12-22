@@ -118,9 +118,17 @@ The plain geographic map becomes the one underlay, read with Pillow (WebP); igno
 The land/water import re-run on the geo map, reporting tiles changed
 `saskan-import-polities`: border lines from the lands map against the underlay, seeded flood fills over land, the majority polity per tile, a review report; a hand-written polity catalog for `scratch`
 
+## DD-019: Level-Aware Polity Merge and Per-Import Settings — done
+
+`saskan-import-polities --settings NAME`: one settings file and report per border map
+A polity re-import refines broader records of other sources (a region within its land) instead of conflicting; conflicts show `held → imported`
+The regions of Saskantinon and Komikol imported into `scratch` from the regions map; Komikols Islands named as on the map
+
 ## Later
 
-Regions and provinces from their own clean Inkarnate layers, with the DD-018 polity import
+
+Provinces from their own clean Inkarnate layer, with the DD-019 per-map import
+Polity import helpers: label boxes from labelled / clean export pairs (cut-outs for the AI agent to read, seed suggestions), memberships suggested from overlap, nearest-area fill for offshore islands, a preview with area names and enough colours
 Map labels from data: label text tags and anchor points (importers may help collect them), placement by zoom with collision, drawn in Ursina
 Map icons from data: own symbols or generated marks, never Inkarnate's
 

@@ -1,15 +1,17 @@
 """
-The polity border import command (DD-018 D7):
-``poetry run saskan-import-polities [--dataset NAME] [--dry-run]``.
+The polity border import command (DD-018 D7, DD-019):
+``poetry run saskan-import-polities [--dataset NAME] [--settings NAME] [--dry-run]``.
 
-Compares the lands map (a source named in ``import_polities.toml``) with the
-dataset's underlay, fills each polity's area from its seeds, gives each tile
-its majority polity in the ``polity`` layer, and writes the report and
-preview to ``imports/``. Records from other sources are kept. The new layer
-file is checked by reloading the dataset; if that fails, the old one is put
-back.
+Compares the lands map (a source named in the settings, by default
+``import_polities.toml``) with the dataset's underlay, fills each polity's
+area from its seeds, gives each tile its majority polity in the ``polity``
+layer, and writes the report and preview to ``imports/``, named after the
+settings file. Records from other sources are kept, unless the import
+refines them (a region within a land, DD-019 D2). The new layer file is
+checked by reloading the dataset; if that fails, the old one is put back.
 """
 
+import argparse
 import dataclasses
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -23,8 +25,10 @@ from saskan_grid.domain.models.layer import LayerRecord
 from saskan_grid.domain.services.layout import hexes_in_extent
 from saskan_grid.domain.services.politics import POLITY_LAYER
 from saskan_grid.infrastructure.config.import_config import (
+    POLITY_CONFIG_NAME,
     load_land_water_settings,
     load_polity_settings,
+    polity_settings_path,
 )
 from saskan_grid.infrastructure.importers.files import (
     IMPORTS_DIR,
@@ -42,6 +46,7 @@ from saskan_grid.infrastructure.importers.polities import (
     barriers,
     fill,
     line_mask,
+    polity_judge,
     tile_polities,
 )
 from saskan_grid.infrastructure.importers.polity_report import (
@@ -55,12 +60,53 @@ REPORT_FILE = "polities.md"
 PREVIEW_FILE = "polities_preview.png"
 
 
+@dataclass(frozen=True, slots=True)
+class PolityFiles:
+    """
+    The settings file an import used, and the names of its report files.
+
+    Attributes:
+        settings: The settings file, as the report shows it.
+        report: The report's file name in ``imports/``.
+        preview: The preview's file name in ``imports/``.
+    """
+
+    settings: str
+    report: str
+    preview: str
+
+
+DEFAULT_FILES = PolityFiles(
+    f"{POLITY_CONFIG_NAME} (packaged)", REPORT_FILE, PREVIEW_FILE
+)
+
+
+def polity_files(path: Path | None) -> PolityFiles:
+    """
+    Return the files for a settings file: the report is named after it,
+    less its ``import_`` prefix (DD-019 D1).
+
+    Example:
+        >>> polity_files(Path("config/import_polities_regions.toml")).report
+        'polities_regions.md'
+        >>> polity_files(None) == DEFAULT_FILES
+        True
+    """
+    if path is None:
+        return DEFAULT_FILES
+    stem = path.stem.removeprefix("import_")
+    return PolityFiles(str(path), f"{stem}.md", f"{stem}_preview.png")
+
+
+# pylint: disable-next=too-many-arguments
 def run(
     folder: Path,
     load: Callable[[], Dataset],
     settings: PolitySettings,
     water: MaskSettings,
+    *,
     dry_run: bool = False,
+    files: PolityFiles = DEFAULT_FILES,
 ) -> PolityImport:
     """
     Import polity areas into a dataset folder.
@@ -72,6 +118,7 @@ def run(
         settings: The polity import settings.
         water: The water mask settings (from the land/water import).
         dry_run: If True, write only the report and preview.
+        files: The settings file, for the report, and the report file names.
 
     Raises:
         ValueError: If the dataset has no underlay image, the lands source is
@@ -96,6 +143,7 @@ def run(
         dataset.layers.get(POLITY_LAYER),
         {tile: found.polity for tile, found in result.assigned.items()},
         settings.source,
+        polity_judge(dataset.polities),
     )
     summary = PolityImport(
         dataset=folder.name,
@@ -107,12 +155,12 @@ def run(
             {
                 tile: found
                 for tile, found in result.assigned.items()
-                if tile not in merged.conflicts
+                if tile not in merged.held or tile in merged.refined
             },
             result.unreached,
             result.from_neighbours,
         ),
-        conflicts=merged.conflicts,
+        merged=merged,
         dry_run=dry_run,
     )
     if not dry_run:
@@ -120,8 +168,8 @@ def run(
     write_report(
         folder,
         {
-            REPORT_FILE: report_markdown(summary, settings),
-            PREVIEW_FILE: preview_image(
+            files.report: report_markdown(summary, settings, files.settings),
+            files.preview: preview_image(
                 inputs.underlay, filled, lines, polities, settings
             ),
         },
@@ -136,12 +184,19 @@ def _write_layer(
     source: str,
     load: Callable[[], Dataset],
 ) -> None:
-    """Write the polity layer file, and check it loads."""
+    """
+    Write the polity layer file, and check it loads. Records are sorted by
+    source, then value, so the file is the same whichever import ran last.
+    """
     header = (
-        f"Imported from {source} by saskan-import-polities (DD-018).",
-        "A re-import replaces only that source's records; others are kept.",
+        "Imported by saskan-import-polities (DD-018, DD-019), one or more sources.",
+        "A re-import replaces its own source's records and keeps the others,",
+        "except where it refines them (a region within its land).",
     )
-    text = layer_toml(POLITY_LAYER, dataset.spec.level, tuple(records), source, header)
+    ordered = tuple(
+        sorted(records, key=lambda record: (record.source, str(record.value)))
+    )
+    text = layer_toml(POLITY_LAYER, dataset.spec.level, ordered, source, header)
     replace_layers(folder, {POLITY_LAYER: text}, load)
 
 
@@ -220,16 +275,31 @@ def _image(
 
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the import from the command line; return the exit status."""
-    done = run_command(
-        "saskan-import-polities",
-        "Import polity areas from the lands map into a dataset.",
-        argv,
-        lambda folder, load, dry_run: run(
+    files = DEFAULT_FILES
+
+    def importer(
+        folder: Path, load: Callable[[], Dataset], args: argparse.Namespace
+    ) -> PolityImport:
+        nonlocal files
+        path = polity_settings_path(args.settings)
+        files = polity_files(path)
+        return run(
             folder,
             load,
-            load_polity_settings(),
+            load_polity_settings(path),
             load_land_water_settings().mask,
-            dry_run,
+            dry_run=args.dry_run,
+            files=files,
+        )
+
+    done = run_command(
+        "saskan-import-polities",
+        "Import polity areas from a map of borders into a dataset.",
+        argv,
+        importer,
+        settings_help=(
+            "settings file: a name in infrastructure/config/ (.toml optional) "
+            f"or a path (default: {POLITY_CONFIG_NAME})"
         ),
     )
     if done is None:
@@ -237,6 +307,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     folder, summary = done
     imports = folder / IMPORTS_DIR
     print(f"{len(summary.result.assigned)} tiles given a polity in {folder}")
-    print(f"report: {imports / REPORT_FILE}")
-    print(f"preview: {imports / PREVIEW_FILE}")
+    merged = summary.merged
+    if merged.refined or merged.conflicts or merged.uncovered:
+        print(
+            f"{len(merged.refined)} refined from other sources, "
+            f"{len(merged.conflicts)} conflict(s), "
+            f"{len(merged.uncovered)} no longer covered"
+        )
+    print(f"report: {imports / files.report}")
+    print(f"preview: {imports / files.preview}")
     return 0

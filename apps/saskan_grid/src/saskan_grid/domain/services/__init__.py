@@ -39,6 +39,7 @@ from saskan_grid.domain.services.politics import (
     parents_on_day,
     polity_at,
     value_on_day,
+    within,
 )
 from saskan_grid.domain.services.timeline import layer_on_day, record_on_day
 
@@ -75,5 +76,6 @@ __all__ = [
     "tile_corners",
     "tile_edges",
     "value_on_day",
+    "within",
     "world_to_hex",
 ]

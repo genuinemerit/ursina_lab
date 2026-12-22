@@ -105,3 +105,9 @@ A more elaborate method (e.g. using image lightness as a shaping term) is added 
 
 **Reason:** Inkarnate's decorative lettering is hard for OCR, and names become catalog ids that the author must own; an agent reading the image in a session is accurate and keeps a person in the loop.
 
+
+## Amendment (22-Dec-2026): A narrower import refines a broader one (DD-019)
+
+**Decision:** each border map (lands, regions, later provinces) has its own polity import settings. In the `polity` layer, a re-import still keeps other sources' records, with one exception. Where the imported polity lies within the held one by membership (a region within its land), and the held record has no time limits, the tile moves to the import. Equal values and held values that are already narrower are kept without a conflict. Anything else is still a conflict, listed as `held → imported`, which also checks that regions nest in their lands.
+
+**Reason:** a region says everything its land says, and more. Without this rule, every region tile would conflict with the lands import. With it, the imports can run in any order and give the same values.

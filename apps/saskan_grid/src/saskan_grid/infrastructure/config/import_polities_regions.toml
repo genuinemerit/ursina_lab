@@ -1,0 +1,106 @@
+#:schema schemas/import_polities.schema.json
+# Region border import settings (DD-019). Run with:
+#   poetry run saskan-import-polities --settings import_polities_regions [--dataset scratch] [--dry-run]
+# Same fields as import_polities.toml (the lands). Reads the regions map;
+# region tiles refine the lands import's records (a region within its land),
+# so run order does not matter. Pixel positions are in the source image
+# (3072 x 2304), as an image editor shows them.
+
+source = "source.saskan_regions"   # the regions map
+scale = 0.5
+
+# Thin region lines come out as well as thick land lines at these settings.
+[lines]
+darker_by = 30
+value_max = 120
+close_px = 5
+edge_px = 12
+
+[tiles]
+min_land_share = 0.05
+review_below = 0.7
+
+[preview]
+width_px = 1024
+colours = 64
+
+# One seed per region, away from its label. The other lands and zones are
+# seeded too, so their tiles agree with the lands import.
+
+# --- Regions of Saskantinon ---
+
+[[seeds]]
+polity = "region.covenant_of_varkaar"
+at_px = [[600, 360]]
+
+[[seeds]]
+polity = "region.fatunik_dominion"
+at_px = [[1800, 500]]
+
+[[seeds]]
+polity = "region.weir_lands"
+at_px = [[120, 760]]
+
+[[seeds]]
+polity = "region.eelan"
+at_px = [[440, 760]]   # Fatunik reaches far west just south of here
+
+[[seeds]]
+polity = "region.settan_lands"
+at_px = [[1000, 1400]]
+
+[[seeds]]
+polity = "region.outer_lands"
+at_px = [[2300, 1520]]
+
+[[seeds]]
+polity = "region.arq"
+at_px = [[2000, 2000]]
+
+# --- Regions of Komikol ---
+
+[[seeds]]
+polity = "region.west_komikols"
+at_px = [[1100, 2020]]
+
+[[seeds]]
+polity = "region.east_komikols"
+at_px = [[2300, 2150]]
+
+[[seeds]]
+polity = "region.komikols_islands"
+# The island south of the label, and the small bay island. The label cuts
+# the island's north into fragments: the box takes them, inside the
+# region's thin lines.
+at_px = [[1560, 2130], [1740, 1750]]
+box_px = [[1450, 1840, 1650, 2040]]
+
+# --- Other lands and zones (as in import_polities.toml) ---
+
+[[seeds]]
+polity = "land.wesshewen"
+at_px = [[1350, 30], [1800, 24]]
+
+[[seeds]]
+polity = "zone.krunkinotto"
+at_px = [[60, 240]]
+
+[[seeds]]
+polity = "land.ilyushan"
+at_px = [[2700, 120]]
+
+[[seeds]]
+polity = "zone.cushan_wilds"
+at_px = [[2950, 750]]
+
+[[seeds]]
+polity = "land.aranzen"
+at_px = [[120, 1350], [165, 1950]]
+
+[[seeds]]
+polity = "zone.forgh"
+at_px = [[2900, 1300]]
+
+[[seeds]]
+polity = "zone.remarii_islands"
+box_px = [[2650, 1900, 3072, 2304]]

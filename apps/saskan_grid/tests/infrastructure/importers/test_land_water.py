@@ -1,13 +1,16 @@
-"""Tests for the water mask, tile fractions and merging (DD-012 D1–D5, D7)."""
+"""Tests for the water mask, tile fractions and merging (DD-012, DD-019 D2)."""
 
 import pytest
 from PIL import Image, ImageDraw
 
 from saskan_grid.domain.models import GridSpec, HexCoord, Layer, LayerRecord, Registry
 from saskan_grid.domain.models.catalog import ImageAlignment
+from saskan_grid.domain.models.registry import LayerValue
+from saskan_grid.domain.models.time import Validity
 from saskan_grid.infrastructure.importers.land_water import (
     LAND,
     WATER,
+    Outcome,
     merge,
     rounded,
     surface_for,
@@ -138,3 +141,71 @@ class TestMerge:
             LayerRecord((tile(1, 0),), "land", "s.a"),
         )
         assert merged.conflicts == (tile(0, 0),)
+        assert merged.uncovered == (tile(2, 0),)
+
+
+# A toy judge over surface values: "mixed" is broader than "land", "water"
+# narrower than "land".
+TOY = {("mixed", "land"): Outcome.BROADER, ("water", "land"): Outcome.NARROWER}
+
+
+def toy(held: LayerValue, imported: LayerValue) -> Outcome:
+    """Judge by the TOY table; equal values are the same."""
+    if held == imported:
+        return Outcome.SAME
+    return TOY.get((str(held), str(imported)), Outcome.CONFLICT)
+
+
+class TestJudgedMerge:
+    """merge with a judge: refine broader records, keep the rest (DD-019 D2)."""
+
+    def test_outcomes(self, registry: Registry) -> None:
+        """Broader tiles move; same and narrower stay; others conflict."""
+        layer = Layer(
+            registry.layers["surface"],
+            "L0",
+            (
+                LayerRecord((tile(0, 0), tile(1, 0)), "mixed", "s.hand"),
+                LayerRecord((tile(2, 0),), "land", "s.hand"),
+                LayerRecord((tile(3, 0),), "water", "s.hand"),
+            ),
+        )
+        imported = {tile(0, 0): "land", tile(2, 0): "land", tile(3, 0): "land"}
+        imported[tile(1, 0)] = "water"
+        merged = merge(layer, imported, "s.a", toy)
+        assert merged.records == (
+            LayerRecord((tile(1, 0),), "mixed", "s.hand"),
+            LayerRecord((tile(2, 0),), "land", "s.hand"),
+            LayerRecord((tile(3, 0),), "water", "s.hand"),
+            LayerRecord((tile(0, 0),), "land", "s.a"),
+        )
+        assert merged.refined == (tile(0, 0),)
+        assert merged.agreed == (tile(2, 0),)
+        assert merged.narrower == (tile(3, 0),)
+        assert merged.conflicts == (tile(1, 0),)
+        assert merged.held[tile(0, 0)] == (layer.records[0], "land")
+
+    def test_emptied_record_dropped(self, registry: Registry) -> None:
+        """A record whose every tile moved is dropped."""
+        layer = Layer(
+            registry.layers["surface"],
+            "L0",
+            (LayerRecord((tile(0, 0),), "mixed", "s.hand"),),
+        )
+        merged = merge(layer, {tile(0, 0): "land"}, "s.a", toy)
+        assert merged.records == (LayerRecord((tile(0, 0),), "land", "s.a"),)
+
+    def test_time_limits_and_several_records(self, registry: Registry) -> None:
+        """A dated record, or a tile with several records, is a conflict."""
+        layer = Layer(
+            registry.layers["surface"],
+            "L0",
+            (
+                LayerRecord((tile(0, 0),), "mixed", "s.hand", Validity(valid_from=5)),
+                LayerRecord((tile(1, 0),), "mixed", "s.hand", Validity(valid_to=5)),
+                LayerRecord((tile(1, 0),), "mixed", "s.old", Validity(valid_from=5)),
+            ),
+        )
+        merged = merge(layer, {tile(0, 0): "land", tile(1, 0): "land"}, "s.a", toy)
+        assert merged.conflicts == (tile(0, 0), tile(1, 0))
+        assert merged.records == layer.records

@@ -29,6 +29,7 @@ from saskan_grid.domain.services import (
     parents_on_day,
     polity_at,
     value_on_day,
+    within,
 )
 
 SPEC = GridSpec("L0", 40.0)
@@ -61,7 +62,7 @@ CATALOG = PolityCatalog(
             "region.kahila_lands",
             "region.fatunik_dominion",
             "province.kahilaqor",
-            "province.east_komikol",
+            "province.east_komikols",
         )
     },
     (
@@ -73,7 +74,7 @@ CATALOG = PolityCatalog(
         ),
         Membership("region.kahila_lands", "land.saskantinon"),
         Membership("region.fatunik_dominion", "land.saskantinon"),
-        Membership("province.east_komikol", "land.komikol"),
+        Membership("province.east_komikols", "land.komikol"),
     ),
 )
 POLITY_DEF = LayerDef(
@@ -108,7 +109,7 @@ def dataset(with_layers: bool = True) -> Dataset:
                 "L0",
                 (
                     LayerRecord((QOR,), "province.kahilaqor", SRC),
-                    LayerRecord((KOMIKOL,), "province.east_komikol", SRC),
+                    LayerRecord((KOMIKOL,), "province.east_komikols", SRC),
                     LayerRecord((WILD,), NONE, SRC),
                     LayerRecord((DESERT,), "land.wesshewen", SRC),
                     LayerRecord((WILDS,), "zone.krunkinotto", SRC),
@@ -149,6 +150,15 @@ class TestNamesAndParents:
         )
         assert not parents_on_day(CATALOG, "land.komikol", 0)
 
+    def test_within(self) -> None:
+        """Membership chains upward, ignoring dates; never within itself."""
+        assert within(CATALOG, "province.kahilaqor", "land.saskantinon")
+        assert within(CATALOG, "province.kahilaqor", "region.kahila_lands")
+        assert within(CATALOG, "province.kahilaqor", "region.fatunik_dominion")
+        assert not within(CATALOG, "land.saskantinon", "province.kahilaqor")
+        assert not within(CATALOG, "province.east_komikols", "land.saskantinon")
+        assert not within(CATALOG, "land.komikol", "land.komikol")
+
     def test_value_on_day(self) -> None:
         """A tile's layer value on the day, or None."""
         layer = dataset().layers["districts"]
@@ -173,7 +183,7 @@ class TestPolityAt:
                 1000,
                 ("land.saskantinon", "region.fatunik_dominion", "province.kahilaqor"),
             ),
-            (KOMIKOL, 0, ("land.komikol", None, "province.east_komikol")),
+            (KOMIKOL, 0, ("land.komikol", None, "province.east_komikols")),
             (DESERT, 0, ("land.wesshewen", None, None)),
             (WILD, 0, (None, None, None)),
         ],

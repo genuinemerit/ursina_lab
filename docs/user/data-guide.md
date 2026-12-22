@@ -59,6 +59,7 @@ Settings outside `map_data/`, in `apps/saskan_grid/src/saskan_grid/infrastructur
 | `grid.toml`              | Hex sizes per level (L0 40 km, L1 2 km). **Don't change** `across_flats_km`: every tile would be renumbered |
 | `import_land_water.toml` | How the land/water import reads colours from the map image                              |
 | `import_polities.toml`   | How the polity import finds border lines, and where each land's or zone's area starts   |
+| `import_polities_regions.toml` | The same for the regions map: where each region's area starts                     |
 
 These files are checked the same way as the data files: VS Code underlines a mistake as you type, and the app stops at start-up with the file and the setting named. A misspelt setting is an error, not silently ignored.
 
@@ -140,28 +141,35 @@ An importer reads an outside source and writes layer files. There are two:
 
 ```bash
 poetry run saskan-import-land-water            # into the scratch dataset
-poetry run saskan-import-polities              # into the scratch dataset
+poetry run saskan-import-polities              # into the scratch dataset: the lands
+poetry run saskan-import-polities --settings import_polities_regions   # the regions
 # add --dry-run to either: report only, change nothing
 ```
 
 - **Land and water** reads the water colour of the underlay and fills `surface` (land, water, mixed) and `water_fraction` (0–1) for every tile. Its report says how many tiles changed since the last run.
 - **Polities** compares the lands map with the underlay: where the lands map is clearly darker, there is a border line. From each **seed** in `import_polities.toml`, it fills an area over land, stopping at lines, water and ignore boxes. Each tile gets the land or zone holding most of it in the `polity` layer. Open sea gets no record (4.3). The polities themselves are written by hand in `polities.toml`; the import never changes that file.
+- **One polity import per map.** Each border map (lands, regions, later provinces) has its own settings file, named with `--settings`: a name in `infrastructure/config/`, or a path. The report is named after it: `import_polities_regions.toml` writes `polities_regions.md` and `polities_regions_preview.png`.
 
 Both write a report and a preview image to `<dataset>/imports/`. Read the polity report after each run:
 
 - **To review** lists tiles split between two areas, as `tiles = [...]` lines ready to paste. The tile went to the larger part; change it by hand if that is wrong.
 - **Filled from their neighbours** lists tiles under a big label, which the fill cannot enter. They took the land or zone all their neighbours share.
-- **Land no seed reached** lists land with no seed. Add a seed point (or a box, for islands), or give the tiles a polity by hand.
+- **Land no seed reached** lists land with no seed. Add a seed point (or a box, for islands or for land cut up by a label), or give the tiles a polity by hand. A record the tile already has is kept.
+- **Refined** lists tiles that moved here from a broader record of another source, e.g. `land.saskantinon` → `region.arq`. This is normal for a regions import.
+- **Agrees, already more specific** counts tiles another source already holds with the same value, or with a polity within this one. They are kept; nothing to do.
+- **Conflicts** lists tiles another source holds with a value that does not fit, as `held → imported`. A region over the wrong land shows up here. Check the maps or the memberships in `polities.toml`.
+- **No longer covered** lists tiles this import held before but now has no area for. Their old land record is gone, so re-run the broader import (the lands) to fill them.
 
 A seed point that lies on a line, a label or water is an error. So is a point inside an area another seed has already filled: that means a border line has a gap.
 
 Rules every importer follows:
 
 - **It owns only its own records**, marked with its source. Records you entered by hand (with another source) are kept; if they cover the same tiles, the import reports a conflict and leaves your record in place.
+- **Except: a polity import refines broader records.** If another source's record says `land.komikol` and this import finds `region.komikols_islands`, a region within that land, the tile moves to this import. This applies to hand records too, but only to records with no `valid_from` / `valid_to`: dated records are history and are never changed. So the lands and regions imports can run in either order; the values come out the same. (Tiles both maps agree on keep the source that wrote them first.)
 - **After an import, the data files are the master copy.** The image is not read again until you re-run the import.
 - **The result is checked** by loading it; if it fails, the old files are restored.
 
-The settings are in `import_land_water.toml` and `import_polities.toml`, with comments.
+The settings are in `import_land_water.toml`, `import_polities.toml` and `import_polities_regions.toml`, with comments.
 
 ### 3.6 Layers
 
@@ -529,7 +537,7 @@ They are bad at inventing lore you haven't written, and at guessing tile coordin
 | Check from any folder       | `tools/dev/check_data [--dataset NAME]`                            |
 | Run the app                 | `poetry run saskan-grid [--dataset NAME]`                          |
 | Import land and water       | `poetry run saskan-import-land-water [--dataset NAME] [--dry-run]` |
-| Import polities             | `poetry run saskan-import-polities [--dataset NAME] [--dry-run]`   |
+| Import polities             | `poetry run saskan-import-polities [--dataset NAME] [--settings NAME] [--dry-run]` |
 | Import from any folder      | `tools/dev/import_land_water`, `tools/dev/import_polities`         |
 | Run the app from any folder | `tools/run/run_saskan_grid [--dataset NAME]`                       |
 | See what changed            | `git diff`                                                         |

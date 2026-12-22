@@ -3,7 +3,19 @@
 import pytest
 from PIL import Image
 
-from saskan_grid.domain.models import GridSpec, HexCoord, ImageAlignment
+from saskan_grid.domain.models import (
+    NONE,
+    Boundary,
+    GridSpec,
+    HexCoord,
+    ImageAlignment,
+    Membership,
+    NameRecord,
+    Polity,
+    PolityCatalog,
+    PolityLevel,
+)
+from saskan_grid.infrastructure.importers.land_water import Outcome
 from saskan_grid.infrastructure.importers.pixels import kept_pixels
 from saskan_grid.infrastructure.importers.polities import (
     MAX_SEEDS,
@@ -13,6 +25,7 @@ from saskan_grid.infrastructure.importers.polities import (
     fill,
     from_neighbours,
     line_mask,
+    polity_judge,
     tile_polities,
 )
 from saskan_grid.infrastructure.importers.settings import LineSettings, Seed
@@ -209,3 +222,30 @@ class TestFromNeighbours:
         lone = HexCoord(0, 0, 0)
         result = from_neighbours({HexCoord(0, -1, 1): a, HexCoord(1, -1, 0): a}, [lone])
         assert result.unreached == (lone,)
+
+
+def polity(polity_id: str) -> Polity:
+    """A firm polity whose level comes from its id."""
+    level = PolityLevel(polity_id.split(".")[0])
+    return Polity(polity_id, level, (NameRecord(f"{polity_id}.name"),), Boundary.FIRM)
+
+
+@pytest.mark.parametrize(
+    ("held", "imported", "outcome"),
+    [
+        ("land.west", "land.west", Outcome.SAME),
+        ("land.west", "region.west_part", Outcome.BROADER),
+        ("region.west_part", "land.west", Outcome.NARROWER),
+        ("land.east", "region.west_part", Outcome.CONFLICT),
+        (NONE, "region.west_part", Outcome.CONFLICT),
+        ("land.west", "land.gone", Outcome.CONFLICT),
+        (1.5, "land.west", Outcome.CONFLICT),
+    ],
+)
+def test_polity_judge(held: object, imported: str, outcome: Outcome) -> None:
+    """Within each other or not, by the catalog's memberships (DD-019 D2)."""
+    catalog = PolityCatalog(
+        {key: polity(key) for key in ("land.west", "land.east", "region.west_part")},
+        (Membership("region.west_part", "land.west"),),
+    )
+    assert polity_judge(catalog)(held, imported) is outcome  # type: ignore[arg-type]

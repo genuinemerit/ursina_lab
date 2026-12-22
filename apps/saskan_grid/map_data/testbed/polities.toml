@@ -70,22 +70,22 @@ names = [
 ]
 
 [[polities]]
-id = "province.east_komikol"
+id = "province.east_komikols"
 level = "province"
 boundary = "firm"
-names = [{ name = "province.east_komikol.name" }]
+names = [{ name = "province.east_komikols.name" }]
 
 [[polities]]
-id = "province.west_komikol"
+id = "province.west_komikols"
 level = "province"
 boundary = "firm"
-names = [{ name = "province.west_komikol.name" }]
+names = [{ name = "province.west_komikols.name" }]
 
 [[polities]]
-id = "province.komikol_islands"  # no tiles: the test bed has no islands
+id = "province.komikols_islands"  # no tiles: the test bed has no islands
 level = "province"
 boundary = "firm"
-names = [{ name = "province.komikol_islands.name" }]
+names = [{ name = "province.komikols_islands.name" }]
 
 # --- Memberships ---
 
@@ -120,13 +120,13 @@ child = "region.fatunik_dominion"
 parent = "land.saskantinon"
 
 [[memberships]]
-child = "province.east_komikol"
+child = "province.east_komikols"
 parent = "land.komikol"
 
 [[memberships]]
-child = "province.west_komikol"
+child = "province.west_komikols"
 parent = "land.komikol"
 
 [[memberships]]
-child = "province.komikol_islands"
+child = "province.komikols_islands"
 parent = "land.komikol"

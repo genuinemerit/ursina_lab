@@ -1,6 +1,7 @@
 """
 Load the importer settings: land/water (``import_land_water.toml``, DD-012
-D9) and polity borders (``import_polities.toml``, DD-018 D7).
+D9) and polity borders (``import_polities.toml`` and others like it,
+DD-018 D7, DD-019 D1).
 
 The packaged file (next to this module) is used unless another is given.
 """
@@ -84,11 +85,34 @@ def _surface(table: dict[str, Any], source: str) -> SurfaceSettings:
 
 
 POLITY_CONFIG_NAME = "import_polities.toml"
+CONFIG_DIR = Path(__file__).parent
+
+
+def polity_settings_path(name: str | None) -> Path | None:
+    """
+    Return the polity settings file a ``--settings`` value names (DD-019 D1).
+
+    None means the packaged ``import_polities.toml`` (returns None). A bare
+    name is a file in this package's folder, with ``.toml`` added if missing;
+    a name containing ``/`` is a path, used as given.
+
+    Example:
+        >>> polity_settings_path("import_polities_regions").name
+        'import_polities_regions.toml'
+        >>> polity_settings_path("maps/lands.toml").as_posix()
+        'maps/lands.toml'
+    """
+    if name is None:
+        return None
+    if "/" in name:
+        return Path(name)
+    return CONFIG_DIR / (name if name.endswith(".toml") else f"{name}.toml")
 
 
 def load_polity_settings(path: Path | None = None) -> PolitySettings:
     """
-    Load the polity border import settings (DD-018 D7).
+    Load polity border import settings (DD-018 D7): the packaged file, or
+    another one (DD-019 D1). Every settings file uses the same schema.
 
     Shapes and ranges are checked by ``import_polities.schema.json``; here
     only the odd line thickening and the order of each seed box's edges.

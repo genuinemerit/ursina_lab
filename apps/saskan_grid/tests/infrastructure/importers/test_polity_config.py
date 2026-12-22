@@ -1,10 +1,14 @@
-"""Tests for loading the polity border import settings (DD-018 D7)."""
+"""Tests for loading the polity border import settings (DD-018 D7, DD-019 D1)."""
 
 from pathlib import Path
 
 import pytest
 
-from saskan_grid.infrastructure.config.import_config import load_polity_settings
+from saskan_grid.infrastructure.config.import_config import (
+    CONFIG_DIR,
+    load_polity_settings,
+    polity_settings_path,
+)
 from saskan_grid.infrastructure.importers.settings import Seed
 
 VALID = """
@@ -48,6 +52,22 @@ def test_packaged() -> None:
     assert settings.source == "source.saskan_lands"
     assert settings.lines.close_px % 2 == 1
     assert any(seed.polity == "land.saskantinon" for seed in settings.seeds)
+
+
+def test_regions() -> None:
+    """The packaged regions settings load and seed every region (DD-019)."""
+    settings = load_polity_settings(polity_settings_path("import_polities_regions"))
+    assert settings.source == "source.saskan_regions"
+    regions = [seed for seed in settings.seeds if seed.polity.startswith("region.")]
+    assert len(regions) == 10
+
+
+def test_settings_path() -> None:
+    """None is the packaged default; .toml is optional; a path is kept."""
+    assert polity_settings_path(None) is None
+    assert polity_settings_path("x.toml") == CONFIG_DIR / "x.toml"
+    assert polity_settings_path("x") == CONFIG_DIR / "x.toml"
+    assert polity_settings_path("maps/x.toml") == Path("maps/x.toml")
 
 
 def test_valid(tmp_path: Path) -> None:

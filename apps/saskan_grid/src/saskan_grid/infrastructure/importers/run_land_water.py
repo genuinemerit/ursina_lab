@@ -171,8 +171,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         "saskan-import-land-water",
         "Import land and water from the dataset's underlay image.",
         argv,
-        lambda folder, load, dry_run: run(
-            folder, load, load_land_water_settings(), dry_run
+        lambda folder, load, args: run(
+            folder, load, load_land_water_settings(), args.dry_run
         ),
     )
     if done is None:

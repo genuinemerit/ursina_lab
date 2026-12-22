@@ -10,10 +10,12 @@ from PIL import Image
 
 from saskan_grid.data.repositories import load_dataset, load_registry
 from saskan_grid.domain.models import Dataset, GridSpec, HexCoord, Registry
+from saskan_grid.domain.models.layer import LayerRecord
 from saskan_grid.domain.services.politics import value_on_day
 from saskan_grid.infrastructure import map_data
 from saskan_grid.infrastructure.config.app_config import APP_DIR, AppConfig
 from saskan_grid.infrastructure.importers.files import IMPORTS_DIR
+from saskan_grid.infrastructure.importers.land_water import Merged
 from saskan_grid.infrastructure.importers.polities import (
     Fill,
     TilePolity,
@@ -85,6 +87,8 @@ tiles = [[-2, 1]]
 value = "land.east"
 """
 WEST, MIDDLE, EAST = HexCoord(-2, 1, 1), HexCoord(0, 0, 0), HexCoord(2, -1, -1)
+HELD_WEST = LayerRecord((WEST,), "land.west", "source.hand")
+HELD_EAST = LayerRecord((EAST,), "land.east", "source.hand")
 
 
 @pytest.fixture(name="root")
@@ -136,8 +140,87 @@ def test_hand_record_kept(root: Path, registry: Registry) -> None:
     summary = run(folder, loader(folder, registry), SETTINGS, MASK)
     polity = loader(folder, registry)().layers["polity"]
     assert value_on_day(polity, WEST, 0) == "land.east"
-    assert summary.conflicts == (WEST,)
+    assert summary.merged.conflicts == (WEST,)
     assert WEST not in summary.result.assigned
+
+
+REGIONS = """
+[[polities]]
+id = "region.west_part"
+level = "region"
+boundary = "firm"
+names = [{ name = "region.west_part.name" }]
+
+[[memberships]]
+child = "region.west_part"
+parent = "land.west"
+"""
+REGIONS_SOURCE = LANDS_SOURCE.replace("source.lands", "source.regions")
+REGION_SETTINGS = dataclasses.replace(
+    SETTINGS,
+    source="source.regions",
+    seeds=(Seed("region.west_part", ((50, 50),)), Seed("land.east", ((140, 50),))),
+)
+
+
+@pytest.fixture(name="regions")
+def fixture_regions(root: Path) -> Path:
+    """The test folder with a region within land.west, and a regions map."""
+    folder = root / "test"
+    (folder / "polities.toml").write_text(POLITIES + REGIONS, "utf-8")
+    (folder / "sources.toml").write_text(
+        SOURCES + LANDS_SOURCE + REGIONS_SOURCE, "utf-8"
+    )
+    return folder
+
+
+def values(folder: Path, registry: Registry) -> dict[HexCoord, object]:
+    """Each tile's polity value."""
+    layer = loader(folder, registry)().layers["polity"]
+    return {tile: record.value for record in layer.records for tile in record.tiles}
+
+
+class TestLevels:
+    """A regions import refines a lands import (DD-019 D2)."""
+
+    def test_lands_then_regions(self, regions: Path, registry: Registry) -> None:
+        """West tiles move to the region; east tiles agree and stay."""
+        load = loader(regions, registry)
+        run(regions, load, SETTINGS, MASK)
+        summary = run(regions, load, REGION_SETTINGS, MASK)
+        polity = load().layers["polity"]
+        assert value_on_day(polity, WEST, 0) == "region.west_part"
+        assert WEST in summary.merged.refined
+        assert EAST in summary.merged.agreed
+        assert not summary.merged.conflicts
+        assert WEST in summary.result.assigned
+        assert EAST not in summary.result.assigned
+
+    def test_order_does_not_matter(self, regions: Path, registry: Registry) -> None:
+        """Either order, and a re-run, gives the same values."""
+        load = loader(regions, registry)
+        run(regions, load, SETTINGS, MASK)
+        run(regions, load, REGION_SETTINGS, MASK)
+        first = values(regions, registry)
+        (regions / "layers" / "polity.toml").unlink()
+        run(regions, load, REGION_SETTINGS, MASK)
+        again = run(regions, load, SETTINGS, MASK)
+        assert values(regions, registry) == first
+        assert WEST in again.merged.narrower
+        run(regions, load, SETTINGS, MASK)
+        assert values(regions, registry) == first
+
+    def test_uncovered(self, regions: Path, registry: Registry) -> None:
+        """Tiles a shrunk import gave up are reported."""
+        load = loader(regions, registry)
+        run(regions, load, SETTINGS, MASK)
+        run(regions, load, REGION_SETTINGS, MASK)
+        east_only = dataclasses.replace(
+            REGION_SETTINGS, seeds=(Seed("land.east", ((140, 50),)),)
+        )
+        summary = run(regions, load, east_only, MASK)
+        assert WEST in summary.merged.uncovered
+        assert WEST not in values(regions, registry)
 
 
 def test_dry_run(root: Path, registry: Registry) -> None:
@@ -204,7 +287,7 @@ def make_summary(**changes: object) -> PolityImport:
             {WEST: TilePolity("land.west", 1.0), MIDDLE: TilePolity("land.east", 0.5)},
             (),
         ),
-        "conflicts": (),
+        "merged": Merged((), {}, ()),
         "dry_run": False,
     }
     fields.update(changes)
@@ -223,8 +306,8 @@ class TestReport:
         assert "| `land.east` | 1 |\n| `land.west` | 1 |" in text
         assert "| no record (open sea, off the image) | 2 |" in text
         assert "- `land.east`: 1 tile(s)\n  `tiles = [[0, 0]]`" in text
-        assert text.count("None.") == 2
-        assert "None: no tile holds a record from another source." in text
+        assert text.count("None.") == 5
+        assert "- Settings:" not in text
 
     def test_lists(self) -> None:
         """Dry run, boxes, neighbours, unreached and conflicts are listed."""
@@ -237,17 +320,38 @@ class TestReport:
                 result=TileResult(
                     {WEST: TilePolity("land.west", 0.9)}, (MIDDLE,), (EAST,)
                 ),
-                conflicts=(WEST,),
+                merged=Merged(
+                    (),
+                    {
+                        WEST: (HELD_WEST, "land.east"),
+                        EAST: (HELD_EAST, "region.east_part"),
+                    },
+                    (WEST,),
+                    refined=(EAST,),
+                    agreed=(MIDDLE,),
+                    uncovered=(MIDDLE,),
+                ),
             ),
             settings,
+            "import_polities_regions.toml",
         )
         assert "as a dry run" in text
         assert "- `zone.isles` boxes [0, 0, 5, 5]" in text
         assert "## To review: purity below 0.7\n\nNone." in text
         assert "1 tile(s) no seed reached (usually under a label)" in text
         assert "`tiles = [[2, -1]]`" in text
-        assert "1 tile(s), no record; give them a seed" in text
-        assert "1 tile(s) kept from another source: `tiles = [[-2, 1]]`" in text
+        assert "1 tile(s), nothing imported (a record they already have" in text
+        assert "- Settings: `import_polities_regions.toml`" in text
+        assert "1 tile(s) kept from another source" in text
+        assert (
+            "- `land.west` → `land.east` (from `source.hand`): 1\n"
+            "  `tiles = [[-2, 1]]`" in text
+        )
+        assert "- `land.east` → `region.east_part` (from `source.hand`): 1" in text
+        assert "- 1 tile(s) already have this value" in text
+        assert "| kept from other sources (see below) | 1 |" in text
+        assert "| no record (open sea, off the image) | 2 |" in text
+        assert "1 tile(s) this source held before now have no record" in text
 
 
 def test_preview() -> None:
@@ -286,7 +390,7 @@ class TestMain:
         )
         monkeypatch.setattr(
             "saskan_grid.infrastructure.importers.run_polities.load_polity_settings",
-            lambda: SETTINGS,
+            lambda _=None: SETTINGS,
         )
 
     def test_dry_run(self, root: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -294,6 +398,19 @@ class TestMain:
         assert main(["--dataset", "test", "--dry-run"]) == 0
         assert not list((root / "test" / "layers").iterdir())
         assert "tiles given a polity in" in capsys.readouterr().out
+
+    def test_settings(self, root: Path, capsys: pytest.CaptureFixture[str]) -> None:
+        """--settings names the report after the settings file."""
+        argv = ["--dataset", "test", "--dry-run", "--settings", "import_polities_x"]
+        assert main(argv) == 0
+        assert (root / "test" / IMPORTS_DIR / "polities_x.md").exists()
+        assert "polities_x_preview.png" in capsys.readouterr().out
+
+    def test_merge_counts(self, root: Path, capsys: pytest.CaptureFixture[str]) -> None:
+        """Refined, conflicting and uncovered counts are printed when any."""
+        (root / "test" / "layers" / "polity.toml").write_text(HAND, "utf-8")
+        assert main(["--dataset", "test"]) == 0
+        assert "0 refined from other sources, 1 conflict(s)" in capsys.readouterr().out
 
     def test_error(self, capsys: pytest.CaptureFixture[str]) -> None:
         """Errors are printed and give status 1."""

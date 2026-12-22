@@ -37,9 +37,9 @@ Borders are worked out from the `polity` layer and the membership links for the 
 | --- | --- | --- |
 | Kahilaqor – Kahilabeq | province | region, loose (Kahila Lands) |
 | Kahilaqor – test Fatunik | region, loose (Kahila Lands) | province |
-| Kahilakol – West Komikol | land | land |
-| East Komikol – West Komikol | province | province |
-| East Komikol – Krunkinotto | land, loose (Krunkinotto) | land, loose |
+| Kahilakol – West Komikols | land | land |
+| East Komikols – West Komikols | province | province |
+| East Komikols – Krunkinotto | land, loose (Krunkinotto) | land, loose |
 | Western mountains (`"none"`) – Kahilabeq | land | land |
 | Any tile – sea | none | none |
 
